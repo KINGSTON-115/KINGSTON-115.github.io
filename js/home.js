@@ -115,6 +115,7 @@ matchMedia('(min-width: 761px)').addEventListener('change', event => { if (event
 
 document.querySelectorAll('a[href^="#"]').forEach(link => {
   link.addEventListener('click', event => {
+    if (event.defaultPrevented) return;
     const target = document.querySelector(link.getAttribute('href'));
     if (!target) return;
     event.preventDefault();
@@ -128,16 +129,38 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     };
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     finish();
-    if (lenis) lenis.scrollTo(target, { offset: -85, duration: 1.15 });
+    if (target.id === 'smartcar-story') {
+      const destination = driveTitle.getBoundingClientRect().top + scrollY - innerHeight * .48;
+      if (lenis) lenis.scrollTo(destination, { duration: 1.15 });
+      else window.scrollTo(0, destination);
+    } else if (lenis) lenis.scrollTo(target, { offset: -85, duration: 1.15 });
     else target.scrollIntoView();
   });
 });
 
 const header = document.querySelector('.site-header');
 const progress = document.querySelector('.reading-progress');
+const heroArt = document.querySelector('.hero-art');
+const driveTitle = document.querySelector('#drive-title');
+let trackProgress = 0;
+function updateTrack() {
+  const end = scrollY + driveTitle.getBoundingClientRect().top - innerHeight * .5;
+  const fraction = Math.min(1, Math.max(0, scrollY / Math.max(1, end)));
+  const next = motionEnabled() ? fraction : Number(fraction >= .5);
+  if (next === trackProgress) return;
+  trackProgress = next;
+  heroArt.style.setProperty('--track-blend', next.toFixed(3));
+  const isTrack = next >= .55;
+  if (heroArt.classList.contains('is-track') !== isTrack) {
+    heroArt.classList.toggle('is-track', isTrack);
+    i18n.setAttribute(heroArt, 'aria-label', isTrack ? 'home.trackLabel' : 'home.artLabel');
+  }
+  spatialScenes?.setTrackProgress(next);
+}
 let scrollFrame = 0;
 function updateScrollUI() {
   scrollFrame = 0;
+  updateTrack();
   header.classList.toggle('scrolled', scrollY > 30);
   const range = document.documentElement.scrollHeight - innerHeight;
   progress.style.transform = `scaleX(${range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0})`;
@@ -242,6 +265,7 @@ function configureMotion() {
   document.documentElement.classList.toggle('motion-paused', !enabled);
   motionButton.setAttribute('aria-pressed', String(!enabled));
   translateMotion();
+  updateTrack();
   motionButton.querySelector('span').textContent = enabled ? 'Ⅱ' : '▷';
   if (!enabled) { removeMotionListeners = () => {}; return; }
 
@@ -267,7 +291,6 @@ function configureMotion() {
     gsap.fromTo(path, { strokeDasharray: length, strokeDashoffset: length }, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut', scrollTrigger: { trigger: '.project-featured', start: 'top 80%', once: true }, clearProps: 'strokeDasharray,strokeDashoffset' });
 
     if (finePointer.matches && innerWidth > 760) {
-      gsap.to('.hero-art', { y: 45, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1.2 } });
       gsap.to('.contact-arrow', { y: -24, ease: 'none', scrollTrigger: { trigger: '.contact-section', start: 'top bottom', end: 'bottom bottom', scrub: 1 } });
     }
   });
@@ -318,6 +341,7 @@ addEventListener('load', () => { ScrollTrigger.refresh(); queueScrollUI(); }, { 
 // renderer loads; unsupported WebGL or a failed request simply retains it.
 const loadSpatial = () => import('./spatial.min.js').then(({ createSpatialScenes }) => {
   spatialScenes = createSpatialScenes({ isEnabled: motionEnabled, isBlocked: () => dialog.open });
+  spatialScenes.setTrackProgress(trackProgress);
   spatialScenes.sync();
 }).catch(() => {});
 if ('requestIdleCallback' in window) requestIdleCallback(loadSpatial, { timeout: 1200 });

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { mobiusPoint, mobiusSurface } from './mobius-geometry.mjs';
+import { mobiusPoint, mobiusSurface, trackPoint } from './mobius-geometry.mjs';
 
 const lime = 0xd1ff54;
 const ivory = 0xe1e7ce;
@@ -74,43 +74,135 @@ function stage(kind) {
   return { scene, root, camera, radius };
 }
 
+// Geometry for both poses is built once. The GPU interpolates it while scrolling.
 function hero(s) {
   const body = new T.Group(); s.root.add(body);
-  const { positions, indices } = mobiusSurface();
+  const morphs = [];
+  const lap = Math.PI * 2;
+  function addMorph(object, target) {
+    const geometry = object.geometry;
+    geometry.morphAttributes.position = [new T.Float32BufferAttribute(target, 3)];
+    if (geometry.index) {
+      const flat = new T.BufferGeometry();
+      flat.setAttribute('position', geometry.morphAttributes.position[0]);
+      flat.setIndex(geometry.index);
+      flat.computeVertexNormals();
+      geometry.morphAttributes.normal = [flat.getAttribute('normal')];
+      flat.dispose();
+    }
+    object.updateMorphTargets();
+    morphs.push(object);
+  }
+  const segments = 240, strips = 8, halfRoad = .216;
+  const { positions, indices } = mobiusSurface(segments, strips);
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  mesh(body, geometry, material(0x343b2d, { side: T.DoubleSide, roughness: .48, metalness: .55, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
-  // Fine transverse etching and longitudinal circuits describe the ribbon's twist.
-  const etching = [];
-  for (let i = 0; i < 160; i++) {
-    const u = i / 160 * Math.PI * 2;
+  const pavement = mesh(body, geometry, material(0x343b2d, { side: T.DoubleSide, roughness: .65, metalness: .4, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+  const target = [];
+  for (let i = 0; i <= segments; i++) {
+    for (let j = 0; j <= strips; j++) target.push(...trackPoint(i / segments * lap, (2 * j / strips - 1) * halfRoad));
+  }
+  addMorph(pavement, target);
+
+  // Separate the two halves of the continuous Möbius edge at the crossing.
+  for (const side of [-1, 1]) {
+    const ribbon = [], shoulder = [];
+    for (let i = 0; i <= segments; i++) {
+      const u = i / segments * lap;
+      ribbon.push(v(...mobiusPoint(u, side * .32)));
+      shoulder.push(v(...trackPoint(u, side * halfRoad)));
+    }
+    const tube = points => new T.TubeGeometry(new T.CatmullRomCurve3(points), segments, .009, 5, false);
+    const edge = mesh(body, tube(ribbon), new T.MeshBasicMaterial({ color: lime, toneMapped: false }));
+    const end = tube(shoulder);
+    addMorph(edge, end.attributes.position.array);
+    end.dispose();
+  }
+  const etching = [], dashes = [];
+  for (let i = 0; i < 144; i++) {
+    const u = i / 144 * lap;
     etching.push(v(...mobiusPoint(u, -.31)), v(...mobiusPoint(u, .31)));
+    for (const t of [u, u + lap / 144 * .56]) {
+      const [x, y, z] = trackPoint(t);
+      dashes.push(x, y, z + .007);
+    }
   }
-  body.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(etching), new T.LineBasicMaterial({ color: ivory, transparent: true, opacity: .32 })));
-  for (const width of [-.19, 0, .19]) {
-    line(body, Array.from({ length: 241 }, (_, i) => v(...mobiusPoint(i / 240 * Math.PI * 2, width))), 0xa6b88b, .42);
+  const ink = new T.LineBasicMaterial({ color: ivory, transparent: true, opacity: .32 });
+  const markings = new T.LineSegments(new T.BufferGeometry().setFromPoints(etching), ink);
+  body.add(markings); addMorph(markings, dashes);
+  const pulse = ball(body, .026, material(0xeeffbd, { emissive: lime, emissiveIntensity: 2 }));
+  const orbit = ring(s.root, 2.28, .004, material(0x66714f));
+  orbit.rotation.set(.35, -.1, -.03); orbit.scale.y = .68;
+
+  // Paint the kerbs and timing stripe on the road, so the overpass occludes them naturally.
+  const paint = [];
+  function patch(u0, u1, w0, w1) {
+    const corner = (u, w) => { const [x, y, z] = trackPoint(u, w); return [x, y, z + .009]; };
+    const a = corner(u0, w0), b = corner(u1, w0), c = corner(u1, w1), d = corner(u0, w1);
+    paint.push(...a, ...b, ...c, ...a, ...c, ...d);
   }
-  // A Möbius strip has one continuous edge, traced over two revolutions.
-  const edgePoints = Array.from({ length: 481 }, (_, i) => v(...mobiusPoint(i / 480 * Math.PI * 4, .32)));
-  const edgeCurve = new T.CatmullRomCurve3(edgePoints, true);
-  mesh(body, new T.TubeGeometry(edgeCurve, 480, .009, 6, true), new T.MeshBasicMaterial({ color: lime, toneMapped: false }));
-  const pulse = ball(body, .025, material(0xeeffbd, { emissive: lime, emissiveIntensity: 2 }));
-  const orbit = ring(s.root, 2.23, .004, material(0x66714f, { emissive: 0x303a21, emissiveIntensity: .3 }));
-  orbit.rotation.set(.35, -.1, -.03);
-  orbit.scale.set(1, .65, 1);
-  const ticks = [];
-  for (let i = 0; i < 64; i++) {
-    const a = i / 64 * Math.PI * 2;
-    ticks.push(v(2.26 * Math.cos(a), 2.26 * Math.sin(a), 0), v((i % 8 ? 2.29 : 2.34) * Math.cos(a), (i % 8 ? 2.29 : 2.34) * Math.sin(a), 0));
+  for (let i = 0; i < 96; i++) {
+    const u = i / 96 * lap;
+    if (Math.abs(Math.sin(u)) < .65) continue;
+    const side = Math.sin(u) > 0 ? -1 : 1;
+    patch(u, u + lap / 96 * .55, side * .181, side * .212);
   }
-  orbit.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(ticks), new T.LineBasicMaterial({ color: 0x9ba985, transparent: true, opacity: .35 })));
+  for (let row = 0; row < 2; row++) for (let column = row; column < 8; column += 2) {
+    patch(.23 + row * .018, .23 + (row + 1) * .018, -.20 + column * .05, -.15 + column * .05);
+  }
+  const paintGeometry = new T.BufferGeometry();
+  paintGeometry.setAttribute('position', new T.Float32BufferAttribute(paint, 3));
+  const paintInk = new T.MeshBasicMaterial({ color: 0xe2ebbd, side: T.DoubleSide, transparent: true, depthWrite: false });
+  const roadPaint = mesh(body, paintGeometry, paintInk);
+  const car = new T.Group(); body.add(car);
+  const rubber = material(0x19201a), metal = material(0xbfc7ab), shell = material(lime, { metalness: .15 });
+  box(car, [.28, .145, .043], rubber, [0, 0, .026]);
+  box(car, [.235, .12, .045], shell, [-.006, 0, .064]);
+  box(car, [.10, .088, .027], rubber, [-.022, 0, .102]);
+  box(car, [.02, .18, .028], metal, [.13, 0, .073]);
+  for (const x of [-.088, .095]) for (const y of [-.089, .089]) {
+    box(car, [.095, .047, .066], rubber, [x, y, .038]);
+    box(car, [.037, .049, .009], metal, [x, y, .074]);
+  }
+  box(car, [.03, .18, .014], rubber, [-.138, 0, .084]);
+  for (const y of [-.039, .039]) box(car, [.057, .012, .012], metal, [.069, y, .096]);
+  const scan = new T.Group(); body.add(scan);
+  const sensorInk = new T.MeshBasicMaterial({ color: 0xe6ffac, toneMapped: false });
+  for (let i = -4; i <= 4; i++) ball(scan, i === 0 ? .018 : .010, sensorInk, [0, i * .031, .028]);
+  const cone = new T.BufferGeometry().setFromPoints([v(-.19, 0, .016), v(0, -.13, .016), v(0, .13, .016)]);
+  mesh(scan, cone, new T.MeshBasicMaterial({ color: lime, transparent: true, opacity: .22, side: T.DoubleSide, depthWrite: false }));
   s.radius = 2.48;
-  return t => {
-    body.rotation.set(.12 + Math.sin(t * .17) * .12, -.12 + Math.sin(t * .13) * .26, Math.sin(t * .11) * .045);
-    body.position.y = Math.sin(t * .6) * .035;
+  const heading = u => {
+    const a = trackPoint(u), b = trackPoint(u + .001);
+    return Math.atan2(b[1] - a[1], b[0] - a[0]);
+  };
+  return (t, progress = 0) => {
+    const p = progress * progress * (3 - 2 * progress);
+    for (const object of morphs) object.morphTargetInfluences[0] = p;
+    ink.opacity = .32 + .64 * p;
+    body.rotation.set((.12 + Math.sin(t * .17) * .12) * (1 - p), (-.12 + Math.sin(t * .13) * .26) * (1 - p), Math.sin(t * .11) * .045 * (1 - p));
+    body.position.y = Math.sin(t * .6) * .035 * (1 - p);
+    orbit.visible = p < .92;
+    orbit.scale.y = .68 + p * .15;
+    pulse.visible = p < .6;
     pulse.position.set(...mobiusPoint(t * .4, .32));
+    const reveal = T.MathUtils.smoothstep(p, .48, .90);
+    roadPaint.visible = p > .75;
+    paintInk.opacity = T.MathUtils.smoothstep(p, .75, .96);
+    car.visible = scan.visible = reveal > 0;
+    if (car.visible) {
+      const u = .92 + t * .53 + p * .8;
+      car.scale.setScalar(reveal * 1.43); scan.scale.setScalar(reveal * 1.43);
+      car.position.set(...trackPoint(u)); car.position.z += .018;
+      car.rotation.z = heading(u);
+      const [x, y] = trackPoint(u + .002);
+      const speed = Math.hypot(x - car.position.x, y - car.position.y) / .002;
+      const ahead = u + .36 / speed;
+      scan.position.set(...trackPoint(ahead)); scan.position.z += .025;
+      scan.rotation.z = heading(ahead);
+    }
   };
 }
 

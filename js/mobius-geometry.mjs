@@ -25,3 +25,14 @@ export function mobiusSurface(segments = 240, strips = 20) {
   }
   return { positions, indices };
 }
+
+// The two laps of the ribbon edge become the two shoulders of a figure-eight road.
+export function trackPoint(u, offset = 0) {
+  const s = Math.sin(u), c = Math.cos(u);
+  const x = 1.94 * s;
+  const y = .96 * Math.sin(2 * u) * (1 + .32 * s * s);
+  const dx = 1.94 * c;
+  const dy = 1.92 * Math.cos(2 * u) * (1 + .32 * s * s) + .96 * Math.sin(2 * u) * .64 * s * c;
+  const length = Math.hypot(dx, dy);
+  return [x - offset * dy / length, y + offset * dx / length, .15 * c];
+}

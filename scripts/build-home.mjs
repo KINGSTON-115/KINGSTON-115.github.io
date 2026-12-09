@@ -3,6 +3,7 @@ import { projectDetails } from '../js/project-data.mjs';
 import { localizeMarkup, languagePicker } from './i18n-markup.mjs';
 import { projectVisual } from './project-art.mjs';
 import './build-mobius.mjs';
+import './build-test-track.mjs';
 
 const arrow = '<span aria-hidden="true">↗</span>';
 const projects = [
@@ -30,7 +31,7 @@ const awards = [
   ['smartcar2025','2025','第二十届全国大学生智能车竞赛','微缩电磁组 · 华南赛区','三等奖'],
   ['robocom2025','2025','睿抗机器人开发者大赛','魔力元宝 · 海南赛区','二等奖'],
   ['robocom2024','2024','睿抗机器人开发者大赛','魔力元宝 · 海南赛区','三等奖'],
-].map(([id,year,title,subtitle,prize])=>`<details class="award-row reveal"><summary data-project="${id}" aria-haspopup="dialog"><span class="award-year">${year}</span><span class="award-name"><strong>${title}</strong><small>${subtitle}</small></span><span class="award-prize">${prize}</span>${arrow}</summary><div class="project-fallback detail-body" data-project-content="${id}">${projectDetails[id].content}</div></details>`).join('');
+].map(([id,year,title,subtitle,prize])=>`<details class="award-row reveal" id="award-${id}"><summary data-project="${id}" aria-haspopup="dialog"><span class="award-year">${year}</span><span class="award-name"><strong>${title}</strong><small>${subtitle}</small></span><span class="award-prize">${prize}</span>${arrow}</summary><div class="project-fallback detail-body" data-project-content="${id}">${projectDetails[id].content}</div></details>`).join('');
 const manifest=JSON.parse(await readFile(new URL('../photos/gallery_manifest.json',import.meta.url),'utf8'));
 const photoNames=[['IMG_5069','海边暮色','晚霞映照下的海浪与远山'],['IMG_3045','海岸漫步','海岸、礁石与远处山丘'],['IMG_7422','偶遇小伙伴','街边正在被抚摸的柯基犬'],['IMG_3898','晴空与棕榈','蓝天下的棕榈树、路灯与海滨建筑'],['IMG_6958','树影之间','阳光穿过绿树，洒落在公园草地上']];
 const photographs=photoNames.map(([name,title,description],i)=>{
@@ -81,17 +82,24 @@ const html = `<!DOCTYPE html>
         <div class="hero-copy">
           <p class="hero-intro">你好，我是 Charles <span aria-hidden="true">↘</span></p>
           <h1 id="hero-title"><span class="title-line"><span>IDEAS</span></span><span class="title-line"><span>INTO <em>REALITY.</em></span></span></h1>
-          <div class="hero-description"><span class="tiny-cross" aria-hidden="true">+</span><p>游走在模拟电路与生成式 AI 之间。<br>用工程实现想法，用好奇心探索边界。</p></div>
-          <div class="hero-actions"><a class="primary-button" href="#projects">探索我的作品 <span aria-hidden="true">↘</span></a><a class="text-link" href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GITHUB ${arrow}</a></div>
+          <div class="hero-description"><span class="tiny-cross" aria-hidden="true">+</span><p>我写软件，也喜欢折腾嵌入式设备。<br>从循迹小车到 AI 调参工具，作品都从一个具体问题开始。</p></div>
+          <div class="hero-actions"><a class="primary-button" href="#projects">探索我的作品 <span aria-hidden="true">↘</span></a><a class="text-link" href="#smartcar-story"><l10n-text data-i18n="home.driveCue">向下试车</l10n-text> <span aria-hidden="true">↓</span></a></div>
         </div>
-        <div class="hero-art" role="img" data-i18n-aria-label="home.artLabel" aria-label="荧光绿边缘的横向无穷形莫比乌斯带">
+        <div class="hero-art-column"><div class="hero-art" role="img" data-i18n-aria-label="home.artLabel" aria-label="荧光绿边缘的横向无穷形莫比乌斯带">
           <div class="art-guide guide-horizontal" aria-hidden="true"></div><div class="art-guide guide-vertical" aria-hidden="true"></div>
-          <span class="art-coordinate coord-top">FIG. 001 / CONTINUOUS EXPLORATION</span>
-          <div class="sculpture-parallax" data-spatial="hero"><div class="sculpture-float"><img class="signal-sculpture" src="assets/mobius.svg" width="600" height="600" data-i18n-alt="home.artAlt" alt="石墨色金属薄带形成横向无穷符号，荧光绿边缘在交叉处前后穿插" fetchpriority="high"></div></div>
-          <span class="art-coordinate coord-bottom">ANALOG SOUL.<br>DIGITAL MIND.</span><span class="art-plus" aria-hidden="true">+</span>
-        </div>
+          <span class="art-coordinate coord-top"><span class="ribbon-caption" data-i18n="home.artCaption">持续探索</span><span class="track-caption" data-i18n="home.trackCaption">循迹示意</span></span>
+          <div class="sculpture-parallax" data-spatial="hero"><div class="sculpture-float"><img class="signal-sculpture" src="assets/mobius.svg" width="600" height="600" data-i18n-alt="home.artAlt" alt="石墨色金属薄带形成横向无穷符号，荧光绿边缘在交叉处前后穿插" fetchpriority="high"></div><img class="track-poster" src="assets/test-track.svg" width="600" height="600" alt=""></div>
+          <span class="art-coordinate coord-bottom"><span class="ribbon-caption">MÖBIUS</span><span class="track-caption">CCD / PID</span></span><span class="art-plus" aria-hidden="true">+</span>
+        </div></div>
+        <section class="drive-copy" id="smartcar-story" aria-labelledby="drive-title">
+          <div class="eyebrow drive-kicker"><span class="live-dot" data-i18n="home.driveLabel">嵌入式 / 智能车竞赛</span><span>2024</span></div>
+          <h2 id="drive-title" data-i18n="home.driveTitle">让小车自己过弯。</h2>
+          <p data-i18n="home.driveText">我用 C 写了循迹程序。车头的双线性 CCD 读取赛道，我从采样中提取中线，再用 PID 调整转向。</p>
+          <a class="text-link drive-link" href="#award-smartcar2024" data-project="smartcar2024"><span data-i18n="home.driveLink">看智能车项目</span> ${arrow}</a>
+          <noscript><img class="drive-still" src="assets/test-track.svg" alt="智能车沿八字赛道行驶的俯视示意图" width="600" height="600"></noscript>
+        </section>
       </div>
-      <div class="hero-bottom"><span class="eyebrow">EMBEDDED SYSTEMS <span class="muted">/</span> GENERATIVE AI</span><a href="#projects" class="scroll-cue"><span>SCROLL TO EXPLORE</span><span class="scroll-line" aria-hidden="true"></span></a><span class="eyebrow hero-index">PORTFOLIO — 01 / 04</span></div>
+      <div class="hero-bottom"><span class="eyebrow">EMBEDDED SYSTEMS <span class="muted">/</span> GENERATIVE AI</span><a class="text-link" href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GITHUB ${arrow}</a><span class="eyebrow hero-index">PORTFOLIO — 01 / 04</span></div>
     </section>
     <div class="discipline-strip" aria-hidden="true"><div class="strip-track">${Array.from({length:4},()=>'<span>HARDWARE</span><i>✳</i><span>SOFTWARE</span><i>✳</i><span class="strip-outline">SOMEWHERE IN BETWEEN</span><i>✳</i>').join('')}</div></div>
     <section id="projects" class="work-section page-gutter section-space" aria-labelledby="work-title">

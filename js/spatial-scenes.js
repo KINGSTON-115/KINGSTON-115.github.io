@@ -9,7 +9,7 @@ export function createSpatialScenes({ isEnabled, isBlocked }) {
   let renderer;
   try {
     renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
-  } catch { return { sync() {} }; }
+  } catch { return { sync() {}, setTrackProgress() {} }; }
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
@@ -25,6 +25,14 @@ export function createSpatialScenes({ isEnabled, isBlocked }) {
     return { element, canvas, context, model: null, visible: false, dirty: true, time: 0, x: 0, y: 0, targetX: 0, targetY: 0, width: 0, height: 0, failed: false };
   }).filter(Boolean);
   const byElement = new Map(states.map(state => [state.element, state]));
+  const hero = states.find(state => state.element.dataset.spatial === 'hero');
+  let trackProgress = 0;
+  function setTrackProgress(next) {
+    if (!hero || next === trackProgress) return;
+    trackProgress = next;
+    hero.dirty = true;
+    if (!frame) sync();
+  }
   let frame = 0, previous = 0, nextPaint = 0, lost = false, destroyed = false;
 
   function canPlay(state) {
@@ -55,7 +63,8 @@ export function createSpatialScenes({ isEnabled, isBlocked }) {
     if (renderer.domElement.width !== w || renderer.domElement.height !== h) renderer.setSize(w, h, false);
     model.camera.aspect = width / height;
     const fov = model.camera.fov * Math.PI / 180;
-    const distance = model.radius / Math.sin(fov / 2) / Math.min(1, model.camera.aspect);
+    const radius = state === hero ? Math.max(1.68, model.radius / model.camera.aspect) : model.radius / Math.min(1, model.camera.aspect);
+    const distance = radius / Math.sin(fov / 2);
     model.camera.position.copy(model.cameraDirection).multiplyScalar(distance);
     if (canPlay(state)) {
       state.time += dt;
@@ -68,7 +77,7 @@ export function createSpatialScenes({ isEnabled, isBlocked }) {
     model.camera.position.y += state.y * .9;
     model.camera.lookAt(0, 0, 0);
     model.camera.updateProjectionMatrix();
-    model.animate(state.time);
+    model.animate(state.time, state === hero ? trackProgress : 0);
     renderer.render(model.scene, model.camera);
     context.clearRect(0, 0, w, h);
     context.drawImage(renderer.domElement, 0, 0);
@@ -150,5 +159,5 @@ export function createSpatialScenes({ isEnabled, isBlocked }) {
   document.addEventListener('visibilitychange', sync);
   addEventListener('pageshow', sync);
   addEventListener('pagehide', pageHide);
-  return { sync };
+  return { sync, setTrackProgress };
 }

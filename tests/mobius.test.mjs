@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mobiusPoint, mobiusSurface } from '../js/mobius-geometry.mjs';
+import { mobiusPoint, mobiusSurface, trackPoint } from '../js/mobius-geometry.mjs';
 
 const near = (a, b) => a.forEach((n, i) => assert.ok(Math.abs(n - b[i]) < 1e-10));
 test('half-twist joins the reversed width and its single boundary closes after two turns', () => {
@@ -22,4 +22,16 @@ test('the ribbon has finite vertices and nondegenerate triangles', () => {
     const area = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]);
     assert.ok(area > 1e-8);
   }
+});
+
+
+test('the flattened road has two closed shoulders and a separated crossing', () => {
+  for (const offset of [-.216, 0, .216]) near(trackPoint(0, offset), trackPoint(Math.PI * 2, offset));
+  for (let i = 0; i < 240; i++) {
+    const u = i / 240 * Math.PI * 2;
+    const left = trackPoint(u, -.216), right = trackPoint(u, .216);
+    assert.ok(Math.abs(Math.hypot(right[0] - left[0], right[1] - left[1]) - .432) < 1e-10);
+  }
+  near(trackPoint(0).slice(0, 2), trackPoint(Math.PI).slice(0, 2));
+  assert.ok(trackPoint(0)[2] - trackPoint(Math.PI)[2] > .25);
 });
