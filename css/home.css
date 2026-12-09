@@ -250,13 +250,13 @@ html.motion-paused *, html.motion-paused *::before, html.motion-paused *::after 
 }
 
 /* The same drawing board becomes a scope for the controller experiment. */
-.hero-layout { grid-template-rows: auto auto auto; }
-.hero-art-column { grid-row-end: 4; }
+.hero-layout { grid-template-rows: repeat(4, auto); }
+.hero-art-column { grid-row-end: 5; }
 .drive-actions { display: flex; flex-wrap: wrap; column-gap: 26px; }
 .pid-copy { grid-row: 3; padding-bottom: clamp(80px, 11vh, 140px); }
 .scope-layer { position: absolute; inset: 0; z-index: 2; display: grid; align-items: center; pointer-events: none; opacity: clamp(0, calc(var(--scope-blend, 0) * 4), 1); }
 .hero-art .sculpture-parallax { opacity: clamp(0, calc(1 - var(--scope-blend, 0) * 2), 1); }
-.scope-layer :is(.scope-grid, .scope-peak) { opacity: clamp(0, calc((var(--scope-blend, 0) - .45) * 2.2), 1); }
+.scope-layer :is(.scope-grid, .scope-overlay) { opacity: min(clamp(0, calc((var(--scope-blend, 0) - .45) * 2.2), 1), clamp(0, calc(1 - var(--note-blend, 0) * 2), 1)); }
 .pid-plot { display: block; width: 100%; max-height: 100%; overflow: visible; }
 .scope-ticks path { fill: none; stroke: #434a3a; stroke-width: .8; }
 .scope-ticks text { font: 11px 'JetBrains Mono', monospace; fill: #bec4b1; }
@@ -304,3 +304,47 @@ html.motion-paused *, html.motion-paused *::before, html.motion-paused *::after 
 .pid-target-key i { border-color: #c4cbb6; border-top: 1px dashed; }
 .hero-art.is-scope .art-plus { visibility: hidden; }
 @media (max-width: 380px) { .pid-quick { flex-wrap: wrap; } }
+
+/* The response line becomes the edge of a paper record on the same board. */
+.knowledge-copy { grid-row: 4; padding-block: clamp(58px, 10vh, 110px) clamp(100px, 17vh, 170px); }
+.note-caption, .hero-art.is-note .pid-caption { display: none; }
+.hero-art.is-note .note-caption { display: inline; }
+.note-sheet { opacity: clamp(0, calc((var(--note-blend, 0) - .50) * 2), 1); }
+.note-stock { fill: #d8dec7; }
+.note-shadow { fill: #3e4932; }
+.note-punches, .note-ink { fill: #191e15; }
+.note-rule, .note-seam { fill: none; stroke: #859174; stroke-width: 1; }
+.note-fold { fill: #9eaf84; stroke: #647452; }
+.note-doc-id, .note-fixed, .note-stamp text { font: 12px 'JetBrains Mono', 'Microsoft YaHei', monospace; fill: #39432d; }
+.note-gain { font: 600 32px 'JetBrains Mono', monospace; fill: #21281b; }
+.note-plot-grid { fill: none; stroke: #637151; stroke-width: .75; stroke-dasharray: 3 3; }
+.note-mini-trace { fill: none; stroke: var(--acid); stroke-width: 4; }
+.note-stamp rect { fill: none; stroke: #677157; stroke-dasharray: 3 2; }
+[data-note-stage="pending"] .note-stamp rect { stroke-dasharray: none; }
+[data-note-stage="approved"] .note-stamp rect { fill: #354b22; stroke: #334424; stroke-dasharray: none; }
+[data-note-stage="approved"] .note-stamp text { fill: #efffc3; }
+.note-ticket { margin-top: 24px; border-left: 2px solid #71834f; padding-left: 16px; }
+.note-sample { color: #b4c690; font: 11px/1.5 'JetBrains Mono', 'Microsoft YaHei', monospace; }
+.knowledge-copy h2 { text-wrap: balance; }
+.note-ticket h3 { margin: 9px 0 4px; font-size: 18px; font-weight: 600; }
+.note-ticket p { margin: 0; }
+.note-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 9px; }
+.note-buttons button { min-height: 42px; padding: 6px 13px; font-size: 13px; border: 1px solid #71834f; }
+.note-advance { background: var(--acid); color: var(--ink); }
+.note-search { color: #d4e9b0; }
+.note-buttons button:hover { border-color: var(--paper); }
+.note-buttons button:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.note-ticket .note-result { min-height: 2.9em; color: #d6e2c2; font-size: 13px; line-height: 1.45; }
+@media (max-width: 760px) {
+  .knowledge-copy { scroll-margin-top: max(0px, calc(min(52vw, 265px, 35svh) - 32px)); padding-block: 36px 80px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-paused) [data-note-stage="approved"] .note-stamp {
+    transform-box: fill-box; transform-origin: center; animation: file-stamp 280ms ease-out;
+  }
+}
+@keyframes file-stamp {
+  from { scale: 1.18; opacity: .3; }
+  65% { scale: .96; opacity: 1; }
+  to { scale: 1; }
+}

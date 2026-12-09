@@ -130,7 +130,12 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     };
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     finish();
-    if (target.matches('#smartcar-story, #pid-story')) {
+    if (target.id === 'knowledge-story') {
+      const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+      const destination = scrollY + target.getBoundingClientRect().top - inset;
+      if (lenis) lenis.scrollTo(destination, { duration: 1.15 });
+      else window.scrollTo(0, destination);
+    } else if (target.matches('.drive-copy')) {
       const destination = target.querySelector('h2').getBoundingClientRect().top + scrollY - innerHeight * .48;
       if (lenis) lenis.scrollTo(destination, { duration: 1.15 });
       else window.scrollTo(0, destination);
@@ -144,8 +149,9 @@ const progress = document.querySelector('.reading-progress');
 const heroArt = document.querySelector('.hero-art');
 const driveTitle = document.querySelector('#drive-title');
 const pidTitle = document.querySelector('#pid-title');
-const setScopeBlend = setupPidScope(heroArt, document.querySelector('#pid-story'), i18n);
-let trackProgress = 0, scopeProgress = 0;
+const noteTitle = document.querySelector('#knowledge-title');
+const setScopeBlend = setupPidScope(heroArt, document.querySelector('#pid-story'), document.querySelector('#knowledge-story'), i18n);
+let trackProgress = 0, scopeProgress = 0, noteProgress = 0;
 function storyFraction(value) {
   const clamped = Math.max(0, Math.min(1, value));
   return motionEnabled() ? clamped : Number(clamped >= .5);
@@ -157,13 +163,19 @@ function updateTrack() {
   const scopeStart = driveEnd + (scopeEnd - driveEnd) * .30;
   const track = storyFraction(scrollY / Math.max(1, driveEnd));
   const scope = storyFraction((scrollY - scopeStart) / Math.max(1, scopeEnd - scopeStart));
-  if (track === trackProgress && scope === scopeProgress) return;
+  const noteCentre = innerWidth <= 760 ? Math.max(centre, 140 + heroArt.offsetHeight) : centre;
+  const noteEnd = scrollY + noteTitle.getBoundingClientRect().top - noteCentre;
+  const noteStart = scopeEnd + (noteEnd - scopeEnd) * .42;
+  const note = storyFraction((scrollY - noteStart) / Math.max(1, noteEnd - noteStart));
+  if (track === trackProgress && scope === scopeProgress && note === noteProgress) return;
+  noteProgress = note;
   trackProgress = track; scopeProgress = scope;
   heroArt.style.setProperty('--track-blend', track.toFixed(3));
-  setScopeBlend(scope);
+  setScopeBlend(scope, note);
   heroArt.classList.toggle('is-track', track >= .55 && scope < .55);
   heroArt.classList.toggle('is-scope', scope >= .55);
-  const label = scope >= .55 ? 'home.scopeArtLabel' : track >= .55 ? 'home.trackLabel' : 'home.artLabel';
+  heroArt.classList.toggle('is-note', note >= .55);
+  const label = note >= .55 ? 'home.noteArt' : scope >= .55 ? 'home.scopeArtLabel' : track >= .55 ? 'home.trackLabel' : 'home.artLabel';
   if (heroArt.dataset.i18nAriaLabel !== label) i18n.setAttribute(heroArt, 'aria-label', label);
   spatialScenes?.setTrackProgress(track, scope === 1);
 }
