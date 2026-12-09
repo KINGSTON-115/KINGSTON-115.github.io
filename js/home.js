@@ -1,3 +1,4 @@
+import { setupPidScope } from './pid-scope.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -129,8 +130,8 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     };
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     finish();
-    if (target.id === 'smartcar-story') {
-      const destination = driveTitle.getBoundingClientRect().top + scrollY - innerHeight * .48;
+    if (target.matches('#smartcar-story, #pid-story')) {
+      const destination = target.querySelector('h2').getBoundingClientRect().top + scrollY - innerHeight * .48;
       if (lenis) lenis.scrollTo(destination, { duration: 1.15 });
       else window.scrollTo(0, destination);
     } else if (lenis) lenis.scrollTo(target, { offset: -85, duration: 1.15 });
@@ -142,20 +143,29 @@ const header = document.querySelector('.site-header');
 const progress = document.querySelector('.reading-progress');
 const heroArt = document.querySelector('.hero-art');
 const driveTitle = document.querySelector('#drive-title');
-let trackProgress = 0;
+const pidTitle = document.querySelector('#pid-title');
+const setScopeBlend = setupPidScope(heroArt, document.querySelector('#pid-story'), i18n);
+let trackProgress = 0, scopeProgress = 0;
+function storyFraction(value) {
+  const clamped = Math.max(0, Math.min(1, value));
+  return motionEnabled() ? clamped : Number(clamped >= .5);
+}
 function updateTrack() {
-  const end = scrollY + driveTitle.getBoundingClientRect().top - innerHeight * .5;
-  const fraction = Math.min(1, Math.max(0, scrollY / Math.max(1, end)));
-  const next = motionEnabled() ? fraction : Number(fraction >= .5);
-  if (next === trackProgress) return;
-  trackProgress = next;
-  heroArt.style.setProperty('--track-blend', next.toFixed(3));
-  const isTrack = next >= .55;
-  if (heroArt.classList.contains('is-track') !== isTrack) {
-    heroArt.classList.toggle('is-track', isTrack);
-    i18n.setAttribute(heroArt, 'aria-label', isTrack ? 'home.trackLabel' : 'home.artLabel');
-  }
-  spatialScenes?.setTrackProgress(next);
+  const centre = innerHeight * .5;
+  const driveEnd = scrollY + driveTitle.getBoundingClientRect().top - centre;
+  const scopeEnd = scrollY + pidTitle.getBoundingClientRect().top - centre;
+  const scopeStart = driveEnd + (scopeEnd - driveEnd) * .30;
+  const track = storyFraction(scrollY / Math.max(1, driveEnd));
+  const scope = storyFraction((scrollY - scopeStart) / Math.max(1, scopeEnd - scopeStart));
+  if (track === trackProgress && scope === scopeProgress) return;
+  trackProgress = track; scopeProgress = scope;
+  heroArt.style.setProperty('--track-blend', track.toFixed(3));
+  setScopeBlend(scope);
+  heroArt.classList.toggle('is-track', track >= .55 && scope < .55);
+  heroArt.classList.toggle('is-scope', scope >= .55);
+  const label = scope >= .55 ? 'home.scopeArtLabel' : track >= .55 ? 'home.trackLabel' : 'home.artLabel';
+  if (heroArt.dataset.i18nAriaLabel !== label) i18n.setAttribute(heroArt, 'aria-label', label);
+  spatialScenes?.setTrackProgress(track, scope === 1);
 }
 let scrollFrame = 0;
 function updateScrollUI() {
@@ -341,7 +351,7 @@ addEventListener('load', () => { ScrollTrigger.refresh(); queueScrollUI(); }, { 
 // renderer loads; unsupported WebGL or a failed request simply retains it.
 const loadSpatial = () => import('./spatial.min.js').then(({ createSpatialScenes }) => {
   spatialScenes = createSpatialScenes({ isEnabled: motionEnabled, isBlocked: () => dialog.open });
-  spatialScenes.setTrackProgress(trackProgress);
+  spatialScenes.setTrackProgress(trackProgress, scopeProgress === 1);
   spatialScenes.sync();
 }).catch(() => {});
 if ('requestIdleCallback' in window) requestIdleCallback(loadSpatial, { timeout: 1200 });

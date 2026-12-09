@@ -248,3 +248,59 @@ html.motion-paused *, html.motion-paused *::before, html.motion-paused *::after 
   .drive-copy h2 { font-size: clamp(34px, 8.8vw, 52px); margin-block: 16px 12px; }
   .drive-copy p { font-size: 14px; }
 }
+
+/* The same drawing board becomes a scope for the controller experiment. */
+.hero-layout { grid-template-rows: auto auto auto; }
+.hero-art-column { grid-row-end: 4; }
+.drive-actions { display: flex; flex-wrap: wrap; column-gap: 26px; }
+.pid-copy { grid-row: 3; padding-bottom: clamp(80px, 11vh, 140px); }
+.scope-layer { position: absolute; inset: 0; z-index: 2; display: grid; align-items: center; pointer-events: none; opacity: clamp(0, calc(var(--scope-blend, 0) * 4), 1); }
+.hero-art .sculpture-parallax { opacity: clamp(0, calc(1 - var(--scope-blend, 0) * 2), 1); }
+.scope-layer :is(.scope-grid, .scope-peak) { opacity: clamp(0, calc((var(--scope-blend, 0) - .45) * 2.2), 1); }
+.pid-plot { display: block; width: 100%; max-height: 100%; overflow: visible; }
+.scope-ticks path { fill: none; stroke: #434a3a; stroke-width: .8; }
+.scope-ticks text { font: 11px 'JetBrains Mono', monospace; fill: #bec4b1; }
+.scope-band { fill: #b6c696; opacity: .12; }
+.scope-setpoint, .scope-reference, .scope-trace { fill: none; }
+.scope-setpoint { stroke: #c4cbb6; stroke-dasharray: 5 5; stroke-width: 1.25; }
+.scope-reference { stroke: #a1a498; stroke-dasharray: 2 4; stroke-width: 1.7; }
+.scope-trace { stroke: var(--acid); stroke-width: 2.7; stroke-linejoin: round; stroke-linecap: round; }
+.scope-peak { fill: var(--ink); stroke: var(--acid); stroke-width: 2; }
+.hero-art.is-scope :is(.ribbon-caption, .track-caption), .pid-caption { display: none; }
+.hero-art.is-scope .pid-caption { display: inline; }
+.hero-art.is-scope::before, .hero-art.is-scope::after, .hero-art.is-scope .art-guide { visibility: hidden; }
+.pid-controls { margin-top: 22px; }
+.pid-control-head, .pid-quick { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pid-control-head label { font-size: 14px; }
+.pid-gain-value { color: var(--acid); font: 18px 'JetBrains Mono', monospace; }
+#pid-gain { appearance: none; display: block; box-sizing: border-box; width: 100%; height: 34px; margin: 2px 0; background: transparent; cursor: pointer; accent-color: var(--acid); }
+#pid-gain::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(to right, var(--acid) var(--gain-fill), #68725b var(--gain-fill)); }
+#pid-gain::-webkit-slider-thumb { appearance: none; margin-top: -7px; width: 17px; height: 17px; border-radius: 50%; border: 3px solid var(--ink); background: var(--acid); box-shadow: 0 0 0 1px var(--acid); }
+#pid-gain::-moz-range-track { height: 3px; background: #68725b; }
+#pid-gain::-moz-range-progress { height: 3px; background: var(--acid); }
+#pid-gain::-moz-range-thumb { background: var(--acid); }
+#pid-gain:focus-visible, .pid-preset:focus-visible { outline: 2px solid var(--acid); outline-offset: 3px; }
+.pid-legend, .pid-reference-key { display: inline-flex; align-items: center; gap: 6px; color: #c4cbb6; font: 11px/1.4 Arial, sans-serif; }
+.pid-legend i { width: 18px; border-top: 2px solid var(--acid); }
+.pid-reference-key { margin-left: 4px; }
+.pid-reference-key i { border-color: #a1a498; border-top-style: dotted; }
+.pid-reference-key[hidden] { display: none; }
+.pid-preset { padding: 5px 10px; min-height: 32px; border: 1px solid #64734e; color: #def898; font-size: 12px; }
+.pid-preset:hover { background: #26301c; }
+.pid-metrics { display: flex; gap: 36px; border-top: 1px solid var(--line); padding-top: 15px; margin: 17px 0 0; }
+.pid-metrics dt { color: #b7bfaa; font-size: 12px; }
+.pid-metrics dd { margin: 5px 0 0; color: var(--paper); font: 27px/1.1 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+.pid-metrics small { font-size: .55em; margin-left: 3px; color: #b7bfaa; }
+@media (max-width: 760px) {
+  .pid-copy { padding-bottom: 55px; scroll-margin-top: min(37svh, 250px); }
+  .hero-art.is-scope .coord-top { top: 0; }
+  .hero-art.is-scope .coord-bottom { bottom: 0; }
+  .scope-layer { padding-block: 10px; }
+}
+@media (max-height: 540px) and (max-width: 760px) {
+  .hero-art-column .hero-art { top: 60px; max-height: 35svh; }
+}
+.pid-target-key { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; }
+.pid-target-key i { border-color: #c4cbb6; border-top: 1px dashed; }
+.hero-art.is-scope .art-plus { visibility: hidden; }
+@media (max-width: 380px) { .pid-quick { flex-wrap: wrap; } }

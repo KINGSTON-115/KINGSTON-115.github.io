@@ -27,20 +27,21 @@ export function createSpatialScenes({ isEnabled, isBlocked }) {
   const byElement = new Map(states.map(state => [state.element, state]));
   const hero = states.find(state => state.element.dataset.spatial === 'hero');
   let trackProgress = 0;
-  function setTrackProgress(next) {
-    if (!hero || next === trackProgress) return;
+  function setTrackProgress(next, covered) {
+    if (!hero || (next === trackProgress && covered === hero.covered)) return;
+    hero.covered = covered;
     trackProgress = next;
     hero.dirty = true;
-    if (!frame) sync();
+    sync();
   }
   let frame = 0, previous = 0, nextPaint = 0, lost = false, destroyed = false;
 
   function canPlay(state) {
-    return state.visible && !state.failed && !document.hidden && !isBlocked() && isEnabled();
+    return state.visible && !state.covered && !state.failed && !document.hidden && !isBlocked() && isEnabled();
   }
   function needsFrame() {
     return !lost && !destroyed && !document.hidden && !isBlocked()
-      && states.some(state => state.visible && !state.failed && (state.dirty || canPlay(state)));
+      && states.some(state => state.visible && !state.covered && !state.failed && (state.dirty || canPlay(state)));
   }
   function sync() {
     states.forEach(state => {
@@ -95,7 +96,7 @@ export function createSpatialScenes({ isEnabled, isBlocked }) {
     nextPaint = nextPaint && now - nextPaint < interval ? nextPaint + interval : now + interval;
     previous = now;
     for (const state of states) {
-      if (!state.visible || state.failed || (!state.dirty && !canPlay(state))) continue;
+      if (!state.visible || state.covered || state.failed || (!state.dirty && !canPlay(state))) continue;
       try { draw(state, dt); }
       catch {
         // A failed enhancement must never leave a blank card or interrupt navigation.

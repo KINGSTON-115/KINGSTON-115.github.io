@@ -1,3 +1,5 @@
+import { initialResponse, pidPlot } from './pid-plot.mjs';
+import { initialKd, trialKd } from '../js/pid-response.mjs';
 import { writeFile, readFile } from 'node:fs/promises';
 import { projectDetails } from '../js/project-data.mjs';
 import { localizeMarkup, languagePicker } from './i18n-markup.mjs';
@@ -87,16 +89,30 @@ const html = `<!DOCTYPE html>
         </div>
         <div class="hero-art-column"><div class="hero-art" role="img" data-i18n-aria-label="home.artLabel" aria-label="荧光绿边缘的横向无穷形莫比乌斯带">
           <div class="art-guide guide-horizontal" aria-hidden="true"></div><div class="art-guide guide-vertical" aria-hidden="true"></div>
-          <span class="art-coordinate coord-top"><span class="ribbon-caption" data-i18n="home.artCaption">持续探索</span><span class="track-caption" data-i18n="home.trackCaption">循迹示意</span></span>
+          <span class="art-coordinate coord-top"><span class="ribbon-caption" data-i18n="home.artCaption">持续探索</span><span class="track-caption" data-i18n="home.trackCaption">循迹示意</span><span class="pid-caption" data-i18n="home.scopeCaption">图 003 / 阶跃响应</span></span>
           <div class="sculpture-parallax" data-spatial="hero"><div class="sculpture-float"><img class="signal-sculpture" src="assets/mobius.svg" width="600" height="600" data-i18n-alt="home.artAlt" alt="石墨色金属薄带形成横向无穷符号，荧光绿边缘在交叉处前后穿插" fetchpriority="high"></div><img class="track-poster" src="assets/test-track.svg" width="600" height="600" alt=""></div>
-          <span class="art-coordinate coord-bottom"><span class="ribbon-caption">MÖBIUS</span><span class="track-caption">CCD / PID</span></span><span class="art-plus" aria-hidden="true">+</span>
+          <div class="scope-layer">${pidPlot()}</div>
+          <span class="art-coordinate coord-bottom"><span class="ribbon-caption">MÖBIUS</span><span class="track-caption">CCD / PID</span><span class="pid-caption">Kp 9.0 · Ki 2.0</span></span><span class="art-plus" aria-hidden="true">+</span>
         </div></div>
         <section class="drive-copy" id="smartcar-story" aria-labelledby="drive-title">
           <div class="eyebrow drive-kicker"><span class="live-dot" data-i18n="home.driveLabel">嵌入式 / 智能车竞赛</span><span>2024</span></div>
           <h2 id="drive-title" data-i18n="home.driveTitle">让小车自己过弯。</h2>
           <p data-i18n="home.driveText">我用 C 写了循迹程序。车头的双线性 CCD 读取赛道，我从采样中提取中线，再用 PID 调整转向。</p>
-          <a class="text-link drive-link" href="#award-smartcar2024" data-project="smartcar2024"><span data-i18n="home.driveLink">看智能车项目</span> ${arrow}</a>
+          <div class="drive-actions"><a class="text-link drive-link" href="#award-smartcar2024" data-project="smartcar2024"><span data-i18n="home.driveLink">看智能车项目</span> ${arrow}</a> <a class="text-link drive-link" href="#pid-story"><span data-i18n="home.scopeCue">试着调参</span> <span aria-hidden="true">↓</span></a></div>
           <noscript><img class="drive-still" src="assets/test-track.svg" alt="智能车沿八字赛道行驶的俯视示意图" width="600" height="600"></noscript>
+        </section>
+        <section class="drive-copy pid-copy" id="pid-story" aria-labelledby="pid-title">
+          <div class="eyebrow drive-kicker"><span class="live-dot" data-i18n="home.scopeLabel">控制 / 本地仿真</span><span>LLM–PID–TUNER</span></div>
+          <h2 id="pid-title" data-i18n="home.scopeTitle">把振荡调小。</h2>
+          <p data-i18n="home.scopeIntro">目标从 0 跳到 1，系统却冲过了头。在这个简化模型里，试着调大微分增益 Kd，看看响应如何靠近目标。</p>
+          <noscript>${pidPlot()}</noscript>
+          <div class="pid-controls" hidden>
+            <div class="pid-control-head"><label for="pid-gain" data-i18n="home.scopeGain">微分增益 Kd</label><output for="pid-gain" class="pid-gain-value" aria-live="off">${initialKd.toFixed(1)}</output></div>
+            <input id="pid-gain" type="range" min="${initialKd}" max="4" step="0.1" value="${initialKd}" aria-describedby="pid-legend">
+            <div class="pid-quick"><span class="pid-legend" id="pid-legend"><i></i><span data-i18n="home.scopeCurrent">当前响应</span><span class="pid-target-key"><i></i><span data-i18n="home.scopeTarget">目标</span></span><span class="pid-reference-key" hidden><i></i><span data-i18n="home.scopeReference">初始响应</span></span></span><button type="button" class="pid-preset" data-i18n="home.scopeTry">试试 Kd = ${trialKd}</button></div>
+          </div>
+          <dl class="pid-metrics"><div><dt data-i18n="home.scopeOvershoot">超调量</dt><dd class="pid-overshoot">${initialResponse.overshoot.toFixed(1)}<small>%</small></dd></div><div><dt data-i18n="home.scopeSettling">稳定时间（±2%）</dt><dd class="pid-settling">${initialResponse.settlingTime.toFixed(2)}<small>s</small></dd></div></dl>
+          <a class="text-link drive-link" href="#project-llmPidTuner" data-project="llmPidTuner"><span data-i18n="home.scopeLink">看我的 AI 调参工具</span> ${arrow}</a>
         </section>
       </div>
       <div class="hero-bottom"><span class="eyebrow">EMBEDDED SYSTEMS <span class="muted">/</span> GENERATIVE AI</span><a class="text-link" href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GITHUB ${arrow}</a><span class="eyebrow hero-index">PORTFOLIO — 01 / 04</span></div>
