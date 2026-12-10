@@ -153,7 +153,7 @@ const html = `<!DOCTYPE html>
         </section>
       </div>
     </section>
-    <div class="travelling-rule" aria-hidden="true" hidden></div>
+    <div class="travelling-rule" aria-hidden="true" hidden><svg width="100%" height="100%" focusable="false"><path/></svg></div>
     <section id="projects" class="work-section page-gutter section-space" aria-labelledby="work-title">
       <div class="work-folio eyebrow"><div class="work-folio-label"><i class="work-rule" aria-hidden="true"></i><span data-i18n="home.workLabel">01 / 精选作品</span></div><div class="folio-aside"><span data-i18n="home.workFields">软件 / 嵌入式 / AI 应用</span><a href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GitHub ${arrow}</a></div></div>
       <div class="section-heading"><div><h2 id="work-title">把想法，<br><span class="muted">做成作品。</span></h2></div><p>我写的程序，有的让车跑稳一点，<br>有的让同事少绕一步。<span class="section-count" data-i18n="home.workCount" data-i18n-vars='{"count":"${String(projects.length).padStart(2,'0')}"}'>${projects.length} PROJECTS ↘</span></p></div>
