@@ -1,3 +1,4 @@
+import { irisPlate } from './iris-plate.mjs';
 import { initialResponse, pidPlot } from './pid-plot.mjs';
 import { initialKd, trialKd } from '../js/pid-response.mjs';
 import { writeFile, readFile } from 'node:fs/promises';
@@ -92,13 +93,14 @@ const html = `<!DOCTYPE html>
           <span class="art-coordinate coord-top"><span class="ribbon-caption" data-i18n="home.artCaption">持续探索</span><span class="track-caption" data-i18n="home.trackCaption">循迹示意</span><span class="pid-caption" data-i18n="home.scopeCaption">图 003 / 阶跃响应</span><span class="note-caption" data-i18n="home.noteCaption">图 004 / 知识条目</span></span>
           <div class="sculpture-parallax" data-spatial="hero"><div class="sculpture-float"><img class="signal-sculpture" src="assets/mobius.svg" width="600" height="600" data-i18n-alt="home.artAlt" alt="石墨色金属薄带形成横向无穷符号，荧光绿边缘在交叉处前后穿插" fetchpriority="high"></div><img class="track-poster" src="assets/test-track.svg" width="600" height="600" alt=""></div>
           <div class="scope-layer">${pidPlot()}</div>
+          ${irisPlate()}
           <div class="kb-layer" aria-hidden="true"><div class="kb-board">
             <div class="kb-board-head"><span>KB / 01</span><span>ALIBABA CLOUD</span></div>
             <svg class="kb-map" viewBox="0 0 420 124" fill="none" focusable="false" aria-hidden="true">
               <path class="kb-route" d="M78 62H169L183 48H273L287 62H338" pathLength="1"/>
               <g class="kb-folder"><path d="M28 37H53L61 45H98V88H28Z"/><path d="M25 52H102L95 88H32Z"/></g>
               <g class="kb-row-lines" stroke="currentColor"><path d="M42 65H80M42 73H69"/></g>
-              <circle cx="218" cy="48" r="5" fill="var(--acid)"/>
+              <circle class="kb-junction" cx="218" cy="48" r="5" fill="var(--acid)"/>
               <path class="kb-cloud" d="M316 83a18 18 0 0 1-1-36a28 28 0 0 1 53-4a20 20 0 1 1 4 40Z"/>
               <path d="M337 64h17m-12-7l-7 7 7 7" stroke="currentColor" stroke-width="2"/>
             </svg>

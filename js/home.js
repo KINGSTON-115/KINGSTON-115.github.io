@@ -1,3 +1,4 @@
+import { setupIrisCut } from './iris-cut.mjs';
 import { setupKnowledgeDemo } from './knowledge-note.mjs';
 import { setupPidScope } from './pid-scope.js';
 import { gsap } from 'gsap';
@@ -152,6 +153,7 @@ const driveTitle = document.querySelector('#drive-title');
 const pidTitle = document.querySelector('#pid-title');
 const noteTitle = document.querySelector('#knowledge-title');
 const setScopeBlend = setupPidScope(heroArt, document.querySelector('#pid-story'), i18n);
+const setIris = setupIrisCut(heroArt, document.querySelector('#pid-story'), queueScrollUI);
 setupKnowledgeDemo(heroArt, document.querySelector('#knowledge-story'), i18n);
 let trackProgress = 0, scopeProgress = 0, noteProgress = 0;
 function storyFraction(value) {
@@ -169,6 +171,7 @@ function updateTrack() {
   const noteEnd = scrollY + noteTitle.getBoundingClientRect().top - noteCentre;
   const noteStart = scopeEnd + (noteEnd - scopeEnd) * .42;
   const note = storyFraction((scrollY - noteStart) / Math.max(1, noteEnd - noteStart));
+  setIris(note);
   if (track === trackProgress && scope === scopeProgress && note === noteProgress) return;
   noteProgress = note;
   trackProgress = track; scopeProgress = scope;

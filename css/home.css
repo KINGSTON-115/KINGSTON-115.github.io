@@ -345,3 +345,17 @@ html.motion-paused *, html.motion-paused *::before, html.motion-paused *::after 
   .kb-map { height: clamp(36px, 8svh, 75px); }
   .kb-index, .kb-preview { font-size: 12px; }
 }
+
+/* Optical match cut. An expanding window exposes the next illustration;
+   the two complete scenes keep their own geometry and state. */
+.iris-plate { display: none; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; overflow: hidden; pointer-events: none; fill: none; }
+.hero-art[data-cutting] .iris-plate { display: block; }
+.hero-art[data-cutting] .scope-layer { opacity: var(--iris-plate); }
+.hero-art[data-cutting] .kb-layer { z-index: 3; opacity: 1; background: var(--ink); clip-path: var(--iris-window); }
+.hero-art[data-cutting] .art-coordinate { z-index: 5; }
+.iris-rim { stroke: var(--acid); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.iris-bezel { stroke: #3f4932; stroke-width: 10; }
+.iris-grain { stroke: #9bad83; stroke-width: .7; stroke-dasharray: 1 3; }
+.iris-ticks { stroke: #c9d8a7; stroke-width: 1.1; }
+.iris-sights { fill: var(--acid); }
+.iris-arcs { stroke: var(--acid); stroke-width: 2.6; }
