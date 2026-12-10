@@ -1,29 +1,33 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTuningNote } from '../js/knowledge-note.mjs';
+import test from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { createSampleEntry } from '../js/knowledge-note.mjs';
 
-test('a search can only return the answer after review', () => {
-  const note = createTuningNote('3.2');
-  for (const [stage, result] of [['draft', 'noteMissDraft'], ['pending', 'noteMissPending'], ['approved', 'noteHit']]) {
-    note.search();
-    assert.equal(note.view.stage, stage);
-    assert.equal(note.view.message, result);
-    assert.equal(note.view.gain, '3.2');
-    note.advance();
-  }
-  assert.equal(note.view.stage, 'draft');
-  note.search();
-  assert.equal(note.view.message, 'noteMissDraft');
+test('a colleague can add, update and remove a sample entry', () => {
+  const entry = createSampleEntry();
+  assert.equal(entry.exists, false);
+  assert.equal(entry.edit('No entry yet'), false);
+  assert.equal(entry.add(), true);
+  assert.equal(entry.edit('  Use the order details page.  '), true);
+  assert.equal(entry.customAnswer, 'Use the order details page.');
+  assert.equal(entry.add(), false);
+  assert.equal(entry.edit('   '), false);
+  assert.equal(entry.edit('a'.repeat(241)), false);
+  assert.equal(entry.customAnswer, 'Use the order details page.');
+  entry.remove();
+  assert.equal(entry.exists, false);
+  assert.equal(entry.add(), true);
+  assert.equal(entry.customAnswer, null);
 });
 
-test('editing a filed run requires a fresh review, while keeping its gain preserves it', () => {
-  const note = createTuningNote('0.2');
-  note.advance(); note.advance(); note.search();
-  note.setGain('0.2');
-  assert.equal(note.view.message, 'noteHit');
-  note.setGain('1.7');
-  assert.equal(note.view.stage, 'draft');
-  note.search();
-  assert.equal(note.view.message, 'noteMissDraft');
-  assert.equal(note.view.gain, '1.7');
+test('the knowledge scene and its drawing are independent of the PID demo', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const story = html.match(/<section[^>]*id="knowledge-story"[\s\S]*?<\/section>/)?.[0];
+  const board = html.match(/<div class="kb-layer"[\s\S]*?<span class="art-coordinate coord-bottom"/)?.[0];
+  assert.ok(story && board);
+  assert.match(story, /阿里云/);
+  assert.match(story, /data-kb="add"/);
+  assert.match(story, /data-kb="edit"/);
+  assert.match(story, /data-kb="remove"/);
+  assert.doesNotMatch(story + board, /PID|Kd|Kp|调参|调试记录|响应曲线|scope-trace/i);
 });

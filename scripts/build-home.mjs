@@ -11,7 +11,7 @@ const arrow = '<span aria-hidden="true">↗</span>';
 const projects = [
   ['llmPidTuner', '01', 'CONTROL × INTELLIGENCE', 'LLM–PID<br>TUNER.', '让大模型走进真实控制系统。连接本地仿真与硬件，以可观察、可回退的方式探索自动调参。', 'Python / PID / LLM', 'signal'],
   ['plcAnalog', '02', 'LAYOUT → PRODUCTION', 'PLC 模拟量扩展模块', '独立完成 Allegro 四层 PCB Layout，贯通跨页网络排查、强弱电间距约束与打样贴片验证。', 'Cadence Allegro / 4-Layer PCB / Validation', 'pcb'],
-  ['aiKnowledge', '03', 'KNOWLEDGE × WORKFLOW', 'AI 知识库管理平台', '从一线需求到多部门交付：开放上传与审批、对接云知识库，让知识维护走出单账号瓶颈。', 'Permissions / Alibaba Cloud / Windows', 'knowledge'],
+  ['aiKnowledge', '03', 'KNOWLEDGE × WORKFLOW', '智能体知识库管理平台', '为公司同事开发的内部平台：通过阿里云接口新增、修改或删除智能体知识条目。', 'Permissions / Alibaba Cloud / Windows', 'knowledge'],
   ['nexus', '04', 'CONNECTED OBJECTS', 'NEXUS<br> 智能时钟', '从一块 ESP32 开始，把语音、时间与智能连接到桌面。', 'ESP32-S3 / LVGL / WebSocket', 'clock'],
   ['drone', '05', 'IOT ECOSYSTEM', '共享<br> 无人机柜', '连接小程序、云端与实体柜，让设备共享形成完整闭环。', 'MiniApp / Spring Boot / MQTT', 'drone'],
   ['laser', '06', 'MACHINE VISION', '精准激光除草机', '从 YOLOv11s 视觉识别到 STM32 振镜控制，打通图像坐标、模拟量输出与车身自主导航。', 'YOLOv11s / STM32F103 / SPI-DAC / PX4', 'laser'],
@@ -89,10 +89,23 @@ const html = `<!DOCTYPE html>
         </div>
         <div class="hero-art-column"><div class="hero-art" role="img" data-i18n-aria-label="home.artLabel" aria-label="荧光绿边缘的横向无穷形莫比乌斯带">
           <div class="art-guide guide-horizontal" aria-hidden="true"></div><div class="art-guide guide-vertical" aria-hidden="true"></div>
-          <span class="art-coordinate coord-top"><span class="ribbon-caption" data-i18n="home.artCaption">持续探索</span><span class="track-caption" data-i18n="home.trackCaption">循迹示意</span><span class="pid-caption" data-i18n="home.scopeCaption">图 003 / 阶跃响应</span><span class="note-caption" data-i18n="home.noteCaption">图 004 / 调试记录</span></span>
+          <span class="art-coordinate coord-top"><span class="ribbon-caption" data-i18n="home.artCaption">持续探索</span><span class="track-caption" data-i18n="home.trackCaption">循迹示意</span><span class="pid-caption" data-i18n="home.scopeCaption">图 003 / 阶跃响应</span><span class="note-caption" data-i18n="home.noteCaption">图 004 / 知识条目</span></span>
           <div class="sculpture-parallax" data-spatial="hero"><div class="sculpture-float"><img class="signal-sculpture" src="assets/mobius.svg" width="600" height="600" data-i18n-alt="home.artAlt" alt="石墨色金属薄带形成横向无穷符号，荧光绿边缘在交叉处前后穿插" fetchpriority="high"></div><img class="track-poster" src="assets/test-track.svg" width="600" height="600" alt=""></div>
-          <div class="scope-layer">${pidPlot({ withNote: true })}</div>
-          <span class="art-coordinate coord-bottom"><span class="ribbon-caption">MÖBIUS</span><span class="track-caption">CCD / PID</span><span class="pid-caption">Kp 9.0 · Ki 2.0</span><span class="note-caption">PID / 001</span></span><span class="art-plus" aria-hidden="true">+</span>
+          <div class="scope-layer">${pidPlot()}</div>
+          <div class="kb-layer" aria-hidden="true"><div class="kb-board">
+            <div class="kb-board-head"><span>KB / 01</span><span>ALIBABA CLOUD</span></div>
+            <svg class="kb-map" viewBox="0 0 420 124" fill="none" focusable="false" aria-hidden="true">
+              <path class="kb-route" d="M78 62H169L183 48H273L287 62H338" pathLength="1"/>
+              <g class="kb-folder"><path d="M28 37H53L61 45H98V88H28Z"/><path d="M25 52H102L95 88H32Z"/></g>
+              <g class="kb-row-lines" stroke="currentColor"><path d="M42 65H80M42 73H69"/></g>
+              <circle cx="218" cy="48" r="5" fill="var(--acid)"/>
+              <path class="kb-cloud" d="M316 83a18 18 0 0 1-1-36a28 28 0 0 1 53-4a20 20 0 1 1 4 40Z"/>
+              <path d="M337 64h17m-12-7l-7 7 7 7" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <div class="kb-index"><span><span data-i18n="home.noteGroup">售后服务</span></span><span class="kb-total" data-i18n="home.noteCount" data-i18n-vars='{"count":0}'>0 条知识</span></div>
+            <div class="kb-preview"><span class="kb-id">—</span><span class="kb-preview-title" data-i18n="home.noteEmpty">还没有条目。</span></div>
+          </div></div>
+          <span class="art-coordinate coord-bottom"><span class="ribbon-caption">MÖBIUS</span><span class="track-caption">CCD / PID</span><span class="pid-caption">Kp 9.0 · Ki 2.0</span><span class="note-caption">AGENT / KB</span></span><span class="art-plus" aria-hidden="true">+</span>
         </div></div>
         <section class="drive-copy" id="smartcar-story" aria-labelledby="drive-title">
           <div class="eyebrow drive-kicker"><span class="live-dot" data-i18n="home.driveLabel">嵌入式 / 智能车竞赛</span><span>2024</span></div>
@@ -112,23 +125,28 @@ const html = `<!DOCTYPE html>
             <div class="pid-quick"><span class="pid-legend" id="pid-legend"><i></i><span data-i18n="home.scopeCurrent">当前响应</span><span class="pid-target-key"><i></i><span data-i18n="home.scopeTarget">目标</span></span><span class="pid-reference-key" hidden><i></i><span data-i18n="home.scopeReference">初始响应</span></span></span><button type="button" class="pid-preset" data-i18n="home.scopeTry">试试 Kd = ${trialKd}</button></div>
           </div>
           <dl class="pid-metrics"><div><dt data-i18n="home.scopeOvershoot">超调量</dt><dd class="pid-overshoot">${initialResponse.overshoot.toFixed(1)}<small>%</small></dd></div><div><dt data-i18n="home.scopeSettling">稳定时间（±2%）</dt><dd class="pid-settling">${initialResponse.settlingTime.toFixed(2)}<small>s</small></dd></div></dl>
-          <div class="drive-actions"><a class="text-link drive-link" href="#project-llmPidTuner" data-project="llmPidTuner"><span data-i18n="home.scopeLink">看我的 AI 调参工具</span> ${arrow}</a> <a class="text-link drive-link" href="#knowledge-story"><span data-i18n="home.noteCue">把这次调参记下来</span> <span aria-hidden="true">↓</span></a></div>
+          <div class="drive-actions"><a class="text-link drive-link" href="#project-llmPidTuner" data-project="llmPidTuner"><span data-i18n="home.scopeLink">看我的 AI 调参工具</span> ${arrow}</a> <a class="text-link drive-link" href="#knowledge-story"><span data-i18n="home.noteCue">下一站：智能体知识库</span> <span aria-hidden="true">↓</span></a></div>
         </section>
         <section class="drive-copy knowledge-copy" id="knowledge-story" aria-labelledby="knowledge-title">
-          <div class="eyebrow drive-kicker"><span class="live-dot" data-i18n="home.noteLabel">AI 应用 / 客服知识库</span><span>2026</span></div>
-          <h2 id="knowledge-title" data-i18n="home.noteTitle">让同事也能查到答案。</h2>
-          <p data-i18n="home.noteIntro">原先只有一个账号能更新客服知识库。我独立开发了前后端，让多位同事都能提交答复，审核通过后供客服检索。</p>
+          <div class="eyebrow drive-kicker"><span class="live-dot" data-i18n="home.noteLabel">企业软件 / 智能体知识库</span><span>2026</span></div>
+          <h2 id="knowledge-title" data-i18n="home.noteTitle">让同事自己维护知识库。</h2>
+          <p data-i18n="home.noteIntro">过去，更新资料要等同一个后台账号上传。我为公司同事做了一个管理平台：他们可以新增知识条目、修改答复，也能删除过期内容。平台通过接口维护部署在阿里云上的智能体知识库。</p>
           <div class="note-ticket">
-            <span class="note-sample" data-i18n="home.noteSample">虚构客服问答 · 本地演示</span>
-            <h3 data-i18n="home.noteQuestion">怎样复现刚才的响应曲线？</h3>
-            <p class="note-answer" data-i18n="home.noteAnswer" data-i18n-vars='{"gain":"${initialKd.toFixed(1)}"}'>在上一幕的仿真中使用 Kp = 9、Ki = 2、Kd = ${initialKd.toFixed(1)}。</p>
-            <div class="note-controls" hidden>
-              <div class="note-buttons"><button class="note-advance" type="button" data-i18n="home.noteSubmit">提交答复</button> <button class="note-search" type="button" data-i18n="home.noteSearch">检索这个问题</button></div>
-              <p class="note-result" role="status" data-i18n="home.noteStart">可以先检索，再提交这条答复。</p>
+            <span class="note-sample" data-i18n="home.noteSample">本地示例 · 不连接阿里云</span>
+            <h3 data-i18n="home.noteQuestion">怎样联系售后？</h3>
+            <p class="kb-answer" data-i18n="home.noteExample">在订单详情页选择「联系售后」。</p>
+            <div class="kb-controls" hidden>
+              <div class="kb-actions" data-kb-panel="view"><button type="button" data-kb="add" data-i18n="home.noteAdd">新增条目</button> <button type="button" data-kb="edit" hidden data-i18n="home.noteEdit">修改答复</button> <button type="button" data-kb="remove" hidden data-i18n="home.noteDelete">删除条目</button></div>
+              <form class="kb-form" data-kb-panel="edit" hidden>
+                <label for="kb-answer" data-i18n="home.noteBody">答复内容</label>
+                <textarea id="kb-answer" rows="2" maxlength="240" required></textarea>
+                <div class="kb-actions"><button type="submit" data-i18n="home.noteSave">保存</button> <button type="button" data-kb="cancel-edit" data-i18n="home.noteCancel">取消</button></div>
+              </form>
+              <div data-kb-panel="confirm" hidden><p data-i18n="home.noteDeleteCheck">删除这条示例知识？</p><div class="kb-actions"><button type="button" data-kb="confirm" data-i18n="home.noteConfirm">确认删除</button> <button type="button" data-kb="cancel-delete" data-i18n="home.noteCancel">取消</button></div></div>
+              <p class="kb-result" role="status" data-i18n="home.noteStart">试着为这个示例问题新增一条答复。</p>
             </div>
-            <noscript><p>这条记录先由同事提交，审核通过后，客服才能检索到它。</p></noscript>
           </div>
-          <a class="text-link drive-link" href="#project-aiKnowledge" data-project="aiKnowledge"><span data-i18n="home.noteLink">看知识库的开发与交付</span> ${arrow}</a>
+          <a class="text-link drive-link" href="#project-aiKnowledge" data-project="aiKnowledge"><span data-i18n="home.noteLink">看平台如何开发与交付</span> ${arrow}</a>
         </section>
       </div>
       <div class="hero-bottom"><span class="eyebrow">EMBEDDED SYSTEMS <span class="muted">/</span> GENERATIVE AI</span><a class="text-link" href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GITHUB ${arrow}</a><span class="eyebrow hero-index">PORTFOLIO — 01 / 04</span></div>

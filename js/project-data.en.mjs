@@ -9,12 +9,12 @@ export const projectDetails = {
       <h3>3. Prototyping, assembly and collaboration</h3><p>Worked with colleagues on related touch-panel layout, prototyping and assembly validation, connecting layout work to physical boards. Linked schematic debugging, four-layer design and physical validation to build board-level engineering experience for production.</p>`
   },
   aiKnowledge: {
-    title: 'AI customer-service knowledge management platform',
+    title: 'Agent knowledge base management platform',
     tags: ['Software Architecture', 'Access Control', 'Alibaba Cloud', 'Windows Deployment'],
     content: `
       <p class="project-role">July–August 2026 / Independently handled requirements, software architecture and frontend/backend development; delivered to multiple departments.</p>
       <h3>1. Turning frontline needs into a workflow</h3><p>A single administrator account handled all knowledge uploads, creating an update bottleneck. Interviews with customer-service staff informed an <strong>open upload permission model with an approval workflow</strong>, balancing participation with content management.</p>
-      <h3>2. Application and cloud integration</h3><p>Designed the software architecture and implemented both frontend and backend, bringing uploads, permissions and review into one management platform. Integrated the <strong>Alibaba Cloud knowledge-base API</strong> to connect the local management interface with cloud knowledge maintenance.</p>
+      <h3>2. Application and cloud integration</h3><p>Designed the software architecture and implemented both frontend and backend, bringing uploads, permissions and review into one management platform. Colleagues can add, edit and delete entries through the platform, which updates the cloud-hosted agent’s knowledge base via the <strong>Alibaba Cloud knowledge-base API</strong>.</p>
       <h3>3. Windows delivery and iteration</h3><p>Packaged a <strong>one-click Windows deployment bundle</strong>, delivered it to multiple departments and iterated on feedback. My contribution covered requirements, workflow design, API integration and deployment, taking the project from a business need to usable software.</p>`
   },
   nexus: {

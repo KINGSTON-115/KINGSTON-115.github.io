@@ -1,47 +1,76 @@
-const nextStage = { draft: 'pending', pending: 'approved', approved: 'draft' };
-const stageCopy = {
-  draft: ['noteDraft', 'noteSubmit', 'noteStart', 'noteMissDraft'],
-  pending: ['notePending', 'noteApprove', 'noteReviewHint', 'noteMissPending'],
-  approved: ['noteApproved', 'noteReset', 'noteFiledHint', 'noteHit'],
-};
-
-export function createTuningNote(initialGain) {
-  let gain = initialGain, stage = 'draft', searched = false;
+// A single fictional FAQ, held in memory. There is no cloud client in this demo.
+export function createSampleEntry() {
+  let exists = false, customAnswer = null;
   return {
-    setGain(value) {
-      if (value === gain) return;
-      gain = value;
-      stage = 'draft';
-      searched = false;
+    get exists() { return exists; },
+    get customAnswer() { return customAnswer; },
+    add() { if (exists) return false; exists = true; return true; },
+    edit(value) {
+      const text = value.trim();
+      if (!exists || !text || text.length > 240) return false;
+      customAnswer = text;
+      return true;
     },
-    advance() { stage = nextStage[stage]; searched = false; },
-    search() { searched = true; },
-    get view() {
-      const [stamp, action, hint, result] = stageCopy[stage];
-      return { gain, stage, stamp, action, message: searched ? result : hint };
-    },
+    remove() { exists = false; customAnswer = null; },
   };
 }
 
-export function setupKnowledgeNote(art, section, i18n, initialGain) {
-  const note = createTuningNote(initialGain);
-  const stamp = art.querySelector('.note-stamp text');
-  const gainLabel = art.querySelector('.note-gain');
-  const advance = section.querySelector('.note-advance');
-  const result = section.querySelector('.note-result');
-  const answer = section.querySelector('.note-answer');
-  function render() {
-    const { gain, stage, stamp: stampKey, action, message } = note.view;
-    art.dataset.noteStage = stage;
-    gainLabel.textContent = 'Kd ' + gain;
-    i18n.setText(stamp, 'home.' + stampKey);
-    i18n.setText(answer, 'home.noteAnswer', { gain });
-    i18n.setText(advance, 'home.' + action);
-    i18n.setText(result, 'home.' + message, { gain });
+export function setupKnowledgeDemo(art, section, i18n) {
+  const entry = createSampleEntry();
+  const controls = section.querySelector('.kb-controls');
+  const answer = section.querySelector('.kb-answer');
+  const editor = controls.querySelector('textarea');
+  const form = controls.querySelector('form');
+  const result = controls.querySelector('[role="status"]');
+  const button = id => controls.querySelector('[data-kb="' + id + '"]');
+  let mode = 'view';
+  function showMode(next) {
+    mode = next;
+    controls.querySelectorAll('[data-kb-panel]').forEach(panel => { panel.hidden = panel.dataset.kbPanel !== mode; });
+    answer.hidden = mode === 'edit';
   }
-  advance.addEventListener('click', () => { note.advance(); render(); });
-  section.querySelector('.note-search').addEventListener('click', () => { note.search(); render(); });
-  section.querySelector('.note-controls').hidden = false;
+  function announce(key) { i18n.setText(result, 'home.' + key); }
+  function render() {
+    const { exists, customAnswer } = entry;
+    art.toggleAttribute('data-kb-entry', exists);
+    art.querySelector('.kb-id').textContent = exists ? 'FAQ / 01' : '—';
+    i18n.setText(art.querySelector('.kb-preview-title'), exists ? 'home.noteQuestion' : 'home.noteEmpty');
+    i18n.setText(art.querySelector('.kb-total'), 'home.noteCount', { count: Number(exists) });
+    if (customAnswer === null) i18n.setText(answer, exists ? 'home.noteExample' : 'home.noteEmpty');
+    else {
+      answer.removeAttribute('data-i18n');
+      answer.textContent = customAnswer;
+    }
+    button('add').hidden = exists;
+    button('edit').hidden = button('remove').hidden = !exists;
+  }
+  function finish(message) {
+    showMode('view');
+    render();
+    announce(message);
+    button(entry.exists ? 'edit' : 'add').focus({ preventScroll: true });
+  }
+  button('add').addEventListener('click', () => { if (entry.add()) finish('noteAdded'); });
+  button('edit').addEventListener('click', () => {
+    editor.value = answer.textContent;
+    editor.setCustomValidity('');
+    showMode('edit');
+    editor.focus();
+  });
+  editor.addEventListener('input', () => editor.setCustomValidity(''));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!entry.edit(editor.value)) {
+      editor.setCustomValidity(i18n.t('home.noteRequired'));
+      editor.reportValidity();
+      return;
+    }
+    finish('noteUpdated');
+  });
+  button('cancel-edit').addEventListener('click', () => { showMode('view'); button('edit').focus(); });
+  button('remove').addEventListener('click', () => { showMode('confirm'); button('cancel-delete').focus(); });
+  button('cancel-delete').addEventListener('click', () => { showMode('view'); button('remove').focus(); });
+  button('confirm').addEventListener('click', () => { entry.remove(); finish('noteRemoved'); });
+  controls.hidden = false;
   render();
-  return gain => { note.setGain(gain); render(); };
 }

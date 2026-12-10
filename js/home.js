@@ -1,3 +1,4 @@
+import { setupKnowledgeDemo } from './knowledge-note.mjs';
 import { setupPidScope } from './pid-scope.js';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -150,7 +151,8 @@ const heroArt = document.querySelector('.hero-art');
 const driveTitle = document.querySelector('#drive-title');
 const pidTitle = document.querySelector('#pid-title');
 const noteTitle = document.querySelector('#knowledge-title');
-const setScopeBlend = setupPidScope(heroArt, document.querySelector('#pid-story'), document.querySelector('#knowledge-story'), i18n);
+const setScopeBlend = setupPidScope(heroArt, document.querySelector('#pid-story'), i18n);
+setupKnowledgeDemo(heroArt, document.querySelector('#knowledge-story'), i18n);
 let trackProgress = 0, scopeProgress = 0, noteProgress = 0;
 function storyFraction(value) {
   const clamped = Math.max(0, Math.min(1, value));
@@ -171,7 +173,8 @@ function updateTrack() {
   noteProgress = note;
   trackProgress = track; scopeProgress = scope;
   heroArt.style.setProperty('--track-blend', track.toFixed(3));
-  setScopeBlend(scope, note);
+  setScopeBlend(scope);
+  heroArt.style.setProperty('--note-blend', note.toFixed(3));
   heroArt.classList.toggle('is-track', track >= .55 && scope < .55);
   heroArt.classList.toggle('is-scope', scope >= .55);
   heroArt.classList.toggle('is-note', note >= .55);
