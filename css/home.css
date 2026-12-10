@@ -236,7 +236,7 @@ html.motion-paused *, html.motion-paused *::before, html.motion-paused *::after 
   .hero-layout { padding-block: 26px 0; }
   .hero-copy { min-height: 0; align-self: stretch; }
   .hero-art-column { display: contents; }
-  .hero-art-column .hero-art { top: 70px; width: min(100%, 480px); max-width: none; margin: 15px auto 0; aspect-ratio: 1.7; z-index: 3; background-color: var(--ink); }
+  .hero-art-column .hero-art { top: 70px; width: min(100%, 480px); max-width: none; margin: 15px auto 0; aspect-ratio: 1.7; z-index: 3; }
   .hero-art .sculpture-parallax { inset: -14% 0; }
   .drive-copy { align-self: stretch; width: auto; padding-block: 32px max(78px, 12svh); }
   .drive-copy h2 { font-size: clamp(34px, 8.8vw, 52px); margin-block: 16px 12px; }
@@ -377,4 +377,46 @@ html.motion-paused *, html.motion-paused *::before, html.motion-paused *::after 
   .work-folio-label { gap: 9px; }
   .folio-aside { margin-left: auto; gap: 12px; }
   .kb-stamp { font-size: 9px; }
+}
+
+/* Mobile drawing board: frost the paper passing behind the glass, never the
+   diagram itself. The plate shares the folder edge's existing exit progress. */
+@media (max-width: 760px) {
+  .hero-art-column .hero-art {
+    --glass-tint: #20231f;
+    border-radius: 19px;
+    overflow: hidden;
+    background: rgb(16 17 15 / calc(1 - var(--sheet-ink, 1)));
+  }
+  /* On mobile the outer construction ring doubles as the glass plate;
+     the inner ring and registration marks remain part of the drawing. */
+  .hero-art-column .hero-art::before {
+    inset: 0;
+    z-index: -1;
+    visibility: visible;
+    pointer-events: none;
+    border: 0;
+    border-radius: inherit;
+    background: linear-gradient(145deg, #e6efd010, transparent 44%, #10120f16), var(--glass-tint);
+    box-shadow: inset 0 1px 1px #eff4dc26, inset 0 0 0 1px #c6d1b30d;
+    opacity: var(--sheet-ink, 1);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .hero-art-column .hero-art { --glass-tint: rgb(28 31 27 / 78%); }
+    .hero-art-column .hero-art::before {
+      -webkit-backdrop-filter: blur(16px) saturate(.75);
+      backdrop-filter: blur(16px) saturate(.75);
+    }
+  }
+  .hero-art.is-scope .coord-top { top: 4px; right: 16px; }
+  .hero-art.is-scope .coord-bottom { bottom: 4px; left: 16px; }
+  .kb-board {
+    border-radius: 10px;
+    border: 1px solid #b7c5a225;
+    background: linear-gradient(135deg, #c1db9710, transparent 58%), #191e18ad;
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-transparency: reduce) {
+  .hero-art-column .hero-art { --glass-tint: #20231f; }
+  .hero-art-column .hero-art::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
