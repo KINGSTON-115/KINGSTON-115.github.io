@@ -22,7 +22,7 @@ const projects = [
   ['portfolioSite', '10', 'DIGITAL PLAYGROUND', '你正在浏览的作品', '一个持续生长的数字空间，收集工程、影像与新的想法。', 'HTML / JavaScript / Motion', 'web'],
 ];
 
-const cards = projects.map(([id, no, label, title, description, tags, kind], i) => `<details class="project-card ${i===0?'project-featured':'project-large'}${id==='portfolioSite'?' project-finale':''} reveal" id="project-${id}">
+const cards = projects.map(([id, no, label, title, description, tags, kind], i) => `<details class="project-card ${i===0?'project-featured':'project-large'}${id==='portfolioSite'?' project-finale':''}${i===0?'':' reveal'}" id="project-${id}">
   <summary data-project="${id}" aria-haspopup="dialog">
     <div class="project-art art-${kind}" data-spatial="${kind}" aria-hidden="true">${projectVisual(kind)}</div>
     <div class="project-copy"><div class="eyebrow"><span>${no} / ${label}</span>${i===0?'<span class="star-badge">★ <span class="gh-stars">892</span> STARS</span>':''}</div><h3>${title}</h3><p>${description}</p><div class="project-bottom"><span>${tags}</span><span class="round-arrow" aria-hidden="true">↗</span></div></div>
@@ -88,7 +88,7 @@ const html = `<!DOCTYPE html>
           <div class="hero-description"><span class="tiny-cross" aria-hidden="true">+</span><p>我写软件，也喜欢折腾嵌入式设备。<br>从循迹小车到 AI 调参工具，作品都从一个具体问题开始。</p></div>
           <div class="hero-actions"><a class="primary-button" href="#projects">探索我的作品 <span aria-hidden="true">↘</span></a><a class="text-link" href="#smartcar-story"><l10n-text data-i18n="home.driveCue">向下试车</l10n-text> <span aria-hidden="true">↓</span></a></div>
         </div>
-        <div class="hero-art-column"><div class="hero-art" role="img" data-i18n-aria-label="home.artLabel" aria-label="荧光绿边缘的横向无穷形莫比乌斯带">
+        <div class="hero-art-column"><div class="hero-art" data-kb-entry role="img" data-i18n-aria-label="home.artLabel" aria-label="荧光绿边缘的横向无穷形莫比乌斯带">
           <div class="art-guide guide-horizontal" aria-hidden="true"></div><div class="art-guide guide-vertical" aria-hidden="true"></div>
           <span class="art-coordinate coord-top"><span class="ribbon-caption" data-i18n="home.artCaption">持续探索</span><span class="track-caption" data-i18n="home.trackCaption">循迹示意</span><span class="pid-caption" data-i18n="home.scopeCaption">图 003 / 阶跃响应</span><span class="note-caption" data-i18n="home.noteCaption">图 004 / 知识条目</span></span>
           <div class="sculpture-parallax" data-spatial="hero"><div class="sculpture-float"><img class="signal-sculpture" src="assets/mobius.svg" width="600" height="600" data-i18n-alt="home.artAlt" alt="石墨色金属薄带形成横向无穷符号，荧光绿边缘在交叉处前后穿插" fetchpriority="high"></div><img class="track-poster" src="assets/test-track.svg" width="600" height="600" alt=""></div>
@@ -99,13 +99,14 @@ const html = `<!DOCTYPE html>
             <svg class="kb-map" viewBox="0 0 420 124" fill="none" focusable="false" aria-hidden="true">
               <path class="kb-route" d="M78 62H169L183 48H273L287 62H338" pathLength="1"/>
               <g class="kb-folder"><path d="M28 37H53L61 45H98V88H28Z"/><path d="M25 52H102L95 88H32Z"/></g>
+              <line class="kb-folder-edge" x1="32" y1="88" x2="95" y2="88"/>
               <g class="kb-row-lines" stroke="currentColor"><path d="M42 65H80M42 73H69"/></g>
               <circle class="kb-junction" cx="218" cy="48" r="5" fill="var(--acid)"/>
               <path class="kb-cloud" d="M316 83a18 18 0 0 1-1-36a28 28 0 0 1 53-4a20 20 0 1 1 4 40Z"/>
               <path d="M337 64h17m-12-7l-7 7 7 7" stroke="currentColor" stroke-width="2"/>
             </svg>
-            <div class="kb-index"><span><span data-i18n="home.noteGroup">售后服务</span></span><span class="kb-total" data-i18n="home.noteCount" data-i18n-vars='{"count":0}'>0 条知识</span></div>
-            <div class="kb-preview"><span class="kb-id">—</span><span class="kb-preview-title" data-i18n="home.noteEmpty">还没有条目。</span></div>
+            <div class="kb-index"><span><span data-i18n="home.noteGroup">售后服务</span></span><span class="kb-total" data-i18n="home.noteCount" data-i18n-vars='{"count":1}'>1 条知识</span></div>
+            <div class="kb-preview"><span class="kb-id">FAQ / 01</span><span class="kb-preview-title" data-i18n="home.noteQuestion">怎样联系售后？</span><span class="kb-stamp" data-i18n="home.noteSaved">本地已保存</span></div>
           </div></div>
           <span class="art-coordinate coord-bottom"><span class="ribbon-caption">MÖBIUS</span><span class="track-caption">CCD / PID</span><span class="pid-caption">Kp 9.0 · Ki 2.0</span><span class="note-caption">AGENT / KB</span></span><span class="art-plus" aria-hidden="true">+</span>
         </div></div>
@@ -145,17 +146,17 @@ const html = `<!DOCTYPE html>
                 <div class="kb-actions"><button type="submit" data-i18n="home.noteSave">保存</button> <button type="button" data-kb="cancel-edit" data-i18n="home.noteCancel">取消</button></div>
               </form>
               <div data-kb-panel="confirm" hidden><p data-i18n="home.noteDeleteCheck">删除这条示例知识？</p><div class="kb-actions"><button type="button" data-kb="confirm" data-i18n="home.noteConfirm">确认删除</button> <button type="button" data-kb="cancel-delete" data-i18n="home.noteCancel">取消</button></div></div>
-              <p class="kb-result" role="status" data-i18n="home.noteStart">试着为这个示例问题新增一条答复。</p>
+              <p class="kb-result" role="status" data-i18n="home.noteTryEdit">试着改写这条示例答复，再保存。</p>
             </div>
           </div>
           <a class="text-link drive-link" href="#project-aiKnowledge" data-project="aiKnowledge"><span data-i18n="home.noteLink">看平台如何开发与交付</span> ${arrow}</a>
         </section>
       </div>
-      <div class="hero-bottom"><span class="eyebrow">EMBEDDED SYSTEMS <span class="muted">/</span> GENERATIVE AI</span><a class="text-link" href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GITHUB ${arrow}</a><span class="eyebrow hero-index">PORTFOLIO — 01 / 04</span></div>
     </section>
-    <div class="discipline-strip" aria-hidden="true"><div class="strip-track">${Array.from({length:4},()=>'<span>HARDWARE</span><i>✳</i><span>SOFTWARE</span><i>✳</i><span class="strip-outline">SOMEWHERE IN BETWEEN</span><i>✳</i>').join('')}</div></div>
+    <div class="travelling-rule" aria-hidden="true" hidden></div>
     <section id="projects" class="work-section page-gutter section-space" aria-labelledby="work-title">
-      <div class="section-heading reveal"><div><span class="eyebrow section-label">01 / SELECTED WORK</span><h2 id="work-title">把想法，<br><span class="muted">做成作品。</span></h2></div><p>从第一行代码到真实世界的反馈。<br>这里是我的工程实践与持续实验。<span class="section-count" data-i18n="home.workCount" data-i18n-vars='{"count":"${String(projects.length).padStart(2,'0')}"}'>${projects.length} PROJECTS ↘</span></p></div>
+      <div class="work-folio eyebrow"><div class="work-folio-label"><i class="work-rule" aria-hidden="true"></i><span data-i18n="home.workLabel">01 / 精选作品</span></div><div class="folio-aside"><span data-i18n="home.workFields">软件 / 嵌入式 / AI 应用</span><a href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GitHub ${arrow}</a></div></div>
+      <div class="section-heading"><div><h2 id="work-title">把想法，<br><span class="muted">做成作品。</span></h2></div><p>我写的程序，有的让车跑稳一点，<br>有的让同事少绕一步。<span class="section-count" data-i18n="home.workCount" data-i18n-vars='{"count":"${String(projects.length).padStart(2,'0')}"}'>${projects.length} PROJECTS ↘</span></p></div>
       <div class="project-grid">${cards}</div>
     </section>
     <section id="awards" class="awards-section page-gutter section-space" aria-labelledby="awards-title"><div class="section-heading reveal"><div><span class="eyebrow section-label">02 / MILESTONES</span><h2 id="awards-title">在探索中，<br><span class="muted">留下坐标。</span></h2></div><p>每一个结果背后，<br>都是无数次调试与重新出发。</p></div><div class="award-list">${awards}</div></section>

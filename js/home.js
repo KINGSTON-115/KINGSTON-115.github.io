@@ -1,3 +1,4 @@
+import { setupWorkHandoff } from './work-handoff.mjs';
 import { setupIrisCut } from './iris-cut.mjs';
 import { setupKnowledgeDemo } from './knowledge-note.mjs';
 import { setupPidScope } from './pid-scope.js';
@@ -132,7 +133,11 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     };
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     finish();
-    if (target.id === 'knowledge-story') {
+    if (target.id === 'projects') {
+      // An explicit shortcut, not a fast-forward through the opening film.
+      if (lenis) lenis.scrollTo(target, { immediate: true, offset: -85 });
+      else target.scrollIntoView({ behavior: 'instant' });
+    } else if (target.id === 'knowledge-story') {
       const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
       const destination = scrollY + target.getBoundingClientRect().top - inset;
       if (lenis) lenis.scrollTo(destination, { duration: 1.15 });
@@ -155,6 +160,7 @@ const noteTitle = document.querySelector('#knowledge-title');
 const setScopeBlend = setupPidScope(heroArt, document.querySelector('#pid-story'), i18n);
 const setIris = setupIrisCut(heroArt, document.querySelector('#pid-story'), queueScrollUI);
 setupKnowledgeDemo(heroArt, document.querySelector('#knowledge-story'), i18n);
+const setWorkHandoff = setupWorkHandoff(heroArt, document.querySelector('#projects'), queueScrollUI);
 let trackProgress = 0, scopeProgress = 0, noteProgress = 0;
 function storyFraction(value) {
   const clamped = Math.max(0, Math.min(1, value));
@@ -172,6 +178,7 @@ function updateTrack() {
   const noteStart = scopeEnd + (noteEnd - scopeEnd) * .42;
   const note = storyFraction((scrollY - noteStart) / Math.max(1, noteEnd - noteStart));
   setIris(note);
+  setWorkHandoff(motionEnabled());
   if (track === trackProgress && scope === scopeProgress && note === noteProgress) return;
   noteProgress = note;
   trackProgress = track; scopeProgress = scope;
@@ -344,7 +351,7 @@ window.addEventListener('site:languagechange', () => {
 });
 
 // Continuous decoration runs only while visible, including when the tab is hidden.
-const animatedElements = [...document.querySelectorAll('.sculpture-float, .strip-track, .scroll-line, .project-art')];
+const animatedElements = [...document.querySelectorAll('.sculpture-float, .scroll-line, .project-art')];
 const visibleAnimations = new Set();
 function updateDecoration() {
   spatialScenes?.sync();

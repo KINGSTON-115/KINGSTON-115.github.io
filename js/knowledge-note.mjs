@@ -17,6 +17,9 @@ export function createSampleEntry() {
 
 export function setupKnowledgeDemo(art, section, i18n) {
   const entry = createSampleEntry();
+  // This authored FAQ already exists locally; scroll is never a CRUD operation.
+  entry.add();
+  const stamp = art.querySelector('.kb-stamp');
   const controls = section.querySelector('.kb-controls');
   const answer = section.querySelector('.kb-answer');
   const editor = controls.querySelector('textarea');
@@ -28,6 +31,8 @@ export function setupKnowledgeDemo(art, section, i18n) {
     mode = next;
     controls.querySelectorAll('[data-kb-panel]').forEach(panel => { panel.hidden = panel.dataset.kbPanel !== mode; });
     answer.hidden = mode === 'edit';
+    i18n.setText(stamp, mode === 'edit' ? 'home.noteEditing' : 'home.noteSaved');
+    stamp.hidden = !entry.exists;
   }
   function announce(key) { i18n.setText(result, 'home.' + key); }
   function render() {

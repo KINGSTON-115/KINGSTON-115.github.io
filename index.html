@@ -43,7 +43,7 @@
           <div class="hero-description"><span class="tiny-cross" aria-hidden="true">+</span><p><l10n-text data-i18n="home.bio1">我写软件，也喜欢折腾嵌入式设备。</l10n-text><br><l10n-text data-i18n="home.bio2">从循迹小车到 AI 调参工具，作品都从一个具体问题开始。</l10n-text></p></div>
           <div class="hero-actions"><a class="primary-button" href="#projects"><l10n-text data-i18n="home.explore">探索我的作品</l10n-text> <span aria-hidden="true">↘</span></a><a class="text-link" href="#smartcar-story"><l10n-text data-i18n="home.driveCue">向下试车</l10n-text> <span aria-hidden="true">↓</span></a></div>
         </div>
-        <div class="hero-art-column"><div class="hero-art" role="img" data-i18n-aria-label="home.artLabel" aria-label="荧光绿边缘的横向无穷形莫比乌斯带">
+        <div class="hero-art-column"><div class="hero-art" data-kb-entry role="img" data-i18n-aria-label="home.artLabel" aria-label="荧光绿边缘的横向无穷形莫比乌斯带">
           <div class="art-guide guide-horizontal" aria-hidden="true"></div><div class="art-guide guide-vertical" aria-hidden="true"></div>
           <span class="art-coordinate coord-top"><span class="ribbon-caption" data-i18n="home.artCaption">图 001 / 持续探索</span><span class="track-caption" data-i18n="home.trackCaption">图 002 / 循迹示意</span><span class="pid-caption" data-i18n="home.scopeCaption">图 003 / 阶跃响应</span><span class="note-caption" data-i18n="home.noteCaption">图 004 / 知识条目</span></span>
           <div class="sculpture-parallax" data-spatial="hero"><div class="sculpture-float"><img class="signal-sculpture" src="assets/mobius.svg" width="600" height="600" data-i18n-alt="home.artAlt" alt="石墨色金属薄带形成横向无穷符号，荧光绿边缘在交叉处前后穿插" fetchpriority="high"></div><img class="track-poster" src="assets/test-track.svg" width="600" height="600" alt=""></div>
@@ -67,13 +67,14 @@
             <svg class="kb-map" viewBox="0 0 420 124" fill="none" focusable="false" aria-hidden="true">
               <path class="kb-route" d="M78 62H169L183 48H273L287 62H338" pathLength="1"/>
               <g class="kb-folder"><path d="M28 37H53L61 45H98V88H28Z"/><path d="M25 52H102L95 88H32Z"/></g>
+              <line class="kb-folder-edge" x1="32" y1="88" x2="95" y2="88"/>
               <g class="kb-row-lines" stroke="currentColor"><path d="M42 65H80M42 73H69"/></g>
               <circle class="kb-junction" cx="218" cy="48" r="5" fill="var(--acid)"/>
               <path class="kb-cloud" d="M316 83a18 18 0 0 1-1-36a28 28 0 0 1 53-4a20 20 0 1 1 4 40Z"/>
               <path d="M337 64h17m-12-7l-7 7 7 7" stroke="currentColor" stroke-width="2"/>
             </svg>
-            <div class="kb-index"><span><span data-i18n="home.noteGroup">售后服务</span></span><span class="kb-total" data-i18n="home.noteCount" data-i18n-vars='{"count":0}'>0 条知识</span></div>
-            <div class="kb-preview"><span class="kb-id">—</span><span class="kb-preview-title" data-i18n="home.noteEmpty">还没有条目。</span></div>
+            <div class="kb-index"><span><span data-i18n="home.noteGroup">售后服务</span></span><span class="kb-total" data-i18n="home.noteCount" data-i18n-vars='{"count":1}'>1 条知识</span></div>
+            <div class="kb-preview"><span class="kb-id">FAQ / 01</span><span class="kb-preview-title" data-i18n="home.noteQuestion">怎样联系售后？</span><span class="kb-stamp" data-i18n="home.noteSaved">本地已保存</span></div>
           </div></div>
           <span class="art-coordinate coord-bottom"><span class="ribbon-caption">MÖBIUS</span><span class="track-caption">CCD / PID</span><span class="pid-caption">Kp 9.0 · Ki 2.0</span><span class="note-caption">AGENT / KB</span></span><span class="art-plus" aria-hidden="true">+</span>
         </div></div>
@@ -121,18 +122,18 @@
                 <div class="kb-actions"><button type="submit" data-i18n="home.noteSave">保存</button> <button type="button" data-kb="cancel-edit" data-i18n="home.noteCancel">取消</button></div>
               </form>
               <div data-kb-panel="confirm" hidden><p data-i18n="home.noteDeleteCheck">删除这条示例知识？</p><div class="kb-actions"><button type="button" data-kb="confirm" data-i18n="home.noteConfirm">确认删除</button> <button type="button" data-kb="cancel-delete" data-i18n="home.noteCancel">取消</button></div></div>
-              <p class="kb-result" role="status" data-i18n="home.noteStart">试着为这个示例问题新增一条答复。</p>
+              <p class="kb-result" role="status" data-i18n="home.noteTryEdit">试着改写这条示例答复，再保存。</p>
             </div>
           </div>
           <a class="text-link drive-link" href="#project-aiKnowledge" data-project="aiKnowledge"><span data-i18n="home.noteLink">看平台如何开发与交付</span> <span aria-hidden="true">↗</span></a>
         </section>
       </div>
-      <div class="hero-bottom"><span class="eyebrow"><l10n-text data-i18n="home.embedded">嵌入式系统</l10n-text> <span class="muted">/</span> <l10n-text data-i18n="home.ai">生成式 AI</l10n-text></span><a class="text-link" href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GITHUB <span aria-hidden="true">↗</span></a><span class="eyebrow hero-index" data-i18n="home.index">作品集 — 01 / 04</span></div>
     </section>
-    <div class="discipline-strip" aria-hidden="true"><div class="strip-track"><span data-i18n="common.hardware">硬件</span><i>✳</i><span data-i18n="home.software">软件</span><i>✳</i><span class="strip-outline" data-i18n="home.between">探索软硬件之间</span><i>✳</i><span data-i18n="common.hardware">硬件</span><i>✳</i><span data-i18n="home.software">软件</span><i>✳</i><span class="strip-outline" data-i18n="home.between">探索软硬件之间</span><i>✳</i><span data-i18n="common.hardware">硬件</span><i>✳</i><span data-i18n="home.software">软件</span><i>✳</i><span class="strip-outline" data-i18n="home.between">探索软硬件之间</span><i>✳</i><span data-i18n="common.hardware">硬件</span><i>✳</i><span data-i18n="home.software">软件</span><i>✳</i><span class="strip-outline" data-i18n="home.between">探索软硬件之间</span><i>✳</i></div></div>
+    <div class="travelling-rule" aria-hidden="true" hidden></div>
     <section id="projects" class="work-section page-gutter section-space" aria-labelledby="work-title">
-      <div class="section-heading reveal"><div><span class="eyebrow section-label" data-i18n="home.workLabel">01 / 精选作品</span><h2 id="work-title"><l10n-text data-i18n="home.workTitle1">把想法，</l10n-text><br><span class="muted" data-i18n="home.workTitle2">做成作品。</span></h2></div><p><l10n-text data-i18n="home.workCopy1">从第一行代码到真实世界的反馈。</l10n-text><br><l10n-text data-i18n="home.workCopy2">这里是我的工程实践与持续实验。</l10n-text><span class="section-count" data-i18n="home.workCount" data-i18n-vars='{"count":"10"}'>10 个项目 ↘</span></p></div>
-      <div class="project-grid"><details class="project-card project-featured reveal" id="project-llmPidTuner">
+      <div class="work-folio eyebrow"><div class="work-folio-label"><i class="work-rule" aria-hidden="true"></i><span data-i18n="home.workLabel">01 / 精选作品</span></div><div class="folio-aside"><span data-i18n="home.workFields">软件 / 嵌入式 / AI 应用</span><a href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></div></div>
+      <div class="section-heading"><div><h2 id="work-title"><l10n-text data-i18n="home.workTitle1">把想法，</l10n-text><br><span class="muted" data-i18n="home.workTitle2">做成作品。</span></h2></div><p><l10n-text data-i18n="home.workCopy1">我写的程序，有的让车跑稳一点，</l10n-text><br><l10n-text data-i18n="home.workCopy2">有的让同事少绕一步。</l10n-text><span class="section-count" data-i18n="home.workCount" data-i18n-vars='{"count":"10"}'>10 个项目 ↘</span></p></div>
+      <div class="project-grid"><details class="project-card project-featured" id="project-llmPidTuner">
   <summary data-project="llmPidTuner" aria-haspopup="dialog">
     <div class="project-art art-signal" data-spatial="signal" aria-hidden="true"><div class="chart-top"><span data-i18n="home.chartLabel">响应曲线 / 闭环控制</span><span class="live-dot" data-i18n="home.simReal">仿真 → 实物</span></div><div class="scene-parallax signal-stage"><svg class="response-chart" viewBox="0 0 640 360" fill="none" aria-hidden="true"><path class="chart-grid" d="M40 40V310H610M40 100H610M40 170H610M40 240H610M180 40V310M320 40V310M460 40V310M600 40V310"/><path class="chart-target" d="M40 128H610"/><path class="chart-before" d="M40 300C92 300 94 40 152 48S210 245 266 218S310 84 369 98S415 166 475 155S540 119 610 128"/><path class="chart-after" d="M40 300C100 300 100 112 170 112S235 132 280 128H610"/><path class="signal-runner" pathLength="100" d="M40 300C100 300 100 112 170 112S235 132 280 128H610"/><g class="signal-readhead"><path d="M320 45V310" stroke="currentColor" opacity=".18"/><circle cx="320" cy="128" r="5" fill="currentColor"/><circle class="signal-ping" cx="320" cy="128" r="12" stroke="currentColor"/></g></svg></div><div class="chart-legend"><span><i></i> <l10n-text data-i18n="home.tuned">调参后响应</l10n-text></span><span data-i18n="home.concept">概念示意</span></div></div>
     <div class="project-copy"><div class="eyebrow"><span data-i18n="home.pidLabel">01 / 控制 × 智能</span><span class="star-badge">★ <span class="gh-stars">892</span> <l10n-text data-i18n="home.stars">星标</l10n-text></span></div><h3>LLM–PID<br>TUNER.</h3><p data-i18n="home.pidSummary">让大模型走进真实控制系统。连接本地仿真与硬件，以可观察、可回退的方式探索自动调参。</p><div class="project-bottom"><span>Python / PID / LLM</span><span class="round-arrow" aria-hidden="true">↗</span></div></div>
