@@ -1,4 +1,5 @@
 import { storyDepth, storyProgress } from './story-progress.mjs';
+import { setupPrintLight } from './print-light.mjs';
 import { setupWorkHandoff } from './work-handoff.mjs';
 import { setupIrisCut } from './iris-cut.mjs';
 import { setupKnowledgeDemo } from './knowledge-note.mjs';
@@ -199,9 +200,12 @@ function updateTrack() {
   if (heroArt.dataset.i18nAriaLabel !== label) i18n.setAttribute(heroArt, 'aria-label', label);
   spatialScenes?.setTrackProgress(track, scope === 1);
 }
+const visibleAnimations = new Set();
+const updatePrintLight = setupPrintLight();
 let scrollFrame = 0;
 function updateScrollUI() {
   scrollFrame = 0;
+  if (motionEnabled() && !dialog.open && !document.hidden) updatePrintLight(visibleAnimations);
   updateTrack();
   header.classList.toggle('scrolled', scrollY > 30);
   const range = document.documentElement.scrollHeight - innerHeight;
@@ -369,8 +373,8 @@ window.addEventListener('site:languagechange', () => {
 
 // Continuous decoration runs only while visible, including when the tab is hidden.
 const animatedElements = [...document.querySelectorAll('.sculpture-float, .scroll-line, .project-art')];
-const visibleAnimations = new Set();
 function updateDecoration() {
+  queueScrollUI();
   spatialScenes?.sync();
   animatedElements.forEach(element => {
     const playing = visibleAnimations.has(element) && !document.hidden && !dialog.open && motionEnabled();

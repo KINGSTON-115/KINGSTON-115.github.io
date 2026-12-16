@@ -5,12 +5,13 @@ import { writeFile, readFile } from 'node:fs/promises';
 import { projectDetails } from '../js/project-data.mjs';
 import { localizeMarkup, languagePicker } from './i18n-markup.mjs';
 import { projectVisual } from './project-art.mjs';
+import { spreads } from './print-composition.mjs';
 import './build-mobius.mjs';
 import './build-test-track.mjs';
 
 const arrow = '<span aria-hidden="true">↗</span>';
 const projects = [
-  ['llmPidTuner', '01', 'CONTROL × INTELLIGENCE', 'LLM–PID<br>TUNER.', '让大模型走进真实控制系统。连接本地仿真与硬件，以可观察、可回退的方式探索自动调参。', 'Python / PID / LLM', 'signal'],
+  ['llmPidTuner', '01', 'CONTROL × INTELLIGENCE', 'LLM–PID<br><span>TUNER.</span>', '让大模型走进真实控制系统。连接本地仿真与硬件，以可观察、可回退的方式探索自动调参。', 'Python / PID / LLM', 'signal'],
   ['plcAnalog', '02', 'LAYOUT → PRODUCTION', 'PLC 模拟量扩展模块', '独立完成 Allegro 四层 PCB Layout，贯通跨页网络排查、强弱电间距约束与打样贴片验证。', 'Cadence Allegro / 4-Layer PCB / Validation', 'pcb'],
   ['aiKnowledge', '03', 'KNOWLEDGE × WORKFLOW', '智能体知识库管理平台', '为公司同事开发的内部平台：通过阿里云接口新增、修改或删除智能体知识条目。', 'Permissions / Alibaba Cloud / Windows', 'knowledge'],
   ['nexus', '04', 'CONNECTED OBJECTS', 'NEXUS<br> 智能时钟', '从一块 ESP32 开始，把语音、时间与智能连接到桌面。', 'ESP32-S3 / LVGL / WebSocket', 'clock'],
@@ -22,12 +23,29 @@ const projects = [
   ['portfolioSite', '10', 'DIGITAL PLAYGROUND', '你正在浏览的作品', '一个持续生长的数字空间，收集工程、影像与新的想法。', 'HTML / JavaScript / Motion', 'web'],
 ];
 
-const cards = projects.map(([id, no, label, title, description, tags, kind], i) => `<details class="project-card ${i===0?'project-featured':'project-large'}${id==='portfolioSite'?' project-finale':''}${i===0?'':' reveal'}" id="project-${id}">
+const printImage = id => `<img src="assets/print-${id}.webp" width="2400" height="750" loading="lazy" decoding="async" alt="">`;
+function printPlate({ id, strand, color }) {
+  return `<div class="print-plate">${printImage(id)}
+    <svg viewBox="0 0 1600 500" preserveAspectRatio="none" focusable="false" fill="${color}">
+      <path d="${strand}" fill="none" stroke="${color}" stroke-width="3" pathLength="1" stroke-dasharray=".065 1" stroke-linecap="round"/>
+      <g><circle r="25" opacity=".12"/><circle r="14" opacity=".25"/><circle r="6" fill="#ffffef"/><path d="M-16 0H16M0 -16V16" stroke="#ffffef" stroke-width="1.5"/></g>
+    </svg></div>`;
+}
+function card(kind, spread) {
+  const [id, no, label, title, description, tags] = projects.find(project => project[6] === kind);
+  const featured = kind === 'signal';
+  const layout = featured ? 'project-featured' : spread ? 'project-large' : 'project-large project-finale reveal';
+  const plateTitle = spread?.pair[0] === kind ? `<span class="print-title" data-i18n="${spread.title}"></span>` : '';
+  return `<details class="project-card ${layout}" id="project-${id}">
   <summary data-project="${id}" aria-haspopup="dialog">
-    <div class="project-art art-${kind}" data-spatial="${kind}" aria-hidden="true">${projectVisual(kind)}</div>
-    <div class="project-copy"><div class="eyebrow"><span>${no} / ${label}</span>${i===0?'<span class="star-badge">★ <span class="gh-stars">892</span> STARS</span>':''}</div><h3>${title}</h3><p>${description}</p><div class="project-bottom"><span>${tags}</span><span class="round-arrow" aria-hidden="true">↗</span></div></div>
+    ${spread ? '' : printImage('signal')}<div class="project-art art-${kind}" data-spatial="${kind}" aria-hidden="true">${spread ? printPlate(spread) : ''}${projectVisual(kind)}${plateTitle}</div>
+    <div class="project-copy"><div class="eyebrow"><span>${no} / ${label}</span>${featured ? '<span class="star-badge">★ <span class="gh-stars">892</span> STARS</span>' : ''}</div><h3>${title}</h3><p>${description}</p><div class="project-bottom"><span>${tags}</span><span class="round-arrow" aria-hidden="true">↗</span></div></div>
   </summary><div class="project-fallback detail-body" data-project-content="${id}">${projectDetails[id].content}</div>
-</details>`).join('\n');
+</details>`;
+}
+const cards = [card('signal'), ...spreads.map(spread =>
+  `<div class="print-spread" data-print="${spread.id}">${spread.pair.map(kind => card(kind, spread)).join('')}</div>`
+), card('web')].join('\n');
 
 const awards = [
   ['smartcar2024','2024','第十九届全国大学生智能车竞赛','STC 摄像头组 · 华南赛区','一等奖'],

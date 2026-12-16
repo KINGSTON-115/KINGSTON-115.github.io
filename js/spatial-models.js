@@ -54,24 +54,14 @@ function stage(kind) {
   key.shadow.normalBias = .035;
   key.shadow.bias = -.0005;
   scene.add(key);
-  const rimColors = { pcb: 0xffbb73, knowledge: 0x81cfff, culture: 0xf9b082, drone: 0xafdbff, piano: 0xffca91, clock: 0xd0dfbb };
+  const rimColors = { pcb: 0xffbb73, knowledge: 0x81cfff, culture: 0xf9b082, drone: 0xffbe84, piano: 0xffca91, clock: 0xffcb8c, ship: 0xffbc73, laser: 0xffae4e };
   const rim = new T.DirectionalLight(rimColors[kind] ?? 0xb6f573, 3.5);
   rim.position.set(4, 2, -4);
   scene.add(rim);
   const fill = new T.DirectionalLight(kind === 'hero' ? ivory : 0x98bdcf, 1.3);
   fill.position.set(0, -1, 4);
   scene.add(fill);
-  if (kind !== 'hero') {
-    const floor = mesh(scene, new T.PlaneGeometry(30, 30), new T.ShadowMaterial({ opacity: .25 }), [0, -1.25, 0]);
-    floor.rotation.x = -Math.PI / 2;
-    floor.castShadow = false;
-    const grid = new T.GridHelper(6, 12, rimColors[kind] ?? 0x96b67b, kind === 'ship' ? 0x406e60 : 0x707973);
-    grid.position.y = -1.24;
-    grid.material.transparent = true;
-    grid.material.opacity = .135;
-    scene.add(grid);
-  }
-  const radius = { hero: 2.5, signal: 2.3, pcb: 2.55, knowledge: 2.45, clock: 1.8, drone: 2.2, laser: 2.4, ship: 2.4, culture: 2.1, piano: 2.3, web: 2.45 }[kind];
+  const radius = { hero: 2.5, signal: 2.1, pcb: 2.3, knowledge: 2.12, clock: 1.96, drone: 1.88, laser: 2.36, ship: 1.82, culture: 2.1, piano: 1.96, web: 2.45 }[kind];
   return { scene, root, camera, radius };
 }
 
@@ -260,12 +250,12 @@ function signal(s) {
   for (let layer = 0; layer < 3; layer++) {
     const z = -.85 + layer * .85;
     const grid = new T.Group(); s.root.add(grid);
-    for (let i = 0; i < 6; i++) line(grid, [v(-2 + i * .8, -1.1, z), v(-2 + i * .8, 1.1, z)], 0x70825a, .22);
-    for (let i = 0; i < 4; i++) line(grid, [v(-2, -1.1 + i * .7, z), v(2, -1.1 + i * .7, z)], 0x70825a, .22);
+    for (let i = 0; i < 6; i++) line(grid, [v(-2 + i * .8, -1.1, z), v(-2 + i * .8, 1.1, z)], 0xc2dfa2, .24);
+    for (let i = 0; i < 4; i++) line(grid, [v(-2, -1.1 + i * .7, z), v(2, -1.1 + i * .7, z)], 0xc2dfa2, .24);
     const points = Array.from({ length: 100 }, (_, i) => { const x = i / 99 * 4; return v(x - 2, response(x, [.45, .9, 2.2][layer]), z); });
     const curve = new T.CatmullRomCurve3(points);
     curves.push(curve);
-    mesh(s.root, new T.TubeGeometry(curve, 100, layer === 2 ? .024 : .013, 6, false), layer === 2 ? glow : material(layer === 1 ? 0x9fba83 : 0x64725b));
+    mesh(s.root, new T.TubeGeometry(curve, 100, layer === 2 ? .024 : .013, 6, false), layer === 2 ? glow : material(layer === 1 ? 0xc5dda8 : 0x8da087));
     line(s.root, [v(-2, .45, z), v(2, .45, z)], 0xe4eed0, .3);
   }
   rod(s.root, v(-2, -1.1, -.85), v(-2, -1.1, .85), .014, glow);
@@ -282,21 +272,21 @@ function signal(s) {
 function clock(s) {
   s.camera.position.set(3.2, 1.6, 6.6); s.camera.lookAt(0, 0, 0);
   const object = new T.Group(); s.root.add(object);
-  const casing = mesh(object, new T.CylinderGeometry(1.12, 1.12, .5, 64), material(0x80867a, { metalness: .74, roughness: .28 }), [0, 0, 0]);
+  const casing = mesh(object, new T.CylinderGeometry(1.12, 1.12, .5, 64), material(0x898591, { metalness: .74, roughness: .28 }), [0, 0, 0]);
   casing.rotation.x = Math.PI / 2;
   const face = texture(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = '#101b15'; ctx.fillRect(0, 0, w, h);
-    ctx.textAlign = 'center'; ctx.fillStyle = '#9dac8b'; ctx.font = '17px monospace'; ctx.fillText('NEXUS / CONNECTED', 256, 153);
-    ctx.fillStyle = '#ddff8c'; ctx.font = 'bold 107px monospace'; ctx.fillText('09:41', 256, 277);
+    ctx.fillStyle = '#0d1526'; ctx.fillRect(0, 0, w, h);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#bda784'; ctx.font = '17px monospace'; ctx.fillText('NEXUS / CONNECTED', 256, 153);
+    ctx.fillStyle = '#ffdc9e'; ctx.font = 'bold 107px monospace'; ctx.fillText('09:41', 256, 277);
     ctx.fillStyle = '#a7b99a'; ctx.font = '13px monospace'; ctx.fillText('MAKE TIME FOR IDEAS.', 256, 325);
     for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2; ctx.beginPath(); ctx.arc(256 + Math.cos(a) * 228, 256 + Math.sin(a) * 228, i % 5 ? 1 : 3, 0, 7); ctx.fill(); }
   });
   mesh(object, new T.CircleGeometry(1.045, 64), new T.MeshBasicMaterial({ map: face }), [0, 0, .258]);
-  ring(object, 1.066, .035, material(0xc9d6b5), [0, 0, .27]);
+  ring(object, 1.066, .035, material(0xe6c88f), [0, 0, .27]);
   box(object, [.35, .45, .26], material(dark), [0, -1.05, -.1]);
-  box(object, [1.15, .1, .65], material(0x7c8a6d), [0, -1.22, -.06]);
-  const bars = Array.from({ length: 15 }, (_, i) => box(object, [.026, .16, .018], material(lime, { emissive: lime, emissiveIntensity: .6 }), [(i - 7) * .052, -.57, .28]));
-  const orbit = ring(s.root, 1.65, .007, material(0x718463)); orbit.rotation.x = .9;
+  box(object, [1.15, .1, .65], material(0x857560), [0, -1.22, -.06]);
+  const bars = Array.from({ length: 15 }, (_, i) => box(object, [.026, .16, .018], material(0xffb962, { emissive: 0xffac62, emissiveIntensity: .6 }), [(i - 7) * .052, -.57, .28]));
+  const orbit = ring(s.root, 1.65, .007, material(0xbe9968)); orbit.rotation.x = .9;
   return t => {
     object.rotation.y = -.15 + Math.sin(t * .42) * .25;
     object.rotation.x = Math.sin(t * .3) * .06;
@@ -311,31 +301,34 @@ function drone(s) {
   box(object, [.65, .26, 1.05], metal);
   box(object, [.47, .08, .7], graphite, [0, .17, 0]);
   box(object, [.08, .015, .4], accent, [0, .218, 0]);
-  const lens = ball(object, .15, graphite, [0, -.12, .58]); lens.scale.z = .65;
-  ball(object, .075, accent, [0, -.12, .68]);
+  const lens = ball(object, .165, graphite, [0, -.12, .58]); lens.scale.z = .72;
+  ring(object, .096, .014, metal, [0, -.12, .677]);
+  ball(object, .066, material(0x1d5362, { roughness: .12 }), [0, -.12, .68]);
+  for (const x of [-.24, .24]) box(object, [.095, .037, .026], accent, [x, .05, .53]);
   const rotors = [];
   for (const x of [-1, 1]) for (const z of [-1, 1]) {
     rod(object, v(0, 0, 0), v(x * 1.1, 0, z * .95), .065, graphite);
     mesh(object, new T.CylinderGeometry(.13, .12, .25, 16), metal, [x * 1.1, .07, z * .95]);
-    const guard = ring(object, .55, .025, metal, [x * 1.1, .12, z * .95]); guard.rotation.x = Math.PI / 2;
+    const guard = ring(object, .55, .019, metal, [x * 1.1, .12, z * .95]); guard.rotation.x = Math.PI / 2;
     const rotor = new T.Group(); rotor.position.set(x * 1.1, .23, z * .95); object.add(rotor);
     const blade = box(rotor, [.94, .022, .11], material(0xc1ccd6)); blade.rotation.y = .22;
     box(rotor, [.11, .022, .94], material(0x70889d));
     ball(rotor, .07, graphite); rotors.push(rotor);
     rod(object, v(x * .3, -.1, z * .38), v(x * .48, -.55, z * .42), .025, metal);
   }
-  const radar = ring(s.root, 1.7, .008, material(0x799b63)); radar.rotation.x = Math.PI / 2; radar.position.y = -1.22;
   return t => {
-    object.position.y = .15 + Math.sin(t * .9) * .12;
+    object.position.y = .21 + Math.sin(t * .9) * .12;
     object.rotation.set(Math.sin(t * .6) * .06, -.35 + Math.sin(t * .32) * .2, Math.cos(t * .55) * .07);
     rotors.forEach((rotor, i) => { rotor.rotation.y = t * (i % 2 ? 6 : -6); });
-    radar.scale.setScalar(1 + Math.sin(t) * .13);
   };
 }
 
 function laser(s) {
-  const green = material(0x628558), metal = material(0x8a9b78), accent = material(lime, { emissive: lime, emissiveIntensity: .65 });
-  box(s.root, [4.1, .16, 2.65], material(0x36482e), [0, -1.05, 0]);
+  const green = material(0x74954a), metal = material(0xac936b), accent = material(lime, { emissive: lime, emissiveIntensity: .65 });
+  for (const z of [-.77, 0, .77]) {
+    box(s.root, [4.1, .15, .68], material(0x3b4720), [0, -1.04, z]);
+    box(s.root, [4.1, .018, .015], material(0xc69955), [0, -1, z + .34]);
+  }
   for (let i = 0; i < 15; i++) {
     const x = (i % 5 - 2) * .75, z = (Math.floor(i / 5) - 1) * .77;
     rod(s.root, v(x, -.96, z), v(x, -.52, z), .015, green);
@@ -344,7 +337,9 @@ function laser(s) {
   for (const x of [-1.85, 1.85]) box(s.root, [.08, 1.8, .1], metal, [x, -.05, -.95]);
   box(s.root, [3.8, .08, .12], metal, [0, .86, -.95]);
   const head = new T.Group(); s.root.add(head);
-  box(head, [.4, .28, .35], metal);
+  box(head, [.42, .28, .35], material(dark));
+  box(head, [.46, .15, .39], material(0xdf9e43), [0, .08, 0]);
+  box(head, [.12, .035, .02], accent, [0, -.07, .18]);
   mesh(head, new T.CylinderGeometry(.075, .075, .2, 16), material(dark), [0, -.2, 0]);
   const beam = rod(s.root, v(0, 0, 0), v(0, 1, 0), .009, accent);
   beam.castShadow = false;
@@ -362,40 +357,78 @@ function laser(s) {
 }
 
 function ship(s) {
-  const water = material(0x214e44, { roughness: .24, metalness: .55 });
-  const sea = mesh(s.root, new T.CylinderGeometry(2.35, 2.35, .08, 80), water, [0, -.75, 0]);
-  const hullShape = new T.Shape();
-  hullShape.moveTo(0, 1.24); hullShape.bezierCurveTo(.55, .8, .57, -.7, .38, -1.05); hullShape.lineTo(-.38, -1.05); hullShape.bezierCurveTo(-.57, -.7, -.55, .8, 0, 1.24);
+  // Flatten the viewing angle so the hull sits on the printed waterline.
+  s.camera.position.set(4, 1.66, 6.5);
   const boat = new T.Group(); s.root.add(boat);
-  const hull = mesh(boat, new T.ExtrudeGeometry(hullShape, { depth: .25, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: .07, bevelThickness: .06 }), material(ivory));
-  hull.rotation.x = -Math.PI / 2;
-  box(boat, [.64, .3, .85], material(0x54776a), [0, .36, -.1]);
-  box(boat, [.52, .09, .72], material(0xb8d6ad), [0, .56, -.1]);
-  box(boat, [.54, .16, .025], material(0x192f2d), [0, .4, -.54]);
-  rod(boat, v(0, .57, .1), v(0, 1.06, .1), .018, material(ivory));
-  ball(boat, .055, material(lime, { emissive: lime, emissiveIntensity: .7 }), [0, 1.07, .1]);
-  const ripples = Array.from({ length: 5 }, (_, i) => { const r = ring(s.root, .8 + i * .31, .008, material(0x85bca5)); r.rotation.x = -Math.PI / 2; r.position.y = -.69; return r; });
-  const sweep = new T.Group(); sweep.position.y = -.68; s.root.add(sweep);
-  rod(sweep, v(0, 0, 0), v(2.2, 0, 0), .012, material(lime));
+  const enamel = material(0xf2e6c5), trim = material(0xc87028), glass = material(0x133442, { metalness: .68 });
+  const hull = new T.Shape();
+  hull.moveTo(0, 1.35); hull.bezierCurveTo(.55, .8, .57, -.7, .38, -1.05);
+  hull.lineTo(-.38, -1.05); hull.bezierCurveTo(-.57, -.7, -.55, .8, 0, 1.35);
+  const deck = (height, depth, size, surface) => {
+    const part = mesh(boat, new T.ExtrudeGeometry(hull, { depth, bevelSegments: 2, bevelSize: .025, bevelThickness: .02 }), surface, [0, height, 0]);
+    part.rotation.x = -Math.PI / 2; part.scale.set(size, size, 1);
+  };
+  deck(0, .16, .96, glass); deck(.16, .14, 1, enamel); deck(.21, .035, 1.03, trim);
+  box(boat, [.68, .18, .96], enamel, [0, .38, -.15]);
+  box(boat, [.64, .19, .89], glass, [0, .55, -.15]);
+  box(boat, [.73, .06, .98], trim, [0, .68, -.15]);
+  for (const sign of [-1, 1]) {
+    for (const z of [-.58, -.08, .28]) box(boat, [.025, .22, .03], enamel, [sign * .32, .55, z]);
+    rod(boat, v(sign * .36, .32, .76), v(sign * .36, .47, .76), .013, enamel);
+    rod(boat, v(sign * .36, .47, .76), v(0, .47, 1.24), .013, enamel);
+    box(boat, [.135, .035, .22], glass, [sign * .2, .74, -.35]);
+  }
+  rod(boat, v(0, .31, 1.24), v(0, .47, 1.24), .013, enamel);
+  rod(boat, v(0, .68, .12), v(0, 1.16, .12), .018, enamel);
+  mesh(boat, new T.CylinderGeometry(.12, .12, .055, 16), enamel, [0, .95, .12]);
+  ball(boat, .046, material(0xffab47, { emissive: 0xff9813, emissiveIntensity: 1 }), [0, 1.16, .12]);
+  // Soft contact with the lake. Break up the shadow with a few cuts of gold
+  // instead of placing the model on a solid disc or drawing a second scene.
+  const reflection = texture(256, 384, (ctx, w, h) => {
+    ctx.translate(w / 2, h / 2); ctx.scale(w / 2, h / 2);
+    const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    shade.addColorStop(.36, '#061529e8'); shade.addColorStop(1, '#06152900');
+    ctx.fillStyle = shade; ctx.fillRect(-1, -1, 2, 2);
+    ctx.fillStyle = '#ffcb774d';
+    for (let j = 0; j < 38; j++) ctx.fillRect(.42 + Math.sin(j * 24) * .19, j / 24 - .86, .19, .016);
+  });
+  const shadow = mesh(boat, new T.PlaneGeometry(2.14, 3.64), new T.MeshBasicMaterial({ map: reflection, transparent: true, depthWrite: false }), [.05, -.025, 0]);
+  shadow.rotation.x = -Math.PI / 2; shadow.castShadow = false;
+  const ripples = Array.from({ length: 5 }, (_, i) => {
+    const wave = ring(s.root, 1 + i * .25, .006, new T.MeshBasicMaterial({ color: 0xffecb8, transparent: true, opacity: .9 - .16 * i }));
+    wave.rotation.x = -Math.PI / 2; wave.position.y = -.63;
+    return wave;
+  });
   return t => {
-    boat.position.y = -.45 + Math.sin(t * .8) * .055;
-    boat.rotation.set(Math.sin(t * .75) * .045, -.4 + Math.sin(t * .25) * .15, Math.cos(t * .9) * .04);
-    ripples.forEach((r, i) => r.scale.setScalar(1 + Math.sin(t * .7 - i) * .04));
-    sweep.rotation.y = -t * .28;
-    sea.rotation.y = t * .015;
+    boat.position.y = -.63 + Math.sin(t * .8) * .026;
+    boat.rotation.set(Math.sin(t * .75) * .027, -.53 + Math.sin(t * .25) * .12, Math.cos(t * .9) * .035);
+    ripples.forEach((r, i) => r.scale.setScalar(1 + Math.sin(t * .7 - i) * .045));
   };
 }
 
 function culture(s) {
   s.camera.position.set(2.9, 1.7, 6.8); s.camera.lookAt(0, 0, 0);
   const pattern = texture(768, 512, (ctx, w, h) => {
-    ctx.fillStyle = '#492d26'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#711f29'; ctx.fillRect(0, 0, w, h);
     ctx.lineWidth = 3;
     for (let row = 0; row < 5; row++) for (let col = 0; col < 8; col++) {
       const x = col * 96 + 48, y = row * 102 + 51;
       ctx.strokeStyle = (row + col) % 2 ? '#dba575' : '#edddbb';
       for (const r of [34, 24, 10]) { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); ctx.stroke(); }
     }
+    // Contrasting bands at the selvedges and finer thread between motifs.
+    for (const y of [12, h - 12]) {
+      ctx.fillStyle = '#341629'; ctx.fillRect(0, y - 12, w, 24);
+      ctx.strokeStyle = '#f5cb82'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, y - 9); ctx.lineTo(w, y - 9);
+      ctx.moveTo(0, y + 9); ctx.lineTo(w, y + 9); ctx.stroke();
+      for (let i = 12; i < w; i += 24) {
+        ctx.save(); ctx.translate(i, y); ctx.rotate(Math.PI / 4);
+        ctx.strokeRect(-5, -5, 10, 10); ctx.restore();
+      }
+    }
+    ctx.fillStyle = '#fac385';
+    for (let x = 12; x < w; x += 24) for (let y = 102; y < h - 24; y += 102) ctx.fillRect(x, y, 8, 3);
     ctx.strokeStyle = '#eac6a433'; ctx.lineWidth = 1;
     for (let y = 0; y < h; y += 4) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
   });
@@ -404,7 +437,8 @@ function culture(s) {
   const cloth = mesh(s.root, geometry, material(0xffffff, { map: pattern, side: T.DoubleSide, roughness: .9, metalness: 0 }));
   cloth.position.y = .05;
   rod(s.root, v(-2.03, 1.3, 0), v(2.03, 1.3, 0), .025, material(0xd4ab80));
-  for (const x of [-1.6, 1.6]) rod(s.root, v(x, 1.15, 0), v(x, 1.3, 0), .013, material(ivory));
+  for (const x of [-1.6, -.8, 0, .8, 1.6]) rod(s.root, v(x, 1.11, 0), v(x, 1.3, 0), .022, material(ivory));
+  for (const sign of [-1, 1]) ball(s.root, .052, material(0xe5b175), [sign * 2.03, 1.3, 0]);
   const shape = new T.Shape(); shape.moveTo(0, .5); shape.lineTo(.5, 0); shape.lineTo(0, -.5); shape.lineTo(-.5, 0); shape.closePath();
   const pendant = mesh(s.root, new T.ExtrudeGeometry(shape, { depth: .06, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 1 }), material(0xd89c6d), [0, -.15, .65]);
   const inset = box(pendant, [.4, .4, .02], material(0x743c2d), [0, 0, .09]); inset.rotation.z = Math.PI / 4;
@@ -424,7 +458,14 @@ function culture(s) {
 function piano(s) {
   s.camera.position.set(3.3, 3.3, 6.2); s.camera.lookAt(0, -.15, 0);
   const object = new T.Group(); s.root.add(object);
-  box(object, [3.9, .28, 1.95], material(0x43513b), [0, -.3, 0]);
+  const wood = material(0x592c24), brass = material(0xe3a962);
+  box(object, [3.9, .22, 1.95], wood, [0, -.25, 0]);
+  box(object, [3.91, .018, 1.96], brass, [0, -.29, 0]);
+  box(object, [3.79, .06, 1.87], material(0x221c21), [0, -.39, 0]);
+  for (const x of [-1.89, 1.89]) {
+    box(object, [.13, .21, 1.95], wood, [x, -.05, 0]);
+    for (const z of [-.82, .81]) mesh(object, new T.CylinderGeometry(.022, .022, .01, 10), brass, [x, .058, z]);
+  }
   box(object, [3.72, .06, .75], material(dark), [0, -.12, -.55]);
   const display = texture(512, 128, (ctx, w, h) => {
     ctx.fillStyle = '#122014'; ctx.fillRect(0, 0, w, h);
@@ -432,13 +473,14 @@ function piano(s) {
     for (let x = 0; x < w; x++) { const y = h / 2 + Math.sin(x * .06) * 36; if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke();
   });
   const screen = mesh(object, new T.PlaneGeometry(1.35, .37), new T.MeshBasicMaterial({ map: display }), [-1.02, -.075, -.55]); screen.rotation.x = -Math.PI / 2;
+  box(object, [1.42, .02, .45], brass, [-1.02, -.09, -.55]);
   const keys = Array.from({ length: 14 }, (_, i) => {
     const pivot = new T.Group(); object.add(pivot); pivot.position.set(-1.68 + i * .258, -.08, -.05);
     box(pivot, [.24, .12, .85], material(ivory), [0, 0, .425]); return pivot;
   });
   for (const i of [0, 1, 3, 4, 5, 7, 8, 10, 11, 12]) box(object, [.13, .13, .46], material(0x162018), [-1.55 + i * .258, .03, .18]);
   const bars = Array.from({ length: 10 }, (_, i) => box(object, [.05, .025, .23], material(lime, { emissive: lime, emissiveIntensity: .5 }), [i * .11, -.075, -.55]));
-  for (const x of [1.35, 1.65]) mesh(object, new T.CylinderGeometry(.1, .11, .12, 20), material(0xb7c59f), [x, -.015, -.55]);
+  for (const x of [1.35, 1.65]) mesh(object, new T.CylinderGeometry(.1, .11, .12, 20), material(0xdba36e), [x, -.015, -.55]);
   return t => {
     object.rotation.y = -.16 + Math.sin(t * .32) * .1;
     keys.forEach((key, i) => { const press = Math.max(0, Math.sin(t * 2 - i * .8)) ** 12; key.rotation.x = press * .1; key.children[0].material.color.setHex(press > .4 ? lime : ivory); });

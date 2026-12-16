@@ -1,13 +1,77 @@
-/* Each project has a complete scene, with one shared motion lifecycle. */
-.project-art { --motion-state: paused; --scene-accent: #c6e791; perspective: 900px; isolation: isolate; }
+/* A print is one landscape, but both halves remain real, independent links. */
+.project-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(64px,7vw,120px); }
+.print-spread { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.project-card { min-width: 0; }
+.project-card summary { height: 100%; }
 .project-card[open] > summary { height: auto; }
+.project-large summary { display: flex; flex-direction: column; }
+.project-art { --motion-state: paused; --scene-accent: #c6e791; position: relative; overflow: hidden; perspective: 900px; isolation: isolate; }
+.project-large .project-art { width: 100%; aspect-ratio: 8/5; display: grid; place-items: center; flex-shrink: 0; background: #1c241f; }
+.print-plate { isolation: isolate; position: absolute; inset: 0 auto 0 0; width: 200%; pointer-events: none; }
+.print-spread > :last-child .print-plate { left: -100%; }
+.print-plate :is(img,svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Raking light picks up the pale ink in the sky, water and threads. */
+.print-plate::before { content: ''; position: absolute; inset: 0 auto 0 -11%; width: 22%; z-index: 1; background: radial-gradient(ellipse closest-side,#ffcd714d,transparent); mix-blend-mode: color-dodge; transform: translateX(var(--glint, -100%)); }
+.print-plate svg { visibility: hidden; z-index: 2; }
+.print-plate svg[data-lit] { visibility: visible; }
+.print-plate g { filter: drop-shadow(0 0 6px #ffbf54); }
+.print-spread .project-art::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: url('../assets/print-grain.webp'); mix-blend-mode: soft-light; opacity: .2; }
+.project-copy { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.print-spread .project-copy { padding: clamp(24px,2.3vw,38px) clamp(16px,2.2vw,42px) 0; flex: 1; }
+.print-spread > :first-child .project-copy { padding-left: 0; }
+.print-spread > :last-child .project-copy { padding-right: 0; }
+.project-copy .eyebrow { display: flex; gap: 12px; color: #b9c2a1; font-size: 11px; flex-wrap: wrap; }
+.project-copy h3 { font: 600 clamp(24px,2.35vw,40px)/1.25 'Syne','Microsoft YaHei',sans-serif; letter-spacing: -.035em; margin-block: 15px 13px; text-wrap: balance; }
+.project-large h3 br { display: none; }
+.project-copy p { color: #b6b8ae; font-size: 15px; line-height: 1.8; max-width: 31em; text-wrap: pretty; }
+.project-bottom { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: auto; padding-top: 16px; }
+.project-bottom > span:first-child { font: 10px/1.7 'JetBrains Mono',monospace; color: #9ca38f; }
+.round-arrow { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border: 1px solid #454b3b; border-radius: 50%; font-size: 22px; transition: background .4s, color .4s, transform .4s var(--ease); }
+.project-card summary:is(:hover,:focus-visible) .round-arrow { background: var(--acid); color: var(--ink); transform: rotate(45deg); }
 .project-role { padding: 14px 18px; border-left: 2px solid var(--acid); background: #c6e79108; font-size: 12px; }
-/* Keep the signal lime, but let the subject set the light on each stage. */
-.project-large .art-pcb { background: radial-gradient(ellipse at 43% 30%, #716f4752, transparent 70%), #19201b; }
-.project-large .art-knowledge { --scene-accent: #bad7e6; background: radial-gradient(ellipse at 57% 42%, #436d815e, transparent 73%), #141f26; }
-.project-large .art-clock { background: radial-gradient(ellipse at 50% 44%, #626c5540, transparent 72%), #121712; }
-.project-large .art-drone { background: radial-gradient(ellipse at 46% 35%, #68737942, transparent 68%), #202427; }
-.art-knowledge .scene-caption, .art-drone .scene-caption { color: #adbfcb; }
+.scene-caption, .print-title { position: absolute; inset: auto 22px 16px; display: flex; justify-content: space-between; gap: 10px; font: 10px/1.5 'JetBrains Mono',monospace; letter-spacing: .04em; color: #fff8e4db; text-shadow: 0 1px 5px #000; z-index: 4; }
+.print-title { align-items: center; letter-spacing: .18em; font-size: 11px; justify-content: flex-start; }
+.print-title::before { content: ''; width: 5px; height: 5px; border: 1px solid; transform: rotate(45deg); }
+@media (min-width: 761px) {
+  .print-spread > :first-child .scene-caption, .print-spread > :last-child .scene-caption span:first-child { display: none; }
+  .print-spread > :last-child .scene-caption { justify-content: end; }
+}
+.project-large .art-knowledge { --scene-accent: #bad7e6; }
+.project-large .art-ship { --scene-accent: #b3dcca; }
+.project-large .art-culture { --scene-accent: #e6b68d; }
+
+/* The opening wave and the response curve share a single field of ink. */
+.project-featured summary { position: relative; display: grid; grid-template-columns: 47% 53%; isolation: isolate; background: #141e13; }
+.project-featured summary > img, .project-featured summary::before { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+.project-featured summary::before { content: ''; background: linear-gradient(90deg,#0e140cbb, #0e140c73 32%,transparent 58%); z-index: -1; }
+.project-featured .project-copy { grid-area: 1 / 1; justify-content: center; padding: clamp(28px,4vw,72px) 0 clamp(28px,4vw,72px) clamp(26px,4vw,72px); }
+.project-featured .eyebrow { color: #dceec1; align-items: baseline; column-gap: 24px; }
+.star-badge, .project-featured h3 span { color: var(--acid); }
+.project-featured h3 { font-size: clamp(36px,5.35vw,94px); font-weight: 800; letter-spacing: -.06em; line-height: .98; margin-block: .44em .33em; }
+.project-featured p { color: #d6ddc9; max-width: 26em; }
+.project-featured .project-bottom { max-width: 390px; margin-top: 6px; }
+.project-featured .project-bottom > span:first-child { color: #c0cda9; }
+.project-featured .round-arrow { border-color: #abc4799c; }
+.art-signal { grid-area: 1 / 2; display: grid; place-items: center; min-height: 0; color: var(--acid); }
+.chart-top, .chart-legend { position: absolute; z-index: 4; inset-inline: 8%; font: 9px/1.6 'JetBrains Mono',monospace; display: flex; justify-content: space-between; gap: 12px; color: #d4e0bc; }
+.chart-top { top: 9%; }
+.chart-legend { bottom: 9%; }
+.chart-legend > span:first-child { display: inline-flex; align-items: center; gap: 7px; }
+.chart-legend i { width: 13px; height: 2px; background: var(--acid); }
+.response-chart { width: 90%; overflow: visible; }
+.chart-grid { stroke: #6b815855; stroke-width: 1; }
+.chart-target { stroke: #a5b38a; stroke-dasharray: 4 6; }
+.chart-before { stroke: #a1ae8c; stroke-width: 1.6; }
+.chart-after { stroke: var(--acid); stroke-width: 3; stroke-linecap: round; }
+
+.project-finale summary { position: relative; isolation: isolate; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; background: #131911; }
+.project-finale summary > img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; transform: scaleX(-1); mask-image: linear-gradient(90deg,transparent 20%,#000 65%); }
+.project-finale .art-web { background: none; }
+.project-finale .project-copy { padding: clamp(28px,4vw,68px); }
+
+/* One shared motion lifecycle for the GPU and CSS/SVG versions. */
+.scene-parallax { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; transform-style: preserve-3d; }
+.project-scene { position: absolute; width: 100%; height: 100%; max-width: 660px; max-height: 400px; color: var(--scene-accent); overflow: visible; }
 .pcb-trace { stroke-dasharray: 15 85; animation: signal-flow 5s linear infinite; }
 .knowledge-flow { animation: route-flow 12s linear infinite; }
 .knowledge-gate { transform-origin: 280px 160px; animation: medallion-breathe 7s ease-in-out infinite; }
@@ -15,29 +79,7 @@
 .spatial-ready > .spatial-canvas { opacity: 1; }
 .spatial-ready > :is(.scene-parallax,.sculpture-float,.clock-orbit,.orbit,.drone-signal) { visibility: hidden; }
 .project-art.spatial-ready > :is(.scene-parallax,.clock-orbit,.orbit,.drone-signal) { --motion-state: paused; }
-.spatial-ready .chart-top,.spatial-ready .chart-legend { position: absolute; inset-inline: 24px; z-index: 4; }
-.spatial-ready .chart-top { top: 22px; }
-.spatial-ready .chart-legend { bottom: 20px; }
 .project-art *, .project-art *::before, .project-art *::after { animation-play-state: var(--motion-state) !important; }
-.project-large summary { display: flex; flex-direction: column; }
-.project-large .project-art { height: clamp(270px, 25vw, 370px); min-height: 0; width: 100%; border-right: 0; flex-shrink: 0; }
-.project-large .project-copy { flex: 1; padding: 30px; }
-.project-large .project-bottom { margin-top: auto; padding-top: 28px; }
-.project-large .project-copy h3 { font-size: clamp(24px, 2.5vw, 38px); line-height: 1.2; }
-.project-large .project-copy p { max-width: 31em; text-wrap: pretty; }
-.project-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(130deg,#e2f5bb09,transparent 55%); z-index: 3; }
-.scene-parallax { width: 100%; height: 100%; display: grid; place-items: center; position: relative; z-index: 1; transform-style: preserve-3d; }
-.object-stage { position: absolute; inset: 0; }
-.project-scene { width: 100%; height: 100%; max-width: 660px; max-height: 400px; color: var(--scene-accent); overflow: visible; }
-.scene-caption { position: absolute; inset: auto 24px 18px; display: flex; justify-content: space-between; gap: 16px; font: 10px/1.5 'JetBrains Mono',monospace; letter-spacing: .04em; color: #a7b697; z-index: 4; }
-.project-card summary:focus-visible .project-art { outline: 1px solid var(--acid); outline-offset: -6px; }
-.project-card summary:is(:hover,:focus-visible) .project-art::after { background: linear-gradient(130deg,#e2f5bb12,transparent 60%); }
-.project-finale { grid-column: 1/-1; }
-.project-finale summary { display: grid; grid-template-columns: 1.15fr 1fr; }
-.project-finale .project-art { height: 370px; border-bottom: 0; border-right: 1px solid var(--line); }
-.project-finale .project-copy { padding: clamp(28px,4vw,56px); justify-content: center; }
-.project-finale .project-bottom { margin-top: 4px; }
-
 /* Closed-loop control: a moving measurement and a luminous response trace. */
 .signal-stage { height: auto; }
 .signal-runner { stroke: #f4ffd6; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 8 92; animation: signal-flow 6s linear infinite; }
@@ -64,7 +106,6 @@
 @keyframes orbit-turn { to { transform: rotate(360deg); } }
 
 /* Machine vision: the field is scanned, then a target is acquired. */
-.project-large .art-laser { background: radial-gradient(ellipse at 48% 50%,#42563455,transparent 65%),#1c281c; }
 .laser-scan { animation: field-scan 8s cubic-bezier(.45,0,.55,1) infinite alternate; }
 .laser-lock { transform-origin: 274px 161px; animation: target-lock 8s ease-in-out infinite; }
 .laser-beam { animation: beam-breathe 8s ease-in-out infinite; }
@@ -73,7 +114,6 @@
 @keyframes beam-breathe { 0%,20%,100% { opacity: .12; } 45%,65% { opacity: .85; } }
 
 /* Autonomous vessel: contour map, sonar, telemetry and a gentle wake. */
-.project-large .art-ship { --scene-accent: #b3dcca; background-color: #152d2a; background-image: none; }
 .sonar-sweep { transform-origin: 280px 160px; animation: orbit-turn 16s linear infinite; }
 .vessel-route { animation: route-flow 12s linear infinite; }
 .vessel-bob { animation: vessel-drift 7s ease-in-out infinite alternate; }
@@ -85,8 +125,6 @@
 @keyframes wake-breathe { 50% { opacity: .16; transform: translateY(5px); } }
 
 /* Generative textile: woven diamonds and a moving thread. */
-.project-large .art-culture { --scene-accent: #e6b68d; background: #30251f; }
-.art-culture .scene-caption { color: #c3a993; }
 .weave-tile { transform-box: fill-box; transform-origin: center; animation: weave-reveal 7s ease-in-out infinite; animation-delay: calc(var(--tile) * -.32s); }
 .weave-medallion { transform-origin: 280px 160px; animation: medallion-breathe 10s ease-in-out infinite; }
 .weave-thread { animation: weave-stitch 16s linear infinite; }
@@ -97,7 +135,6 @@
 @keyframes shuttle-pass { from { transform: translateY(-110px); } to { transform: translateY(110px); } }
 
 /* Embedded synthesizer: physical keys, oscilloscope and spectrum. */
-.project-large .art-piano { background: radial-gradient(ellipse at center,#68605255,transparent 70%),#22211e; }
 .synth-body { transform-origin: 280px 160px; animation: synth-float 9s ease-in-out infinite alternate; }
 .synth-wave { stroke-dasharray: 85 15; animation: signal-flow 5s linear infinite; }
 .piano-key { animation: key-press 6s ease-in-out infinite; animation-delay: var(--key-delay); }
@@ -106,7 +143,6 @@
 @keyframes key-press { 0%,8%,24%,100% { transform: translateY(0); fill: #dddcc9; } 12%,20% { transform: translateY(3px); fill: #badc7c; } }
 
 /* Digital portfolio: layered browser planes and a live composition. */
-.project-large .art-web { background: radial-gradient(ellipse at 50% 40%,#67774b50,transparent 68%),#191f15; }
 .browser-main { transform-origin: 280px 160px; animation: browser-float 8s ease-in-out infinite alternate; }
 .browser-back { animation: browser-depth 9s ease-in-out infinite alternate; }
 .browser-chip { animation: chip-float 6s ease-in-out infinite alternate; }
@@ -117,33 +153,41 @@
 @keyframes chip-float { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-10px) rotate(2deg); } }
 @keyframes cursor-drift { 0%,100% { transform: translate(0,0); } 45%,65% { transform: translate(-50px,-30px); } }
 
-@media (max-width: 760px) {
-  .project-large { grid-column: auto; }
-  .project-large .project-art { height: 250px; }
-  .project-large .project-copy { padding: 24px; }
-  .project-large .project-copy h3 { font-size: 26px; }
-  .project-large .project-bottom { gap: 12px; }
-  .project-large .project-bottom > span:first-child { font-size: 9px; }
-  .project-finale { grid-column: 1/-1; }
-  .project-finale summary { display: flex; flex-direction: column; }
-  .project-finale .project-art { border-right: 0; border-bottom: 1px solid var(--line); }
-  .scene-caption { inset-inline: 18px; bottom: 14px; font-size: 9px; }
+@media (max-width: 950px) {
+  .project-copy p { font-size: 14px; }
+  .project-copy .eyebrow { font-size: 10px; }
+  .project-bottom > span:first-child { font-size: 9px; }
+  .scene-caption, .print-title { inset-inline: 15px; bottom: 11px; font-size: 9px; }
   .clock-wave { height: 18px; gap: 2px; margin-top: 7px; }
   .clock-wave i { width: 2px; max-height: 18px; }
   .clock-orbit { width: 210px; height: 210px; }
 }
-@media (max-width: 600px) {
-  .project-large { grid-column: 1/-1; }
-  .project-large .project-art { height: clamp(220px,64vw,310px); }
-  .project-large .project-copy h3 { font-size: 27px; }
-  .project-large .project-copy { padding: 25px; }
+@media (max-width: 760px) {
+  .print-title { display: none; }
+  .project-grid, .print-spread { grid-template-columns: minmax(0,1fr); gap: 52px; }
+  .project-featured summary, .project-finale summary { display: flex; flex-direction: column; align-items: stretch; }
+  .project-featured summary > img { height: 64%; top: auto; mask-image: linear-gradient(transparent,#000 38%); object-fit: cover; object-position: 76% 50%; }
+  .project-featured summary::before { background: linear-gradient(#11170f,transparent 70%); }
+  .project-featured .project-copy { padding: 28px 6% 0; order: -1; }
+  .project-featured .eyebrow { justify-content: space-between; column-gap: 8px; }
+  .project-featured h3 { font-size: clamp(34px,10.5vw,66px); margin-top: .58em; }
+  .art-signal { aspect-ratio: 1.45; }
+  .chart-top,.chart-legend { inset-inline: 6%; font-size: 8px; }
+  .print-spread .project-copy { padding: 21px 0 0; }
+  .project-copy h3 { margin-block: 10px; }
+  .project-large h3 { font-size: clamp(23px,6vw,32px); }
+  .project-copy p { max-width: none; }
+  .project-finale summary > img { height: auto; aspect-ratio: 1.32; object-fit: cover; object-position: 76%; mask-image: linear-gradient(#000 54%, transparent); }
+  .project-finale .project-copy { padding: 20px 6% 25px; }
 }
-@media (min-width: 601px) and (max-width: 760px) {
-  .project-large .project-art { height: 210px; }
-  .scene-caption { font-size: 8px; inset-inline: 12px; gap: 6px; }
+@media (max-width: 380px) {
+  .scene-caption { font-size: 8px; inset-inline: 10px; }
+  .art-clock .object-stage, .art-drone .object-stage { scale: .82; }
+  .project-featured .eyebrow { font-size: 9px; }
 }
 html.motion-paused .scene-parallax { transform: none !important; }
 @media (prefers-reduced-motion: reduce) {
+  .print-plate svg, .print-plate::before { display: none; }
   .project-art *, .project-art *::before, .project-art *::after { animation: none !important; transition: none !important; }
   .scene-parallax { transform: none !important; }
   .signal-runner { stroke-dasharray: none; opacity: .2; }
