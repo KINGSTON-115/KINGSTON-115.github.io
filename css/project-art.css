@@ -193,3 +193,12 @@ html.motion-paused .scene-parallax { transform: none !important; }
   .signal-runner { stroke-dasharray: none; opacity: .2; }
   .drone-signal { opacity: .15; }
 }
+
+/* Gutter turns connect alternating edges; nothing sits over the project copy. */
+.project-grid { position: relative; }
+.binding { position: absolute; right: 100%; overflow: visible; transform: scaleX(-1); pointer-events: none; fill: none; stroke-linecap: round; }
+.binding-right { right: auto; left: 100%; transform: none; }
+.binding-wire { stroke: #ffd699; stroke-opacity: .32; stroke-width: 1; }
+.binding-trail { stroke: #ffdd97; stroke-width: 1.6; }
+.binding-spark { fill: #fff3cf; filter: drop-shadow(0 0 5px #ffb248); }
+.binding:not([data-lit]) :is(.binding-trail,.binding-spark),.motion-paused .binding,.motion-paused .print-plate svg,.motion-paused .print-plate::before { display: none; }

@@ -7,7 +7,7 @@
     "build:i18n": "node scripts/build-i18n.mjs",
     "test:i18n": "node --test tests/i18n.test.mjs",
     "build:css": "tailwindcss -i ./css/tailwind.css -o ./css/tailwind.min.css --minify",
-    "build:icons": "esbuild js/icons-entry.js --bundle --minify --format=iife --outfile=js/icons.min.js --legal-comments=inline",
+    "build:icons": "esbuild js/icons-entry.js --bundle --minify --format=iife --outfile=js/icons.min.js --legal-comments=inline && node scripts/build-mark.mjs",
     "build:prints": "node scripts/build-prints.mjs",
     "build:images": "node scripts/build-thumbnails.mjs"
   },

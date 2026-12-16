@@ -5,6 +5,7 @@ import { writeFile, readFile } from 'node:fs/promises';
 import { projectDetails } from '../js/project-data.mjs';
 import { localizeMarkup, languagePicker } from './i18n-markup.mjs';
 import { projectVisual } from './project-art.mjs';
+import { illustration, medal, ellipsis, lightFlight } from './atlas-markup.mjs';
 import { spreads } from './print-composition.mjs';
 import './build-mobius.mjs';
 import './build-test-track.mjs';
@@ -34,7 +35,7 @@ function printPlate({ id, strand, color }) {
 function card(kind, spread) {
   const [id, no, label, title, description, tags] = projects.find(project => project[6] === kind);
   const featured = kind === 'signal';
-  const layout = featured ? 'project-featured' : spread ? 'project-large' : 'project-large project-finale reveal';
+  const layout = featured ? 'project-featured' : spread ? 'project-large' : 'project-large project-finale';
   const plateTitle = spread?.pair[0] === kind ? `<span class="print-title" data-i18n="${spread.title}"></span>` : '';
   return `<details class="project-card ${layout}" id="project-${id}">
   <summary data-project="${id}" aria-haspopup="dialog">
@@ -48,18 +49,23 @@ const cards = [card('signal'), ...spreads.map(spread =>
 ), card('web')].join('\n');
 
 const awards = [
-  ['smartcar2024','2024','第十九届全国大学生智能车竞赛','STC 摄像头组 · 华南赛区','一等奖'],
-  ['smartcar2025','2025','第二十届全国大学生智能车竞赛','微缩电磁组 · 华南赛区','三等奖'],
-  ['robocom2025','2025','睿抗机器人开发者大赛','魔力元宝 · 海南赛区','二等奖'],
-  ['robocom2024','2024','睿抗机器人开发者大赛','魔力元宝 · 海南赛区','三等奖'],
-].map(([id,year,title,subtitle,prize])=>`<details class="award-row reveal" id="award-${id}"><summary data-project="${id}" aria-haspopup="dialog"><span class="award-year">${year}</span><span class="award-name"><strong>${title}</strong><small>${subtitle}</small></span><span class="award-prize">${prize}</span>${arrow}</summary><div class="project-fallback detail-body" data-project-content="${id}">${projectDetails[id].content}</div></details>`).join('');
+  ['smartcar2024','2024','第十九届全国大学生智能车竞赛','STC 摄像头组 · 华南赛区','一等奖', 1],
+  ['smartcar2025','2025','第二十届全国大学生智能车竞赛','微缩电磁组 · 华南赛区','三等奖', 3],
+  ['robocom2025','2025','睿抗机器人开发者大赛','魔力元宝 · 海南赛区','二等奖', 2],
+  ['robocom2024','2024','睿抗机器人开发者大赛','魔力元宝 · 海南赛区','三等奖', 3],
+].map(([id,year,title,subtitle,prize,rank])=>`<details class="award-row" id="award-${id}"><summary data-project="${id}" aria-haspopup="dialog">${medal(rank)}<span class="award-year">${year}</span><span class="award-name"><strong>${title}</strong><small>${subtitle}</small></span><span class="award-prize">${prize}</span>${arrow}</summary><div class="project-fallback detail-body" data-project-content="${id}">${projectDetails[id].content}</div></details>`).join('');
 const manifest=JSON.parse(await readFile(new URL('../photos/gallery_manifest.json',import.meta.url),'utf8'));
 const photoNames=[['IMG_5069','海边暮色','晚霞映照下的海浪与远山'],['IMG_3045','海岸漫步','海岸、礁石与远处山丘'],['IMG_7422','偶遇小伙伴','街边正在被抚摸的柯基犬'],['IMG_3898','晴空与棕榈','蓝天下的棕榈树、路灯与海滨建筑'],['IMG_6958','树影之间','阳光穿过绿树，洒落在公园草地上']];
 const photographs=photoNames.map(([name,title,description],i)=>{
  const photo=manifest.find(p=>p.thumbnail.endsWith(`/${name}.webp`));
  return `<a class="photo-card" href="gallery.html" aria-label="浏览摄影集：${title}"><div class="photo-crop"><img src="${photo.thumbnail}" width="${photo.width}" height="${photo.height}" alt="${description}" loading="lazy" decoding="async"></div><div class="photo-caption"><span data-i18n="home.frame" data-i18n-vars='{"number":"00${i+1}"}'>FRAME / 00${i+1}</span><span>${title} ${arrow}</span></div></a>`;
 }).join('');
-const resources=[['01','ROBOTICS','ROS2 入门 21 讲','BV16B4y1Q7jQ'],['02','AI × CONTROL','AI 自动化调参 PID','BV1xbfYBUEig'],['03','FULL STACK','微信小程序开发','BV1WgQdYNERe'],['04','FUNDAMENTALS','翁恺 · C 语言程序设计','BV1dr4y1n7vA'],['05','EMBEDDED','51 单片机入门','BV1Mb411e7re'],['06','HARDWARE','STM32 入门教程','BV1th411z7sn']].map(([n,label,title,bv])=>`<a class="resource-link reveal" href="https://www.bilibili.com/video/${bv}/" target="_blank" rel="noopener noreferrer"><span class="eyebrow">${n} / ${label}</span><strong>${title}</strong><span class="resource-source">BILIBILI ${arrow}</span></a>`).join('');
+const resources=[['01','ROBOTICS','ROS2 入门 21 讲','BV16B4y1Q7jQ'],['02','AI × CONTROL','AI 自动化调参 PID','BV1xbfYBUEig'],['03','FULL STACK','微信小程序开发','BV1WgQdYNERe'],['04','FUNDAMENTALS','翁恺 · C 语言程序设计','BV1dr4y1n7vA'],['05','EMBEDDED','51 单片机入门','BV1Mb411e7re'],['06','HARDWARE','STM32 入门教程','BV1th411z7sn']].map(([n,label,title,bv])=>`<a class="resource-link" href="https://www.bilibili.com/video/${bv}/" target="_blank" rel="noopener noreferrer"><span class="eyebrow">${n} / ${label}</span><strong>${title}</strong><span class="resource-source">BILIBILI ${arrow}</span></a>`).join('');
+
+const signature = `<svg class="signature" viewBox="0 0 242 76" role="img" aria-label="Charles" focusable="false">
+              <path pathLength="1" d="M48 28C64 12 57 4 43 9C19 17 -3 47 6 58C15 69 46 49 63 30C76 15 81 4 76 5C70 6 59 24 45 57C56 41 70 32 70 38C70 42 60 55 67 54C75 53 84 39 93 37C103 34 99 44 87 51C73 59 80 38 99 37L104 34C99 40 91 54 99 51C106 49 114 38 117 33L110 49C118 38 124 29 128 32C132 34 123 40 133 37C145 34 164 5 158 5C150 6 125 56 143 46C152 41 158 28 166 30C171 32 161 40 152 40C150 50 167 46 184 28C187 25 190 25 189 27C186 30 179 30 184 37C192 50 168 49 172 44C176 40 199 47 225 29"/>
+              <path pathLength="1" d="M36 71Q104 50 237 53"/>
+            </svg>`;
 
 const html = `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -76,13 +82,16 @@ const html = `<!DOCTYPE html>
   <meta property="og:url" content="https://kingston-115.github.io/">
   <meta property="og:image" content="https://kingston-115.github.io/photos/thumbs/IMG_3045.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d1ff54'/%3E%3Ctext x='50%25' y='72%25' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='48' fill='%2310110f'%3EC%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/charles-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/charles.svg">
+  <link rel="apple-touch-icon" href="assets/charles-touch.png">
   <link rel="preload" href="fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/mobius.svg" as="image">
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/project-art.css">
+  <link rel="stylesheet" href="css/atlas.css">
   <script src="js/i18n.min.js"></script>
   <script src="js/home.min.js" defer></script>
   <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
@@ -106,10 +115,7 @@ const html = `<!DOCTYPE html>
       <div class="hero-layout">
         <div class="hero-copy">
           <p class="hero-intro"><l10n-text data-i18n="home.greeting">你好，我是</l10n-text>
-            <svg class="signature" viewBox="0 0 242 76" role="img" aria-label="Charles" focusable="false">
-              <path pathLength="1" d="M48 28C64 12 57 4 43 9C19 17 -3 47 6 58C15 69 46 49 63 30C76 15 81 4 76 5C70 6 59 24 45 57C56 41 70 32 70 38C70 42 60 55 67 54C75 53 84 39 93 37C103 34 99 44 87 51C73 59 80 38 99 37L104 34C99 40 91 54 99 51C106 49 114 38 117 33L110 49C118 38 124 29 128 32C132 34 123 40 133 37C145 34 164 5 158 5C150 6 125 56 143 46C152 41 158 28 166 30C171 32 161 40 152 40C150 50 167 46 184 28C187 25 190 25 189 27C186 30 179 30 184 37C192 50 168 49 172 44C176 40 199 47 225 29"/>
-              <path pathLength="1" d="M36 71Q104 50 237 53"/>
-            </svg>
+            ${signature}
           </p>
           <h1 id="hero-title"><span class="title-line"><span>IDEAS</span></span><span class="title-line"><span>INTO <em>REALITY.</em></span></span></h1>
           <div class="hero-description"><p><span data-i18n="home.bio1">我写软件，也喜欢折腾嵌入式和 AI 应用。</span><br><span data-i18n="home.bio2">从小车过弯到自动调参，每件作品都从问题开始。</span></p></div>
@@ -200,11 +206,50 @@ const html = `<!DOCTYPE html>
       <div class="section-heading"><div><h2 id="work-title">把想法，<br><span class="muted">做成作品。</span></h2></div><p>我写的程序，有的让车跑稳一点，<br>有的让同事少绕一步。<span class="section-count" data-i18n="home.workCount" data-i18n-vars='{"count":"${String(projects.length).padStart(2,'0')}"}'>${projects.length} PROJECTS ↘</span></p></div>
       <div class="project-grid">${cards}</div>
     </section>
-    <section id="awards" class="awards-section page-gutter section-space" aria-labelledby="awards-title"><div class="section-heading reveal"><div><span class="eyebrow section-label">02 / MILESTONES</span><h2 id="awards-title">在探索中，<br><span class="muted">留下坐标。</span></h2></div><p>每一个结果背后，<br>都是无数次调试与重新出发。</p></div><div class="award-list">${awards}</div></section>
-    <section id="gallery" class="gallery-section section-space" aria-labelledby="gallery-title"><div class="section-heading page-gutter reveal"><div><span class="eyebrow section-label">03 / THROUGH MY LENS</span><h2 id="gallery-title">代码之外，<br><span class="muted">还有世界。</span></h2></div><div class="gallery-heading-aside"><p>把日常中值得停留的一瞬，<br>留在取景框里。</p><a class="text-link" href="gallery.html">完整摄影集 ${arrow}</a></div></div><div class="photo-rail" tabindex="0" role="region" aria-label="摄影作品，左右滑动或使用方向键浏览">${photographs}<a class="photo-end" href="gallery.html"><span>KEEP<br>LOOKING.</span><span class="round-arrow" aria-hidden="true">↗</span></a></div><div class="gallery-controls page-gutter"><span class="eyebrow">DRAG TO DISCOVER / 滑动浏览</span><div><button class="rail-button" type="button" data-direction="-1" aria-label="上一组照片">←</button><button class="rail-button" type="button" data-direction="1" aria-label="下一组照片">→</button></div></div></section>
-    <section id="resources" class="resources-section page-gutter section-space" aria-labelledby="resources-title"><div class="section-heading reveal"><div><span class="eyebrow section-label">04 / OPEN NOTEBOOK</span><h2 id="resources-title">保持饥饿。<br><span class="muted">保持好奇。</span></h2></div><div><p>一路上帮助过我的学习资源，<br>也分享给正在出发的你。</p><a class="text-link" href="articles.html">我的思考记录 ${arrow}</a></div></div><div class="resource-grid">${resources}</div></section>
+    <section id="awards" class="awards-section" aria-labelledby="awards-title">
+      <div class="atlas-head page-gutter">
+        ${illustration('summit')}
+        <div class="atlas-copy"><span class="eyebrow section-label">02 / MILESTONES</span>
+          <h2 id="awards-title">在探索中，<br><span>留下坐标。</span></h2>
+          <p>每一个结果背后，<br>都是无数次调试与重新出发。</p>
+        </div>
+      </div>
+      <div class="award-list page-gutter">${awards}</div>
+      ${ellipsis}
+    </section>
+    <section id="gallery" class="gallery-section" aria-labelledby="gallery-title">
+      <div class="atlas-head page-gutter">
+        ${illustration('shore')}
+        ${lightFlight}
+        <div class="atlas-copy"><span class="eyebrow section-label">03 / THROUGH MY LENS</span>
+          <h2 id="gallery-title">代码之外，<br><span>还有世界。</span></h2>
+          <p>把日常中值得停留的一瞬，<br>留在取景框里。</p>
+          <a class="text-link" href="gallery.html">完整摄影集 ${arrow}</a>
+        </div>
+      </div>
+      <div class="photo-rail" tabindex="0" role="region" aria-label="摄影作品，左右滑动或使用方向键浏览">${photographs}<a class="photo-end" href="gallery.html"><span>KEEP<br>LOOKING.</span><span class="round-arrow" aria-hidden="true">↗</span></a></div><div class="gallery-controls page-gutter"><span class="eyebrow">DRAG TO DISCOVER / 滑动浏览</span><div><button class="rail-button" type="button" data-direction="-1" aria-label="上一组照片">←</button><button class="rail-button" type="button" data-direction="1" aria-label="下一组照片">→</button></div></div>
+    </section>
+    <section id="resources" class="resources-section page-gutter" aria-labelledby="resources-title">
+      <div class="notebook">
+        <div class="atlas-copy"><span class="eyebrow section-label">04 / OPEN NOTEBOOK</span>
+          <h2 id="resources-title">一边动手，<br><span>一边记录。</span></h2>
+          <a class="text-link" href="articles.html">读我的笔记 ${arrow}</a>
+        </div>
+        ${illustration('book')}
+      </div>
+      <div class="reading-list"><p>一路上帮助过我的学习资源，<br>也分享给正在出发的你。</p><div class="resource-grid">${resources}</div></div>
+    </section>
   </main>
-  <footer id="contact" class="contact-section page-gutter"><div class="contact-top eyebrow"><span>HAVE AN IDEA? / 有个想法？</span><span>LET’S MAKE IT HAPPEN.</span></div><a class="contact-title" href="mailto:liangchengchao16@gmail.com"><span>LET’S<br>BUILD.</span><span class="contact-arrow" aria-hidden="true">↗</span></a><div class="contact-bottom"><p>聊聊技术、项目，或任何有趣的事。<a href="mailto:liangchengchao16@gmail.com">liangchengchao16@gmail.com</a></p><div class="social-links"><a href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GITHUB ${arrow}</a><a href="https://space.bilibili.com/26031666" target="_blank" rel="noopener noreferrer">BILIBILI ${arrow}</a><a href="https://x.com/kingsto55984264" target="_blank" rel="noopener noreferrer">X ${arrow}</a><button type="button" data-copy="c877616326">微信 <span>c877616326</span></button><button type="button" data-copy="2877616326">QQ <span>2877616326</span></button></div></div><div class="footer-colophon eyebrow"><span data-i18n="home.credit" data-i18n-vars='{"year":${new Date().getFullYear()}}'>© ${new Date().getFullYear()} CHARLES / BUILT WITH CURIOSITY</span><div><a href="game.html">PLAY A LITTLE ↗</a><a href="https://sbti.fancc.de5.net/" target="_blank" rel="noopener noreferrer">MBTI ↗</a><span class="visitor-stats">VIEWS <span id="busuanzi_value_site_pv">—</span></span><a href="#about">BACK TO TOP ↑</a></div></div></footer>
+  <footer id="contact" class="contact-section">
+    <div class="atlas-head page-gutter">
+      ${illustration('aurora')}
+      <div class="atlas-copy"><span class="eyebrow section-label">HAVE AN IDEA? / 有个想法？</span>
+        <a class="contact-title" href="mailto:liangchengchao16@gmail.com"><span>LET’S<br>BUILD.</span><span class="contact-arrow" aria-hidden="true">↗</span></a>
+        ${signature}
+      </div>
+    </div>
+    <div class="page-gutter"><div class="contact-bottom"><p>聊聊技术、项目，或任何有趣的事。<a href="mailto:liangchengchao16@gmail.com">liangchengchao16@gmail.com</a></p><div class="social-links"><a href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GITHUB ${arrow}</a><a href="https://space.bilibili.com/26031666" target="_blank" rel="noopener noreferrer">BILIBILI ${arrow}</a><a href="https://x.com/kingsto55984264" target="_blank" rel="noopener noreferrer">X ${arrow}</a><button type="button" data-copy="c877616326">微信 <span>c877616326</span></button><button type="button" data-copy="2877616326">QQ <span>2877616326</span></button></div></div><div class="footer-colophon eyebrow"><span data-i18n="home.credit" data-i18n-vars='{"year":${new Date().getFullYear()}}'>© ${new Date().getFullYear()} CHARLES / BUILT WITH CURIOSITY</span><div><a href="game.html">PLAY A LITTLE ↗</a><a href="https://sbti.fancc.de5.net/" target="_blank" rel="noopener noreferrer">MBTI ↗</a><span class="visitor-stats">VIEWS <span id="busuanzi_value_site_pv">—</span></span><a href="#about">BACK TO TOP ↑</a></div></div></div>
+  </footer>
   <dialog id="project-dialog" aria-labelledby="dialog-title"><div class="dialog-shell"><div class="dialog-top"><span class="eyebrow">PROJECT / FIELD NOTES</span>${languagePicker()}<button class="dialog-close" type="button" aria-label="关闭项目详情">✕</button></div><h2 id="dialog-title"></h2><div class="dialog-tags"></div><div class="detail-body dialog-body"></div><div class="dialog-bottom eyebrow">CHARLES / ENGINEERING & EXPLORATION</div></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>

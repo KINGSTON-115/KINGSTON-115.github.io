@@ -1,4 +1,5 @@
 import { storyDepth, storyProgress } from './story-progress.mjs';
+import { setupAtlasMotion } from './atlas-motion.mjs';
 import { setupPrintLight } from './print-light.mjs';
 import { setupWorkHandoff } from './work-handoff.mjs';
 import { setupIrisCut } from './iris-cut.mjs';
@@ -15,7 +16,6 @@ const localizedProjects = () => i18n.language === 'en' ? englishProjectDetails :
 
 gsap.registerPlugin(ScrollTrigger);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const motionButton = document.querySelector('.motion-toggle');
 let userPaused = false;
 try { userPaused = sessionStorage.getItem('charles-motion-paused') === 'true'; } catch { /* Storage may be unavailable. */ }
@@ -201,14 +201,18 @@ function updateTrack() {
   spatialScenes?.setTrackProgress(track, scope === 1);
 }
 const visibleAnimations = new Set();
-const updatePrintLight = setupPrintLight();
+const updatePrintLight = setupPrintLight(queueScrollUI);
+const updateAtlas = setupAtlasMotion();
 let scrollFrame = 0;
 function updateScrollUI() {
   scrollFrame = 0;
-  if (motionEnabled() && !dialog.open && !document.hidden) updatePrintLight(visibleAnimations);
+  const range = document.documentElement.scrollHeight - innerHeight;
+  if (!dialog.open && !document.hidden) {
+    updatePrintLight(motionEnabled());
+    updateAtlas(motionEnabled(),range-scrollY);
+  }
   updateTrack();
   header.classList.toggle('scrolled', scrollY > 30);
-  const range = document.documentElement.scrollHeight - innerHeight;
   progress.style.transform = `scaleX(${range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0})`;
 }
 function queueScrollUI() { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollUI); }
@@ -221,6 +225,13 @@ addEventListener('resize', queueScrollUI, { passive: true });
 updateScrollUI();
 
 const rail = document.querySelector('.photo-rail');
+const controls = document.querySelector('.gallery-controls');
+function showRailProgress() {
+  const fraction = (rail.scrollLeft + rail.clientWidth) / rail.scrollWidth;
+  controls.style.setProperty('--strip',`${100*Math.min(1,fraction)}%`);
+}
+rail.addEventListener('scroll',showRailProgress,{ passive: true });
+new ResizeObserver(showRailProgress).observe(rail);
 let drag;
 let suppressClickUntil = 0;
 rail.addEventListener('pointerdown', event => {
@@ -335,20 +346,9 @@ function configureMotion() {
       gsap.from('.hero-art', { opacity: 0, scale: .94, duration: 1.2, ease: 'power3.out', clearProps: 'transform,opacity' });
     }
 
-    document.querySelectorAll('.reveal').forEach((element, index) => {
-      if (!opening && element.getBoundingClientRect().top < innerHeight) return;
-      gsap.from(element, {
-        y: 36, opacity: .08, duration: .9, ease: 'power3.out', delay: element.classList.contains('resource-link') ? (index % 3) * .04 : 0,
-        clearProps: 'transform,opacity', scrollTrigger: { trigger: element, start: 'top 94%', once: true },
-      });
-    });
     const path = document.querySelector('.chart-after');
     const length = path.getTotalLength();
     gsap.fromTo(path, { strokeDasharray: length, strokeDashoffset: length }, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut', scrollTrigger: { trigger: '.project-featured', start: 'top 80%', once: true }, clearProps: 'strokeDasharray,strokeDashoffset' });
-
-    if (finePointer.matches && innerWidth > 760) {
-      gsap.to('.contact-arrow', { y: -24, ease: 'none', scrollTrigger: { trigger: '.contact-section', start: 'top bottom', end: 'bottom bottom', scrub: 1 } });
-    }
   });
   if (dialog.open) lenis.stop();
   removeMotionListeners = () => removals.forEach(remove => remove());
@@ -362,7 +362,6 @@ motionButton.addEventListener('click', () => {
 });
 reducedMotion.addEventListener('change', configureMotion);
 matchMedia('(min-width: 761px)').addEventListener('change', configureMotion);
-finePointer.addEventListener('change', configureMotion);
 configureMotion();
 
 window.addEventListener('site:languagechange', () => {

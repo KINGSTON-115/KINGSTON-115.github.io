@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { parse } from 'parse5';
 import sharp from 'sharp';
 import { spreads } from '../scripts/print-composition.mjs';
-import { foldDistance, travelDistance } from '../js/print-light.mjs';
+import { bindingPath, distanceAtX, travelDistance } from '../js/print-light.mjs';
 
 const home = parse(await readFile(new URL('../index.html', import.meta.url), 'utf8'));
 const attr = (node, key) => node.attrs?.find(item => item.name === key)?.value;
@@ -54,21 +54,37 @@ test('each diptych registers both crops and the live thread on the same print', 
   }
 });
 
-test('split a curved path at the physical join, not at half its arc length', () => {
-  const path = { getPointAtLength: d => ({ x: d < 1000 ? .8 * d : 800 + d - 1000 }) };
-  assert.ok(Math.abs(foldDistance(path, 1800) - 1000) < .05);
+test('the binding registers to the physical trim of each crop, not its arc midpoint', () => {
+  const path = { getPointAtLength: d => ({ x: d < 1020 ? .8 * (d-20) : 800 + d - 1020 }) };
+  const xs = [0, 400, 800, 1200, 1600];
+  for (const x of xs) {
+    const at = distanceAtX(path, 1840, x);
+    assert.ok(Math.abs(path.getPointAtLength(at).x - x) < .05);
+  }
 });
 
-test('both layouts pass through the fold continuously in either direction', () => {
-  for (const gap of [0, 490, 810]) {
-    const at = centre => travelDistance(centre - gap / 2, centre + gap / 2, 800, 880, 1700);
-    assert.equal(at(1300), 0);
-    assert.equal(at(416), 880);
-    assert.equal(at(-400), 1700);
-    assert.ok(at(417) < 880 && at(415) > 880 && at(415) - at(417) < 7);
-    const positions = [1200, 860, 416, 325, 220, 0, -300];
-    const forward = positions.map(at);
-    assert.deepEqual(forward, [...forward].sort((a, b) => a - b));
-    assert.deepEqual(forward, positions.reverse().map(at).reverse());
+test('opposite reading directions meet at the same edge and scroll reversibly', () => {
+  for (const [a,m,b] of [[20,1020,1820], [20,520,1020], [1020,1420,1820]]) {
+    const forward = t => travelDistance(t,a,m,b);
+    const reverse = t => travelDistance(t,b,m,a);
+    assert.equal(forward(-1),a);
+    assert.equal(forward(.5),m);
+    assert.equal(forward(2),b);
+    assert.equal(forward(1),reverse(0));
+    for (const t of [0,.1,.49,.5,.56,.91,1]) {
+      assert.ok(Math.abs(forward(t)-reverse(1-t)) < 1e-8);
+    }
+  }
+});
+
+test('each page turn starts and ends at the trim and never enters the copy', () => {
+  for (const [width,height] of [[22,295],[38,338],[86,530]]) {
+    const d = bindingPath(width,height);
+    assert.ok(d.startsWith('M0 0C') && d.endsWith(` 0 ${height}`));
+    for (const part of d.split('C').slice(1)) {
+      const coords = part.split('V')[0].split(' ').map(Number);
+      assert.equal(coords.length,6);
+      coords.forEach((n,i) => assert.ok(n >= 0 && n <= (i%2 ? height : width)));
+    }
   }
 });
