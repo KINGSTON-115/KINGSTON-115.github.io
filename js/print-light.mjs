@@ -1,3 +1,4 @@
+import { setupPress } from './print-press.mjs';
 // The light follows a single serpentine route. Wide screens read four whole
 // plates; the vertical layout reads eight crops, always in document order.
 const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
@@ -75,9 +76,9 @@ function illuminatePanel(panel, t) {
 export function setupPrintLight(queue) {
   const grid = document.querySelector('.project-grid');
   const prints = Array.from(grid.querySelectorAll('.print-spread'), spread => {
-    const pages = Array.from(spread.querySelectorAll('.project-art'), art => {
+    const pages = Array.from(spread.querySelectorAll('.project-art'), (art,side) => {
       const svg = art.querySelector('.print-plate svg');
-      return { art, svg, trail: svg.querySelector('path'), spark: svg.querySelector('g') };
+      return { art, svg, press: setupPress(art,spread.dataset.print,side), trail: svg.querySelector('path'), spark: svg.querySelector('g') };
     });
     return { pages, spread };
   });
@@ -127,7 +128,10 @@ export function setupPrintLight(queue) {
     dirty = false;
   }
   return enabled => {
-    if (!enabled) return;
+    if (!enabled) {
+      for (const spread of prints) for (const page of spread.pages) page.press(1);
+      return;
+    }
     const box = grid.getBoundingClientRect();
     // Existing turns still occupy the old gutter after a resize, even offscreen.
     const outside = box.top > innerHeight || box.bottom < 0;
@@ -138,7 +142,12 @@ export function setupPrintLight(queue) {
     const half = p => p.pages ? Math.min(p.height * .53, innerHeight * .32) : 0;
     panels.forEach((p, i) => {
       const duration = half(p);
-      if (p.pages) illuminatePanel(p, .5 + (at-p.center)/(2*duration));
+      if (p.pages) {
+        const top = box.top+p.center-p.height/2;
+        const reveal = (.9*innerHeight-top)/(.44*innerHeight+Math.min(.3*p.height,.14*innerHeight));
+        for (const page of p.pages) page.press(Math.max(0,Math.min(1,reveal)));
+        illuminatePanel(p, .5 + (at-p.center)/(2*duration));
+      }
       if (i < turns.length) {
         const next = panels[i+1];
         const from = (p.center ?? p.exit) + duration, to = (next.center ?? next.entry) - half(next);

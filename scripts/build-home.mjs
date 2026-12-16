@@ -1,8 +1,10 @@
+import { proof } from '../js/print-press.mjs';
+import { museum, lightbox } from './museum.mjs';
 import { signature } from './charles-mark.mjs';
 import { irisPlate } from './iris-plate.mjs';
 import { initialResponse, pidPlot } from './pid-plot.mjs';
 import { initialKd, trialKd } from '../js/pid-response.mjs';
-import { writeFile, readFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { projectDetails } from '../js/project-data.mjs';
 import { localizeMarkup, languagePicker } from './i18n-markup.mjs';
 import { projectVisual } from './project-art.mjs';
@@ -26,12 +28,18 @@ const projects = [
 ];
 
 const printImage = id => `<img src="assets/print-${id}.webp" width="2400" height="750" loading="lazy" decoding="async" alt="">`;
-function printPlate({ id, strand, color }) {
-  return `<div class="print-plate">${printImage(id)}
+const couriers = {
+  relay: '<path d="M-12 -12H1V1H-12ZM5 5H13V13H5ZM6 -13H11V-7H6Z"/>',
+  orbit: '<path d="M-21 1L5 -4L15 -18L18 -17L12 -4L24 -2V1L10 4L16 19L12 20L2 5L-21 3Z"/>',
+  valley: '<path d="M-20 9Q-17 -13 18 -13Q14 13 -20 9Z"/><path d="M-24 12L7 -6" stroke="#835023" stroke-width="1.8"/>',
+  loom: '<path d="M-9 8V-16L9 -21V1H6V-14L-6 -10V8Z"/><ellipse cx="-13" cy="9" rx="7" ry="5"/><ellipse cx="2" cy="3" rx="7" ry="5"/>',
+};
+function printPlate({ id, strand, color },side) {
+  return `${proof(id,side)}<div class="press-window"><div class="print-plate">${printImage(id)}
     <svg viewBox="0 0 1600 500" preserveAspectRatio="none" focusable="false" fill="${color}">
       <path d="${strand}" fill="none" stroke="${color}" stroke-width="3" pathLength="1" stroke-dasharray=".065 1" stroke-linecap="round"/>
-      <g><circle r="25" opacity=".12"/><circle r="14" opacity=".25"/><circle r="6" fill="#ffffef"/><path d="M-16 0H16M0 -16V16" stroke="#ffffef" stroke-width="1.5"/></g>
-    </svg></div>`;
+      <g><circle r="25" opacity=".12"/>${couriers[id]}</g>
+    </svg></div></div>`;
 }
 function card(kind, spread) {
   const [id, no, label, title, description, tags] = projects.find(project => project[6] === kind);
@@ -40,7 +48,7 @@ function card(kind, spread) {
   const plateTitle = spread?.pair[0] === kind ? `<span class="print-title" data-i18n="${spread.title}"></span>` : '';
   return `<details class="project-card ${layout}" id="project-${id}">
   <summary data-project="${id}" aria-haspopup="dialog">
-    ${spread ? '' : printImage('signal')}<div class="project-art art-${kind}" data-spatial="${kind}" aria-hidden="true">${spread ? printPlate(spread) : ''}${projectVisual(kind)}${plateTitle}</div>
+    ${spread ? '' : printImage('signal')}<div class="project-art art-${kind}" data-spatial="${kind}" aria-hidden="true">${spread ? printPlate(spread, spread.pair.indexOf(kind)) : ''}${projectVisual(kind)}${plateTitle}</div>
     <div class="project-copy"><div class="eyebrow"><span>${no} / ${label}</span>${featured ? '<span class="star-badge">★ <span class="gh-stars">892</span> STARS</span>' : ''}</div><h3>${title}</h3><p>${description}</p><div class="project-bottom"><span>${tags}</span><span class="round-arrow" aria-hidden="true">↗</span></div></div>
   </summary><div class="project-fallback detail-body" data-project-content="${id}">${projectDetails[id].content}</div>
 </details>`;
@@ -55,12 +63,6 @@ const awards = [
   ['robocom2025','2025','睿抗机器人开发者大赛','魔力元宝 · 海南赛区','二等奖', 2],
   ['robocom2024','2024','睿抗机器人开发者大赛','魔力元宝 · 海南赛区','三等奖', 3],
 ].map(([id,year,title,subtitle,prize,rank])=>`<details class="award-row" id="award-${id}"><summary data-project="${id}" aria-haspopup="dialog">${medal(rank)}<span class="award-year">${year}</span><span class="award-name"><strong>${title}</strong><small>${subtitle}</small></span><span class="award-prize">${prize}</span>${arrow}</summary><div class="project-fallback detail-body" data-project-content="${id}">${projectDetails[id].content}</div></details>`).join('');
-const manifest=JSON.parse(await readFile(new URL('../photos/gallery_manifest.json',import.meta.url),'utf8'));
-const photoNames=[['IMG_5069','海边暮色','晚霞映照下的海浪与远山'],['IMG_3045','海岸漫步','海岸、礁石与远处山丘'],['IMG_7422','偶遇小伙伴','街边正在被抚摸的柯基犬'],['IMG_3898','晴空与棕榈','蓝天下的棕榈树、路灯与海滨建筑'],['IMG_6958','树影之间','阳光穿过绿树，洒落在公园草地上']];
-const photographs=photoNames.map(([name,title,description],i)=>{
- const photo=manifest.find(p=>p.thumbnail.endsWith(`/${name}.webp`));
- return `<a class="photo-card" href="gallery.html" aria-label="浏览摄影集：${title}"><div class="photo-crop"><img src="${photo.thumbnail}" width="${photo.width}" height="${photo.height}" alt="${description}" loading="lazy" decoding="async"></div><div class="photo-caption"><span data-i18n="home.frame" data-i18n-vars='{"number":"00${i+1}"}'>FRAME / 00${i+1}</span><span>${title} ${arrow}</span></div></a>`;
-}).join('');
 const resources=[['01','ROBOTICS','ROS2 入门 21 讲','BV16B4y1Q7jQ'],['02','AI × CONTROL','AI 自动化调参 PID','BV1xbfYBUEig'],['03','FULL STACK','微信小程序开发','BV1WgQdYNERe'],['04','FUNDAMENTALS','翁恺 · C 语言程序设计','BV1dr4y1n7vA'],['05','EMBEDDED','51 单片机入门','BV1Mb411e7re'],['06','HARDWARE','STM32 入门教程','BV1th411z7sn']].map(([n,label,title,bv])=>`<a class="resource-link" href="https://www.bilibili.com/video/${bv}/" target="_blank" rel="noopener noreferrer"><span class="eyebrow">${n} / ${label}</span><strong>${title}</strong><span class="resource-source">BILIBILI ${arrow}</span></a>`).join('');
 
 const html = `<!DOCTYPE html>
@@ -88,6 +90,7 @@ const html = `<!DOCTYPE html>
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/project-art.css">
   <link rel="stylesheet" href="css/atlas.css">
+  <link rel="stylesheet" href="css/museum.css">
   <script src="js/i18n.min.js"></script>
   <script src="js/home.min.js" defer></script>
   <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
@@ -218,7 +221,7 @@ const html = `<!DOCTYPE html>
           <a class="text-link" href="gallery.html">完整摄影集 ${arrow}</a>
         </div>
       </div>
-      <div class="photo-rail" tabindex="0" role="region" aria-label="摄影作品，左右滑动或使用方向键浏览">${photographs}<a class="photo-end" href="gallery.html"><span>KEEP<br>LOOKING.</span><span class="round-arrow" aria-hidden="true">↗</span></a></div><div class="gallery-controls page-gutter"><span class="eyebrow">DRAG TO DISCOVER / 滑动浏览</span><div><button class="rail-button" type="button" data-direction="-1" aria-label="上一组照片">←</button><button class="rail-button" type="button" data-direction="1" aria-label="下一组照片">→</button></div></div>
+      ${museum()}
     </section>
     <section id="resources" class="resources-section page-gutter" aria-labelledby="resources-title">
       <div class="notebook">
@@ -241,6 +244,7 @@ const html = `<!DOCTYPE html>
     </div>
     <div class="page-gutter"><div class="contact-bottom"><p>聊聊技术、项目，或任何有趣的事。<a href="mailto:liangchengchao16@gmail.com">liangchengchao16@gmail.com</a></p><div class="social-links"><a href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GITHUB ${arrow}</a><a href="https://space.bilibili.com/26031666" target="_blank" rel="noopener noreferrer">BILIBILI ${arrow}</a><a href="https://x.com/kingsto55984264" target="_blank" rel="noopener noreferrer">X ${arrow}</a><button type="button" data-copy="c877616326">微信 <span>c877616326</span></button><button type="button" data-copy="2877616326">QQ <span>2877616326</span></button></div></div><div class="footer-colophon eyebrow"><span data-i18n="home.credit" data-i18n-vars='{"year":${new Date().getFullYear()}}'>© ${new Date().getFullYear()} CHARLES / BUILT WITH CURIOSITY</span><div><a href="game.html">PLAY A LITTLE ↗</a><a href="https://sbti.fancc.de5.net/" target="_blank" rel="noopener noreferrer">MBTI ↗</a><span class="visitor-stats">VIEWS <span id="busuanzi_value_site_pv">—</span></span><a href="#about">BACK TO TOP ↑</a></div></div></div>
   </footer>
+  ${lightbox}
   <dialog id="project-dialog" aria-labelledby="dialog-title"><div class="dialog-shell"><div class="dialog-top"><span class="eyebrow">PROJECT / FIELD NOTES</span>${languagePicker()}<button class="dialog-close" type="button" aria-label="关闭项目详情">✕</button></div><h2 id="dialog-title"></h2><div class="dialog-tags"></div><div class="detail-body dialog-body"></div><div class="dialog-bottom eyebrow">CHARLES / ENGINEERING & EXPLORATION</div></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>

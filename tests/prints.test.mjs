@@ -1,3 +1,4 @@
+import { cutPath } from '../js/print-press.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -87,4 +88,21 @@ test('each page turn starts and ends at the trim and never enters the copy', () 
       coords.forEach((n,i) => assert.ok(n >= 0 && n <= (i%2 ? height : width)));
     }
   }
+});
+
+
+test('each print has its own reversible cut and settles on the same trim', () => {
+  const cuts = new Set();
+  for (const {id} of spreads) {
+    for (const side of [0,1]) {
+      const name = `cut-${id}-${side}`;
+      assert.equal(all(home,node=>attr(node,'id')===name).length,1);
+      const frames = [0,.125,.25,.5,.75,.875,1].map(t=>cutPath(id,side,t));
+      for (const d of frames) assert.doesNotMatch(d,/NaN|Infinity|undefined/);
+      assert.equal(frames.at(-1),'M0 0H800V500H0Z');
+      assert.equal(cutPath(id,side,.5),frames[3]);
+      cuts.add(frames[3]);
+    }
+  }
+  assert.equal(cuts.size,8);
 });

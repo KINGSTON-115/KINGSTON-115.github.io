@@ -1,526 +1,210 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="gallery.title">摄影集 // KINGSTON-115</title>
-    <meta name="description" content="Charles 的个人摄影与视觉归档页面，支持筛选、灯箱预览和动态画廊展示。" data-i18n-content="gallery.description">
-    <meta name="robots" content="index,follow">
-    <meta name="theme-color" content="#050505">
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/charles-32.png">
-    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/charles.svg">
-    <link rel="apple-touch-icon" href="assets/charles-touch.png">
-    <link rel="canonical" href="https://kingston-115.github.io/gallery.html">
-    <meta property="og:title" content="摄影集 // KINGSTON-115" data-i18n-content="gallery.ogTitle">
-    <meta property="og:description" content="Charles 的个人摄影与视觉归档页面。" data-i18n-content="gallery.shortDescription">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://kingston-115.github.io/gallery.html">
-    <meta property="og:image" content="https://kingston-115.github.io/photos/IMG_7422.JPG">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="摄影集 // KINGSTON-115" data-i18n-content="gallery.ogTitle">
-    <meta name="twitter:description" content="Charles 的个人摄影与视觉归档页面。" data-i18n-content="gallery.shortDescription">
-    <meta name="twitter:image" content="https://kingston-115.github.io/photos/IMG_7422.JPG">
-
-    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
-    <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
-    
-    <!-- Compiled Tailwind utilities and global styles -->
-    <link rel="stylesheet" href="css/tailwind.min.css">
-    <link rel="stylesheet" href="css/global.css">
-
-    <style>
-        /* --- CORE BASE --- */
-        body {
-            font-family: 'JetBrains Mono', monospace;
-            overflow-x: hidden;
-            min-height: 100vh;
-        }
-        @media (max-width: 767px) {
-            main header h1.text-6xl { font-size: clamp(2.6rem, 12vw, 3.75rem); }
-        }
-
-        /* --- 3D PERSPECTIVE GRID --- */
-        .perspective-grid-container {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100vh;
-            perspective: 600px; /* Perspective is handled here for the background */
-            overflow: hidden;
-            z-index: 0;
-            pointer-events: none;
-        }
-        .perspective-grid {
-            position: absolute;
-            top: calc(50% - 60px); left: -50%; width: 200%; height: calc(200% + 120px);
-            background-image: 
-                linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-            background-size: 60px 60px;
-            transform: rotateX(60deg) translate3d(0, -100px, -200px);
-            transform-origin: 50% 0%;
-            mask-image: linear-gradient(to bottom, transparent 0%, black 40%, transparent 90%);
-            animation: gridMove 20s linear infinite;
-            backface-visibility: hidden;
-            will-change: transform;
-        }
-        @keyframes gridMove {
-            0% { transform: rotateX(60deg) translate3d(0, -100px, -200px); }
-            100% { transform: rotateX(60deg) translate3d(0, -40px, -200px); }
-        }
-
-        /* --- NOISE & OVERLAYS --- */
-        .scanline-overlay {
-            position: fixed; inset: 0; z-index: 40; pointer-events: none;
-            background-size: 100% 4px; opacity: 0.1;
-            background-image: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
-        }
-
-        /* --- GALLERY ITEMS --- */
-        .gallery-item-wrapper {
-            perspective: 1000px; /* Item specific perspective */
-            margin-bottom: 3rem;
-        }
-        .gallery-item {
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .gallery-item.motion-active.idle {
-            animation: float 6s ease-in-out infinite;
-            animation-delay: var(--float-delay, 0s);
-            will-change: transform;
-        }
-        .gallery-item.is-interacting {
-            transition: none;
-            will-change: transform;
-        }
-
-        .gallery-item img {
-            filter: grayscale(100%) contrast(110%) brightness(0.7);
-            transition: filter 0.35s ease;
-            box-shadow: 0 20px 50px -10px rgba(0,0,0,0.5);
-            min-height: 200px; 
-            background: #111;
-        }
-        .gallery-item:hover img {
-            filter: grayscale(0%) contrast(105%) brightness(1);
-        }
-        
-        .item-overlay {
-            position: absolute; inset: 0;
-            border: 1px solid rgba(204, 255, 0, 0.3);
-            opacity: 0; transition: opacity 0.3s; pointer-events: none;
-            transform: translateZ(20px);
-            box-shadow: inset 0 0 20px rgba(204, 255, 0, 0.06), 0 0 24px rgba(204, 255, 0, 0.08);
-        }
-        .gallery-item:hover .item-overlay { opacity: 1; }
-        
-        .meta-floating {
-            transform: translateZ(30px);
-            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
-        }
-
-        /* --- UTILS --- */
-        .writing-vertical-rl { writing-mode: vertical-rl; }
-    </style>
-    <script src="js/i18n.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="gallery.title">光的去处 · Charles 摄影集</title>
+  <meta name="description" content="Charles 的摄影展。沿着海岸、城市和日常生活中的光，慢慢看。" data-i18n-content="gallery.description">
+  <meta name="theme-color" content="#10110f">
+  <link rel="canonical" href="https://kingston-115.github.io/gallery.html">
+  <meta property="og:title" content="光的去处 · Charles 摄影集" data-i18n-content="gallery.title">
+  <meta property="og:description" content="Charles 的摄影展。沿着海岸、城市和日常生活中的光，慢慢看。" data-i18n-content="gallery.description">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kingston-115.github.io/gallery.html">
+  <meta property="og:image" content="https://kingston-115.github.io/photos/thumbs/IMG_5069.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/charles-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/charles.svg">
+  <link rel="apple-touch-icon" href="assets/charles-touch.png">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/museum.css">
+  <script src="js/i18n.min.js"></script>
+  <script defer src="js/gallery.min.js"></script>
 </head>
-<body class="selection-acid">
-
-    <div class="noise-overlay"></div>
-    <div class="scanline-overlay"></div>
-
-    <div class="perspective-grid-container">
-        <div class="perspective-grid"></div>
+<body class="gallery-page">
+  <header class="museum-heading page-gutter">
+    <a class="wordmark" href="index.html#gallery" aria-label="返回首页" data-i18n-aria-label="common.home"><svg class="signature" viewBox="0 0 242 76" role="img" aria-label="Charles" focusable="false">
+  <path pathLength="1" d="M48 28C64 12 57 4 43 9C19 17 -3 47 6 58C15 69 46 49 63 30C76 15 81 4 76 5C70 6 59 24 45 57C56 41 70 32 70 38C70 42 60 55 67 54C75 53 84 39 93 37C103 34 99 44 87 51C73 59 80 38 99 37L104 34C99 40 91 54 99 51C106 49 114 38 117 33L110 49C118 38 124 29 128 32C132 34 123 40 133 37C145 34 164 5 158 5C150 6 125 56 143 46C152 41 158 28 166 30C171 32 161 40 152 40C150 50 167 46 184 28C187 25 190 25 189 27C186 30 179 30 184 37C192 50 168 49 172 44C176 40 199 47 225 29"/>
+  <path pathLength="1" d="M36 71Q104 50 237 53"/>
+</svg></a>
+    <h1 data-i18n="gallery.heading">光的去处</h1><div class="language-picker " data-language-picker role="group" aria-label="选择语言" data-i18n-aria-label="language.label" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" lang="en" aria-pressed="false">EN</button></div>
+  </header>
+  <main>
+    <div class="museum" id="exhibition">
+    <div class="hall"><div class="limewash" aria-hidden="true"></div>
+      <div class="photo-rail" tabindex="0" role="region" aria-label="摄影作品，左右滑动或使用方向键浏览" data-i18n-aria-label="home.railLabel"><a class="photo-card" href="photos/IMG_8507.JPG" data-category="coast" style="--ratio:0.75000">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/IMG_8507.webp" width="960" height="1280" alt="云隙" data-i18n-alt="photograph.IMG_8507" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>01</small><span data-i18n="photograph.IMG_8507">云隙</span></span>
+  </a><a class="photo-card" href="photos/IMG_5069.JPG" data-category="coast" style="--ratio:1.33333" data-dusk>
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/IMG_5069.webp" width="960" height="720" alt="晚霞映照下的海浪与远山" data-i18n-alt="home.photoDuskAlt" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>02</small><span data-i18n="photograph.IMG_5069">海边暮色</span></span>
+  </a><a class="photo-card" href="photos/IMG_6443.JPG" data-category="city" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/IMG_6443.webp" width="960" height="720" alt="海上的灯" data-i18n-alt="photograph.IMG_6443" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>03</small><span data-i18n="photograph.IMG_6443">海上的灯</span></span>
+  </a><a class="photo-card" href="photos/IMG_3898.JPG" data-category="coast" style="--ratio:2.22222">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/IMG_3898.webp" width="960" height="432" alt="蓝天下的棕榈树、路灯与海滨建筑" data-i18n-alt="home.photoPalmAlt" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>04</small><span data-i18n="photograph.IMG_3898">晴空与棕榈</span></span>
+  </a><a class="photo-card" href="photos/IMG_3045.JPG" data-category="coast" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/IMG_3045.webp" width="960" height="720" alt="海岸、礁石与远处山丘" data-i18n-alt="home.photoCoastAlt" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>05</small><span data-i18n="photograph.IMG_3045">海岸漫步</span></span>
+  </a><a class="photo-card" href="photos/IMG_7422.JPG" data-category="life" style="--ratio:0.75000">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/IMG_7422.webp" width="960" height="1280" alt="街边正在被抚摸的柯基犬" data-i18n-alt="home.photoDogAlt" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>06</small><span data-i18n="photograph.IMG_7422">偶遇小伙伴</span></span>
+  </a><a class="photo-card" href="photos/IMG_6958.JPG" data-category="life" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/IMG_6958.webp" width="960" height="720" alt="阳光穿过绿树，洒落在公园草地上" data-i18n-alt="home.photoTreesAlt" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>07</small><span data-i18n="photograph.IMG_6958">树影之间</span></span>
+  </a><a class="photo-card" href="photos/1000040317.jpeg" data-category="life" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040317.webp" width="960" height="720" alt="落花与倒影" data-i18n-alt="photograph.1000040317" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>08</small><span data-i18n="photograph.1000040317">落花与倒影</span></span>
+  </a><a class="photo-card" href="photos/1000040321.jpeg" data-category="life" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040321.webp" width="960" height="720" alt="草地上的猫" data-i18n-alt="photograph.1000040321" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>09</small><span data-i18n="photograph.1000040321">草地上的猫</span></span>
+  </a><a class="photo-card" href="photos/IMG_7292.JPG" data-category="life" style="--ratio:0.75000">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/IMG_7292.webp" width="960" height="1280" alt="回望" data-i18n-alt="photograph.IMG_7292" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>10</small><span data-i18n="photograph.IMG_7292">回望</span></span>
+  </a><a class="photo-card" href="photos/IMG_6951.JPG" data-category="life" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/IMG_6951.webp" width="960" height="720" alt="海边的点心" data-i18n-alt="photograph.IMG_6951" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>11</small><span data-i18n="photograph.IMG_6951">海边的点心</span></span>
+  </a><a class="photo-card" href="photos/1000040336.jpeg" data-category="life" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040336.webp" width="960" height="720" alt="脚步" data-i18n-alt="photograph.1000040336" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>12</small><span data-i18n="photograph.1000040336">脚步</span></span>
+  </a><a class="photo-card" href="photos/1000040324.jpeg" data-category="life" style="--ratio:1.50000">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040324.webp" width="750" height="500" alt="球场的灯" data-i18n-alt="photograph.1000040324" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>13</small><span data-i18n="photograph.1000040324">球场的灯</span></span>
+  </a><a class="photo-card" href="photos/1000040315.jpeg" data-category="city" style="--ratio:0.56404">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040315.webp" width="960" height="1702" alt="林荫小径" data-i18n-alt="photograph.1000040315" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>14</small><span data-i18n="photograph.1000040315">林荫小径</span></span>
+  </a><a class="photo-card" href="photos/1000040335.jpeg" data-category="city" style="--ratio:0.75000">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040335.webp" width="960" height="1280" alt="街角的树" data-i18n-alt="photograph.1000040335" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>15</small><span data-i18n="photograph.1000040335">街角的树</span></span>
+  </a><a class="photo-card" href="photos/1000040319.jpeg" data-category="city" style="--ratio:0.56404">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040319.webp" width="960" height="1702" alt="抬头见蓝" data-i18n-alt="photograph.1000040319" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>16</small><span data-i18n="photograph.1000040319">抬头见蓝</span></span>
+  </a><a class="photo-card" href="photos/1000040327.jpeg" data-category="city" style="--ratio:0.75000">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040327.webp" width="960" height="1280" alt="向上" data-i18n-alt="photograph.1000040327" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>17</small><span data-i18n="photograph.1000040327">向上</span></span>
+  </a><a class="photo-card" href="photos/1000040318.jpeg" data-category="city" style="--ratio:0.56371">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040318.webp" width="960" height="1703" alt="雾中楼宇" data-i18n-alt="photograph.1000040318" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>18</small><span data-i18n="photograph.1000040318">雾中楼宇</span></span>
+  </a><a class="photo-card" href="photos/1000040332.jpeg" data-category="city" style="--ratio:1.05843">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040332.webp" width="960" height="907" alt="一线天" data-i18n-alt="photograph.1000040332" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>19</small><span data-i18n="photograph.1000040332">一线天</span></span>
+  </a><a class="photo-card" href="photos/1000040325.jpeg" data-category="city" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040325.webp" width="960" height="720" alt="窗外的黄昏" data-i18n-alt="photograph.1000040325" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>20</small><span data-i18n="photograph.1000040325">窗外的黄昏</span></span>
+  </a><a class="photo-card" href="photos/1000040334.jpeg" data-category="city" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040334.webp" width="960" height="720" alt="楼间晚霞" data-i18n-alt="photograph.1000040334" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>21</small><span data-i18n="photograph.1000040334">楼间晚霞</span></span>
+  </a><a class="photo-card" href="photos/1000040333.jpeg" data-category="city" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040333.webp" width="960" height="720" alt="蓝调时分" data-i18n-alt="photograph.1000040333" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>22</small><span data-i18n="photograph.1000040333">蓝调时分</span></span>
+  </a><a class="photo-card" href="photos/1000040316.jpeg" data-category="city" style="--ratio:1.77122">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040316.webp" width="960" height="542" alt="暮色双帆" data-i18n-alt="photograph.1000040316" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>23</small><span data-i18n="photograph.1000040316">暮色双帆</span></span>
+  </a><a class="photo-card" href="photos/IMG_6825.JPG" data-category="city" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/IMG_6825.webp" width="960" height="720" alt="轨道尽头" data-i18n-alt="photograph.IMG_6825" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>24</small><span data-i18n="photograph.IMG_6825">轨道尽头</span></span>
+  </a><a class="photo-card" href="photos/1000040337.jpeg" data-category="city" style="--ratio:0.75000">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040337.webp" width="960" height="1280" alt="沿途" data-i18n-alt="photograph.1000040337" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>25</small><span data-i18n="photograph.1000040337">沿途</span></span>
+  </a><a class="photo-card" href="photos/1000040338.jpeg" data-category="city" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040338.webp" width="960" height="720" alt="逆光的树" data-i18n-alt="photograph.1000040338" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>26</small><span data-i18n="photograph.1000040338">逆光的树</span></span>
+  </a><a class="photo-card" href="photos/IMG_8714.JPG" data-category="city" style="--ratio:0.75000">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/IMG_8714.webp" width="960" height="1280" alt="楼影与日光" data-i18n-alt="photograph.IMG_8714" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>27</small><span data-i18n="photograph.IMG_8714">楼影与日光</span></span>
+  </a><a class="photo-card" href="photos/1000040329.jpeg" data-category="life" style="--ratio:0.75059">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040329.webp" width="960" height="1279" alt="穿过树梢" data-i18n-alt="photograph.1000040329" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>28</small><span data-i18n="photograph.1000040329">穿过树梢</span></span>
+  </a><a class="photo-card" href="photos/1000040328.jpeg" data-category="life" style="--ratio:1.50470">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000040328.webp" width="960" height="638" alt="树下晚晴" data-i18n-alt="photograph.1000040328" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>29</small><span data-i18n="photograph.1000040328">树下晚晴</span></span>
+  </a><a class="photo-card" href="photos/1000041037.jpg" data-category="life" style="--ratio:0.75000">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/1000041037.webp" width="960" height="1280" alt="草坪上的光" data-i18n-alt="photograph.1000041037" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>30</small><span data-i18n="photograph.1000041037">草坪上的光</span></span>
+  </a><a class="photo-card" href="photos/Snapseed.JPG" data-category="life" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/Snapseed.webp" width="960" height="720" alt="雨后彩虹" data-i18n-alt="photograph.Snapseed" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>31</small><span data-i18n="photograph.Snapseed">雨后彩虹</span></span>
+  </a><a class="photo-card" href="photos/7CD650E5A1EAB187FB1FAFA272CC7822.jpg" data-category="life" style="--ratio:0.75000">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/7CD650E5A1EAB187FB1FAFA272CC7822.webp" width="960" height="1280" alt="月上林梢" data-i18n-alt="photograph.7CD650E5A1EAB187FB1FAFA272CC7822" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>32</small><span data-i18n="photograph.7CD650E5A1EAB187FB1FAFA272CC7822">月上林梢</span></span>
+  </a><a class="photo-card" href="photos/IMG_8510.JPG" data-category="coast" style="--ratio:1.33333">
+    <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
+    <span class="mount"><span class="mat"><span class="print-window"><img src="photos/thumbs/IMG_8510.webp" width="960" height="720" alt="天光入海" data-i18n-alt="photograph.IMG_8510" loading="lazy" decoding="async" draggable="false"></span></span></span>
+    <span class="plaque"><small>33</small><span data-i18n="photograph.IMG_8510">天光入海</span></span>
+  </a></div>
+      <div class="parquet" aria-hidden="true"></div><svg class="bench" viewBox="0 0 420 85" aria-hidden="true">
+  <defs>
+    <linearGradient id="seat" x2="0" y2="1"><stop stop-color="#462819"/><stop offset=".3" stop-color="#995e36"/><stop offset="1" stop-color="#492716"/></linearGradient>
+    <linearGradient id="brass"><stop stop-color="#22170f"/><stop offset=".23" stop-color="#c19454"/><stop offset=".51" stop-color="#593621"/><stop offset="1" stop-color="#17110e"/></linearGradient>
+  </defs>
+  <g transform="translate(210 0) scale(1 1)">
+    <path d="M120 16h17l-4 43h-13zM148 20h18l8 54h-19z" fill="#140f0d"/>
+    <path d="M148 21h9l7 53h-9zM120 25h6l-1 33h-5z" fill="url(#brass)"/>
+    <path d="M116 57l17 -2 40 18 -16 2z" fill="#1e140f"/>
+  </g><g transform="translate(210 0) scale(-1 1)">
+    <path d="M120 16h17l-4 43h-13zM148 20h18l8 54h-19z" fill="#140f0d"/>
+    <path d="M148 21h9l7 53h-9zM120 25h6l-1 33h-5z" fill="url(#brass)"/>
+    <path d="M116 57l17 -2 40 18 -16 2z" fill="#1e140f"/>
+  </g>
+  <path d="M19 15h382v12H19z" fill="#21130e"/><path d="M39 4h342l20 11H19z" fill="url(#seat)"/>
+  <path d="M19 15h382M25 12h370M32 8h356" stroke="#d89d62" stroke-opacity=".66"/><path d="M19 24h382" stroke="#9f6844"/>
+</svg>
     </div>
-
-    <!-- Fixed UI -->
-    <div class="fixed top-6 left-6 z-50 flex flex-col gap-1 pointer-events-none mix-blend-difference text-acid-green">
-        <div class="text-[10px] tracking-[0.3em] font-bold" data-i18n="gallery.status">系统状态：在线</div>
-        <div class="text-[10px] opacity-70" id="clock">00:00:00:00</div>
+    <div class="gallery-controls page-gutter">
+      <span class="plate-count" aria-live="polite" aria-atomic="true"></span>
+      <span class="browse-hint" data-i18n="gallery.browse">左右滑动 · 点击近看</span>
+      <div class="stepper" hidden><button class="rail-button" type="button" data-direction="-1" aria-label="上一幅" data-i18n-aria-label="gallery.previous"><span aria-hidden="true">←</span></button><button class="rail-button" type="button" data-direction="1" aria-label="下一幅" data-i18n-aria-label="gallery.next"><span aria-hidden="true">→</span></button></div>
+      <a href="#catalogue"><span data-i18n="gallery.index">作品索引</span> ↓</a>
     </div>
-    <div class="fixed top-6 right-6 z-50">
-        <a href="index.html" class="interactive-hover group flex items-center gap-2 text-xs font-mono text-gray-400 hover:text-acid-green transition-colors">
-            <span>[ ESC ]</span>
-            <span class="group-hover:translate-x-1 transition-transform" data-i18n="gallery.back">返回首页</span>
-        </a>
-    </div>
-
-    <main class="relative z-10 pt-32 pb-32 px-4 md:px-12 max-w-[1920px] mx-auto">
-
-        <header class="mb-24 relative max-w-4xl" style="transform: translateZ(0);">
-            <div class="absolute -left-6 top-2 bottom-2 w-[1px] bg-gradient-to-b from-acid-green to-transparent"></div>
-            <div class="flex items-center gap-4 mb-4 text-acid-green/80 text-[10px] tracking-[0.2em] font-mono">
-                <span class="w-4 h-4 border border-current flex items-center justify-center text-[8px] animate-pulse">R</span>
-                <span data-i18n="gallery.batch">影像档案_115</span>
-            </div>
-            <h1 class="font-sans text-6xl md:text-8xl font-bold uppercase leading-[0.85] tracking-tight mb-8 text-white drop-shadow-2xl">
-                <span class="block" data-i18n="gallery.neural">视觉</span>
-                <span class="block text-transparent bg-clip-text bg-gradient-to-r from-gray-500 to-white" data-i18n="gallery.snapshots">快照</span>
-            </h1>
-            <p class="max-w-xl text-gray-500 text-sm font-mono leading-relaxed border-l border-gray-800 pl-6 ml-1">
-                <l10n-text data-i18n="gallery.intro1">&gt; 正在读取视觉记忆……</l10n-text><br>
-                <l10n-text data-i18n="gallery.intro2">&gt; 解读原始影像。</l10n-text><br>
-                <l10n-text data-i18n="gallery.intro3">&gt; 三维展示引擎：已启动。</l10n-text>
-            </p>
-
-            <div class="mt-12 flex flex-wrap gap-6 text-[11px] font-mono uppercase tracking-widest border-t border-dashed border-gray-800 pt-6">
-                <span class="text-acid-green mr-4" data-i18n="gallery.filterLabel">分类：</span>
-                <button class="interactive-hover filter-btn text-white relative hover:text-acid-green transition-colors" data-filter="all" data-i18n="gallery.all">[ // 全部 ]</button>
-                <button class="interactive-hover filter-btn text-gray-500 relative hover:text-acid-green transition-colors" data-filter="scenery" data-i18n="gallery.scenery">/ 风景</button>
-                <button class="interactive-hover filter-btn text-gray-500 relative hover:text-acid-green transition-colors" data-filter="portrait" data-i18n="gallery.portrait">/ 人物</button>
-                <button class="interactive-hover filter-btn text-gray-500 relative hover:text-acid-green transition-colors" data-filter="urban" data-i18n="gallery.urban">/ 城市</button>
-            </div>
-        </header>
-
-        <div id="loading-bar" class="w-full max-w-xs h-[1px] bg-gray-800 mb-12 relative overflow-hidden">
-            <div class="absolute inset-0 bg-acid-green animate-[scanline_2s_ease-in-out_infinite] w-1/2"></div>
+  </div>
+    <section id="catalogue" class="page-gutter" aria-labelledby="catalogue-title">
+      <div class="catalogue-heading"><h2 id="catalogue-title" data-i18n="gallery.index">作品索引</h2>
+        <div class="filters" hidden role="group" aria-label="按主题筛选" data-i18n-aria-label="gallery.filterLabel">
+          <button type="button" data-filter="all" aria-pressed="true" data-i18n="gallery.all">全部</button><button type="button" data-filter="coast" aria-pressed="false" data-i18n="gallery.coast">海岸</button><button type="button" data-filter="city" aria-pressed="false" data-i18n="gallery.city">城市</button><button type="button" data-filter="life" aria-pressed="false" data-i18n="gallery.life">日常</button>
         </div>
-
-        <div id="gallery-grid" class="columns-1 md:columns-2 lg:columns-3 gap-8 space-y-12 min-h-[50vh] transition-opacity duration-500 opacity-0 perspective-[2000px]">
-            <!-- Items injected via JS -->
-        </div>
-
-        <footer class="mt-40 border-t border-gray-900 pt-8 flex justify-between items-end text-[10px] text-gray-600 font-mono">
-            <div>
-                <div class="mb-2">KINGSTON-115 // TERMINAL</div>
-                <div>COPYRIGHT NULL_VOID © 2025</div>
-            </div>
-            <div class="text-right">
-                <div class="w-24 h-8 border border-gray-800 flex items-center justify-center gap-1">
-                    <div class="w-1 h-3 bg-acid-green animate-pulse"></div>
-                    <div class="w-1 h-2 bg-acid-green/50"></div>
-                    <div class="w-1 h-4 bg-acid-green/80"></div>
-                </div>
-            </div>
-        </footer>
-
-    </main>
-
-    <!-- LIGHTBOX -->
-    <div id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览" aria-hidden="true" inert class="fixed inset-0 z-[9999] bg-black/95 hidden flex items-center justify-center opacity-0 transition-opacity duration-300" data-i18n-aria-label="gallery.preview">
-        
-        <!-- Background Grid -->
-        <div class="absolute inset-0 bg-[linear-gradient(rgba(204,255,0,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(204,255,0,0.05)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none"></div>
-
-        <!-- HUD Lines -->
-        <div class="absolute top-[10%] left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-acid-green/50 to-transparent"></div>
-        <div class="absolute bottom-[10%] left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-acid-green/50 to-transparent"></div>
-        
-        <div class="language-picker language-lightbox" data-language-picker role="group" aria-label="选择语言" data-i18n-aria-label="language.label" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" lang="en" aria-pressed="false">EN</button></div>
-        <!-- Close Control -->
-        <button id="lightbox-close" class="interactive-hover absolute top-8 right-8 text-acid-green z-[10000] font-mono text-xs tracking-[0.2em] hover:bg-acid-green hover:text-black px-6 py-2 border border-acid-green transition-all cursor-pointer bg-black" data-i18n="gallery.close">
-            [ 关闭预览 ]
-        </button>
-
-        <!-- Container -->
-        <div class="relative flex justify-center items-center p-1 border border-acid-green/30 bg-black shadow-[0_0_50px_rgba(204,255,0,0.1)]" style="max-width: 95vw; max-height: 90vh;">
-            
-            <!-- Tech Corners -->
-            <div class="absolute -top-1 -left-1 w-4 h-4 border-l-2 border-t-2 border-acid-green z-20"></div>
-            <div class="absolute -top-1 -right-1 w-4 h-4 border-r-2 border-t-2 border-acid-green z-20"></div>
-            <div class="absolute -bottom-1 -right-1 w-4 h-4 border-r-2 border-b-2 border-acid-green z-20"></div>
-            <div class="absolute -bottom-1 -left-1 w-4 h-4 border-l-2 border-b-2 border-acid-green z-20"></div>
-
-            <!-- Image -->
-            <img id="lightbox-img" alt="放大的摄影作品" decoding="async" class="block object-contain relative z-10 shadow-2xl" style="max-width: 100%; max-height: 88vh; min-width: 200px; min-height: 200px;"
-                 onerror="this.onerror=null; this.src='https://placehold.co/600x400/111/333?text=CORRUPT_DATA';" data-i18n-alt="gallery.alt">
-            
-            <!-- Metadata Side Panel -->
-            <div class="absolute -right-24 top-0 bottom-0 w-20 hidden lg:flex flex-col justify-center gap-12 py-8 text-[9px] font-mono text-acid-green/60 text-right pointer-events-none border-r border-acid-green/10 pr-4">
-                <div class="flex flex-col gap-2">
-                    <span class="block w-2 h-2 bg-acid-green animate-pulse ml-auto"></span>
-                    <span data-i18n="gallery.live">实时影像</span>
-                </div>
-                <div>
-                    <div class="mb-1">ISO <span class="text-white">800</span></div>
-                    <div class="mb-1">AP <span class="text-white">f/1.8</span></div>
-                    <div>SS <span class="text-white">1/250</span></div>
-                </div>
-                <div class="writing-vertical-rl transform rotate-180 tracking-[0.3em] opacity-50" data-i18n="gallery.encrypted">
-                    影像数据
-                </div>
-            </div>
-        </div>
-
-        <!-- Bottom Info -->
-        <div class="absolute bottom-12 left-12 font-mono text-xs text-acid-green/80 flex items-center gap-4 z-[10000]">
-            <span class="w-3 h-3 border border-acid-green flex items-center justify-center">
-                <span class="w-1 h-1 bg-acid-green"></span>
-            </span>
-            <span data-i18n="gallery.loaded">图片已加载</span>
-        </div>
-    </div>
-
-    <script>
-        const CONFIG = {
-            dataSource: 'photos/gallery_manifest.json',
-            demoMode: true
-        };
-
-        const elements = {
-            grid: document.getElementById('gallery-grid'),
-            loader: document.getElementById('loading-bar'),
-            lightbox: document.getElementById('lightbox'),
-            lightboxImg: document.getElementById('lightbox-img')
-        };
-
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const supportsTilt = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-        const motionObserver = !prefersReducedMotion && 'IntersectionObserver' in window
-            ? new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    const card = entry.target;
-                    card.classList.toggle('motion-active', entry.isIntersecting);
-                    if (entry.isIntersecting && !card.classList.contains('is-interacting')) card.classList.add('idle');
-                    else if (!entry.isIntersecting) {
-                        card.classList.remove('idle');
-                        card.style.transform = '';
-                    }
-                });
-            }, { rootMargin: '20% 0px', threshold: 0.01 })
-            : null;
-
-        function toThumbnailUrl(src) {
-            if (!src || /^(?:https?:)?\/\//.test(src)) return src;
-            const filename = src.split('/').pop();
-            const basename = filename.replace(/\.[^.]+$/, '');
-            return `photos/thumbs/${basename}.webp`;
-        }
-
-        // --- 3D TILT LOGIC ---
-        function attachTiltEffect(card) {
-            if (!supportsTilt || prefersReducedMotion) return;
-
-            let bounds = null;
-            let frameId = null;
-            let idleTimer = null;
-            let pointerX = 0;
-            let pointerY = 0;
-
-            const renderTilt = () => {
-                frameId = null;
-                if (!bounds) return;
-                const centerX = bounds.width / 2;
-                const centerY = bounds.height / 2;
-                const rotateX = ((pointerY - bounds.top - centerY) / centerY) * -8;
-                const rotateY = ((pointerX - bounds.left - centerX) / centerX) * 8;
-                card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.015, 1.015, 1)`;
-            };
-
-            card.addEventListener('pointerenter', () => {
-                clearTimeout(idleTimer);
-                bounds = card.getBoundingClientRect();
-                card.classList.remove('idle');
-                card.classList.add('is-interacting');
-            });
-
-            card.addEventListener('pointermove', (event) => {
-                pointerX = event.clientX;
-                pointerY = event.clientY;
-                if (frameId === null) frameId = requestAnimationFrame(renderTilt);
-            }, { passive: true });
-
-            card.addEventListener('pointerleave', () => {
-                if (frameId !== null) cancelAnimationFrame(frameId);
-                frameId = null;
-                bounds = null;
-                card.classList.remove('is-interacting');
-                card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-                idleTimer = setTimeout(() => {
-                    card.style.transform = '';
-                    if (card.classList.contains('motion-active')) card.classList.add('idle');
-                }, 320);
-            });
-        }
-
-        // --- GALLERY ---
-        async function initGallery() {
-            const updateClock = () => {
-                const now = new Date();
-                const str = now.toLocaleTimeString('en-US', { hour12: false }) + ':' + Math.floor(now.getMilliseconds()/10);
-                document.getElementById('clock').innerText = str;
-            };
-            let clockTimer = null;
-            const syncClock = () => {
-                clearInterval(clockTimer);
-                clockTimer = null;
-                if (document.hidden) return;
-                updateClock();
-                clockTimer = setInterval(updateClock, 250);
-            };
-            document.addEventListener('visibilitychange', syncClock);
-            syncClock();
-
-            try {
-                const response = await fetch(CONFIG.dataSource);
-                if (!response.ok) throw new Error("Offline");
-                const items = await response.json();
-                if (!Array.isArray(items)) throw new Error("Invalid gallery manifest");
-                renderItems(items);
-            } catch (e) {
-                if (CONFIG.demoMode) renderDemoItems();
-            }
-        }
-
-        function createItemHTML(item, category, delay) {
-            const normalizedItem = typeof item === 'string' ? { src: item } : item;
-            const src = normalizedItem.src;
-            const floatDelay = `-${Math.random() * 5}s`;
-            const thumbnailSrc = normalizedItem.thumbnail || toThumbnailUrl(src);
-            const hasDimensions = normalizedItem.width && normalizedItem.height;
-            const aspectStyle = hasDimensions ? `style="aspect-ratio: ${normalizedItem.width} / ${normalizedItem.height}"` : '';
-            const placeholderClass = hasDimensions ? '' : 'min-h-[200px]';
-            return `
-                <div class="gallery-item-wrapper break-inside-avoid opacity-0" 
-                     data-category="${category}"
-                     style="animation: fadeInUp 0.8s cubic-bezier(0.2, 1, 0.3, 1) forwards ${delay}ms">
-                    <div class="gallery-item group cursor-pointer" role="button" tabindex="0" style="--float-delay: ${floatDelay}">
-                        <div class="relative bg-gray-900 border border-transparent transition-colors duration-300">
-                            <div class="item-overlay z-20"></div>
-                            <div class="absolute top-3 right-3 flex gap-1 z-30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 meta-floating">
-                                <div class="w-1 h-1 bg-acid-green rounded-full shadow-[0_0_5px_#ccff00]"></div>
-                                <div class="w-1 h-1 bg-white rounded-full"></div>
-                            </div>
-                            <div class="absolute top-0 left-0 w-2 h-2 border-l border-t border-acid-green opacity-0 group-hover:opacity-100 transition-opacity z-20"></div>
-                            <div class="absolute bottom-0 right-0 w-2 h-2 border-r border-b border-acid-green opacity-0 group-hover:opacity-100 transition-opacity z-20"></div>
-                            
-                            <div class="w-full bg-gray-800 ${placeholderClass} relative overflow-hidden" ${aspectStyle}>
-                                <img src="${thumbnailSrc}" data-full-src="${src}" ${hasDimensions ? `width="${normalizedItem.width}" height="${normalizedItem.height}"` : ''} loading="lazy" decoding="async" alt="" class="w-full h-full object-cover block transform origin-center z-10 relative"
-                                     onerror="this.onerror=null; this.src=this.dataset.fullSrc;">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderItems(paths) {
-            elements.loader.style.opacity = 0;
-            elements.grid.style.opacity = 1;
-            let html = '';
-            paths.forEach((item, i) => {
-                const path = typeof item === 'string' ? item : item.src;
-                let cat = 'urban';
-                const lower = path.toLowerCase();
-                if (lower.includes('land')) cat = 'scenery';
-                else if (lower.includes('port')) cat = 'portrait';
-                html += createItemHTML(item, cat, i * 150);
-            });
-            elements.grid.innerHTML = html;
-            attachEvents();
-        }
-
-        function renderDemoItems() {
-            elements.loader.style.opacity = 0;
-            elements.grid.style.opacity = 1;
-            const demos = [
-                {src: 'https://images.unsplash.com/photo-1531297461136-82lw9z0.jpg?auto=format&fit=crop&w=800&q=80', cat: 'urban'},
-                {src: 'https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&fit=crop&w=800&q=80', cat: 'portrait'},
-                {src: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80', cat: 'scenery'},
-                {src: 'https://images.unsplash.com/photo-1515630278258-407f66498911?auto=format&fit=crop&w=800&q=80', cat: 'urban'},
-                {src: 'https://images.unsplash.com/photo-1626080308314-d7868286cce2?auto=format&fit=crop&w=800&q=80', cat: 'scenery'},
-                {src: 'https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80', cat: 'urban'},
-            ];
-            let html = '';
-            [...demos, ...demos, ...demos].forEach((item, i) => {
-                html += createItemHTML(item.src, item.cat, i * 150);
-            });
-            elements.grid.innerHTML = html;
-            attachEvents();
-        }
-
-        let activeGalleryCard = null;
-
-        function attachEvents() {
-            const cards = document.querySelectorAll('.gallery-item');
-            cards.forEach(card => {
-                if (motionObserver) motionObserver.observe(card);
-                attachTiltEffect(card);
-                const img = card.querySelector('img');
-                const vars = { name: img.dataset.fullSrc.split('/').pop().split('?')[0] };
-                window.siteI18n.setAttribute(card, 'aria-label', 'gallery.openImage', vars);
-                window.siteI18n.setAttribute(img, 'alt', 'gallery.imageAlt', vars);
-                const openLightbox = () => {
-                    // Check if img exists and has src
-                    if (!img || !img.src) return;
-
-                    activeGalleryCard = card;
-                    elements.lightboxImg.src = img.dataset.fullSrc || img.src;
-                    window.siteI18n.setAttribute(elements.lightboxImg, 'alt', 'gallery.imageAlt', vars);
-
-                    elements.lightbox.classList.remove('hidden');
-                    elements.lightbox.removeAttribute('inert');
-                    elements.lightbox.setAttribute('aria-hidden', 'false');
-                    void elements.lightbox.offsetWidth;
-                    elements.lightbox.classList.remove('opacity-0');
-
-                    document.body.style.overflow = 'hidden';
-                    document.getElementById('lightbox-close').focus();
-                };
-                card.addEventListener('click', openLightbox);
-                card.addEventListener('keydown', (event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        openLightbox();
-                    }
-                });
-            });
-        }
-
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const filter = e.currentTarget.dataset.filter;
-                document.querySelectorAll('.filter-btn').forEach(b => {
-                    b.classList.remove('text-acid-green');
-                    b.classList.add('text-gray-500');
-                });
-                e.currentTarget.classList.remove('text-gray-500');
-                e.currentTarget.classList.add('text-acid-green');
-
-                const wrappers = document.querySelectorAll('.gallery-item-wrapper');
-                wrappers.forEach(wrapper => {
-                    if (filter === 'all' || wrapper.dataset.category === filter) {
-                        wrapper.style.display = 'block';
-                        setTimeout(() => wrapper.style.opacity = 1, 50);
-                    } else {
-                        wrapper.style.opacity = 0;
-                        setTimeout(() => wrapper.style.display = 'none', 300);
-                    }
-                });
-            });
-        });
-
-        const closeBox = () => {
-            if (elements.lightbox.classList.contains('hidden')) return;
-            elements.lightbox.classList.add('opacity-0');
-            setTimeout(() => { 
-                elements.lightbox.classList.add('hidden');
-                elements.lightbox.setAttribute('aria-hidden', 'true');
-                elements.lightbox.setAttribute('inert', '');
-                elements.lightboxImg.removeAttribute('src');
-                document.body.style.overflow = '';
-                if (activeGalleryCard) activeGalleryCard.focus();
-            }, 300);
-        };
-        document.getElementById('lightbox-close').addEventListener('click', closeBox);
-        elements.lightbox.addEventListener('click', (e) => { 
-            if (e.target === elements.lightbox) closeBox(); 
-        });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeBox(); });
-
-        window.addEventListener('DOMContentLoaded', () => { initGallery(); });
-
-        const styleSheet = document.createElement("style");
-        styleSheet.innerText = `
-            @keyframes fadeInUp {
-                from { opacity: 0; transform: translateY(60px); }
-                to { opacity: 1; transform: translateY(0); }
-            }
-        `;
-        document.head.appendChild(styleSheet);
-    </script>
-    <div class="language-picker language-floating" data-language-picker role="group" aria-label="选择语言" data-i18n-aria-label="language.label" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" lang="en" aria-pressed="false">EN</button></div>
+      </div>
+      <div class="contact-sheet"><a href="photos/IMG_8507.JPG" data-category="coast"><img src="photos/thumbs/IMG_8507.webp" width="960" height="1280" alt="云隙" data-i18n-alt="photograph.IMG_8507" loading="lazy" decoding="async" draggable="false"><span>01 &nbsp; <span data-i18n="photograph.IMG_8507">云隙</span></span></a><a href="photos/IMG_5069.JPG" data-category="coast"><img src="photos/thumbs/IMG_5069.webp" width="960" height="720" alt="晚霞映照下的海浪与远山" data-i18n-alt="home.photoDuskAlt" loading="lazy" decoding="async" draggable="false"><span>02 &nbsp; <span data-i18n="photograph.IMG_5069">海边暮色</span></span></a><a href="photos/IMG_6443.JPG" data-category="city"><img src="photos/thumbs/IMG_6443.webp" width="960" height="720" alt="海上的灯" data-i18n-alt="photograph.IMG_6443" loading="lazy" decoding="async" draggable="false"><span>03 &nbsp; <span data-i18n="photograph.IMG_6443">海上的灯</span></span></a><a href="photos/IMG_3898.JPG" data-category="coast"><img src="photos/thumbs/IMG_3898.webp" width="960" height="432" alt="蓝天下的棕榈树、路灯与海滨建筑" data-i18n-alt="home.photoPalmAlt" loading="lazy" decoding="async" draggable="false"><span>04 &nbsp; <span data-i18n="photograph.IMG_3898">晴空与棕榈</span></span></a><a href="photos/IMG_3045.JPG" data-category="coast"><img src="photos/thumbs/IMG_3045.webp" width="960" height="720" alt="海岸、礁石与远处山丘" data-i18n-alt="home.photoCoastAlt" loading="lazy" decoding="async" draggable="false"><span>05 &nbsp; <span data-i18n="photograph.IMG_3045">海岸漫步</span></span></a><a href="photos/IMG_7422.JPG" data-category="life"><img src="photos/thumbs/IMG_7422.webp" width="960" height="1280" alt="街边正在被抚摸的柯基犬" data-i18n-alt="home.photoDogAlt" loading="lazy" decoding="async" draggable="false"><span>06 &nbsp; <span data-i18n="photograph.IMG_7422">偶遇小伙伴</span></span></a><a href="photos/IMG_6958.JPG" data-category="life"><img src="photos/thumbs/IMG_6958.webp" width="960" height="720" alt="阳光穿过绿树，洒落在公园草地上" data-i18n-alt="home.photoTreesAlt" loading="lazy" decoding="async" draggable="false"><span>07 &nbsp; <span data-i18n="photograph.IMG_6958">树影之间</span></span></a><a href="photos/1000040317.jpeg" data-category="life"><img src="photos/thumbs/1000040317.webp" width="960" height="720" alt="落花与倒影" data-i18n-alt="photograph.1000040317" loading="lazy" decoding="async" draggable="false"><span>08 &nbsp; <span data-i18n="photograph.1000040317">落花与倒影</span></span></a><a href="photos/1000040321.jpeg" data-category="life"><img src="photos/thumbs/1000040321.webp" width="960" height="720" alt="草地上的猫" data-i18n-alt="photograph.1000040321" loading="lazy" decoding="async" draggable="false"><span>09 &nbsp; <span data-i18n="photograph.1000040321">草地上的猫</span></span></a><a href="photos/IMG_7292.JPG" data-category="life"><img src="photos/thumbs/IMG_7292.webp" width="960" height="1280" alt="回望" data-i18n-alt="photograph.IMG_7292" loading="lazy" decoding="async" draggable="false"><span>10 &nbsp; <span data-i18n="photograph.IMG_7292">回望</span></span></a><a href="photos/IMG_6951.JPG" data-category="life"><img src="photos/thumbs/IMG_6951.webp" width="960" height="720" alt="海边的点心" data-i18n-alt="photograph.IMG_6951" loading="lazy" decoding="async" draggable="false"><span>11 &nbsp; <span data-i18n="photograph.IMG_6951">海边的点心</span></span></a><a href="photos/1000040336.jpeg" data-category="life"><img src="photos/thumbs/1000040336.webp" width="960" height="720" alt="脚步" data-i18n-alt="photograph.1000040336" loading="lazy" decoding="async" draggable="false"><span>12 &nbsp; <span data-i18n="photograph.1000040336">脚步</span></span></a><a href="photos/1000040324.jpeg" data-category="life"><img src="photos/thumbs/1000040324.webp" width="750" height="500" alt="球场的灯" data-i18n-alt="photograph.1000040324" loading="lazy" decoding="async" draggable="false"><span>13 &nbsp; <span data-i18n="photograph.1000040324">球场的灯</span></span></a><a href="photos/1000040315.jpeg" data-category="city"><img src="photos/thumbs/1000040315.webp" width="960" height="1702" alt="林荫小径" data-i18n-alt="photograph.1000040315" loading="lazy" decoding="async" draggable="false"><span>14 &nbsp; <span data-i18n="photograph.1000040315">林荫小径</span></span></a><a href="photos/1000040335.jpeg" data-category="city"><img src="photos/thumbs/1000040335.webp" width="960" height="1280" alt="街角的树" data-i18n-alt="photograph.1000040335" loading="lazy" decoding="async" draggable="false"><span>15 &nbsp; <span data-i18n="photograph.1000040335">街角的树</span></span></a><a href="photos/1000040319.jpeg" data-category="city"><img src="photos/thumbs/1000040319.webp" width="960" height="1702" alt="抬头见蓝" data-i18n-alt="photograph.1000040319" loading="lazy" decoding="async" draggable="false"><span>16 &nbsp; <span data-i18n="photograph.1000040319">抬头见蓝</span></span></a><a href="photos/1000040327.jpeg" data-category="city"><img src="photos/thumbs/1000040327.webp" width="960" height="1280" alt="向上" data-i18n-alt="photograph.1000040327" loading="lazy" decoding="async" draggable="false"><span>17 &nbsp; <span data-i18n="photograph.1000040327">向上</span></span></a><a href="photos/1000040318.jpeg" data-category="city"><img src="photos/thumbs/1000040318.webp" width="960" height="1703" alt="雾中楼宇" data-i18n-alt="photograph.1000040318" loading="lazy" decoding="async" draggable="false"><span>18 &nbsp; <span data-i18n="photograph.1000040318">雾中楼宇</span></span></a><a href="photos/1000040332.jpeg" data-category="city"><img src="photos/thumbs/1000040332.webp" width="960" height="907" alt="一线天" data-i18n-alt="photograph.1000040332" loading="lazy" decoding="async" draggable="false"><span>19 &nbsp; <span data-i18n="photograph.1000040332">一线天</span></span></a><a href="photos/1000040325.jpeg" data-category="city"><img src="photos/thumbs/1000040325.webp" width="960" height="720" alt="窗外的黄昏" data-i18n-alt="photograph.1000040325" loading="lazy" decoding="async" draggable="false"><span>20 &nbsp; <span data-i18n="photograph.1000040325">窗外的黄昏</span></span></a><a href="photos/1000040334.jpeg" data-category="city"><img src="photos/thumbs/1000040334.webp" width="960" height="720" alt="楼间晚霞" data-i18n-alt="photograph.1000040334" loading="lazy" decoding="async" draggable="false"><span>21 &nbsp; <span data-i18n="photograph.1000040334">楼间晚霞</span></span></a><a href="photos/1000040333.jpeg" data-category="city"><img src="photos/thumbs/1000040333.webp" width="960" height="720" alt="蓝调时分" data-i18n-alt="photograph.1000040333" loading="lazy" decoding="async" draggable="false"><span>22 &nbsp; <span data-i18n="photograph.1000040333">蓝调时分</span></span></a><a href="photos/1000040316.jpeg" data-category="city"><img src="photos/thumbs/1000040316.webp" width="960" height="542" alt="暮色双帆" data-i18n-alt="photograph.1000040316" loading="lazy" decoding="async" draggable="false"><span>23 &nbsp; <span data-i18n="photograph.1000040316">暮色双帆</span></span></a><a href="photos/IMG_6825.JPG" data-category="city"><img src="photos/thumbs/IMG_6825.webp" width="960" height="720" alt="轨道尽头" data-i18n-alt="photograph.IMG_6825" loading="lazy" decoding="async" draggable="false"><span>24 &nbsp; <span data-i18n="photograph.IMG_6825">轨道尽头</span></span></a><a href="photos/1000040337.jpeg" data-category="city"><img src="photos/thumbs/1000040337.webp" width="960" height="1280" alt="沿途" data-i18n-alt="photograph.1000040337" loading="lazy" decoding="async" draggable="false"><span>25 &nbsp; <span data-i18n="photograph.1000040337">沿途</span></span></a><a href="photos/1000040338.jpeg" data-category="city"><img src="photos/thumbs/1000040338.webp" width="960" height="720" alt="逆光的树" data-i18n-alt="photograph.1000040338" loading="lazy" decoding="async" draggable="false"><span>26 &nbsp; <span data-i18n="photograph.1000040338">逆光的树</span></span></a><a href="photos/IMG_8714.JPG" data-category="city"><img src="photos/thumbs/IMG_8714.webp" width="960" height="1280" alt="楼影与日光" data-i18n-alt="photograph.IMG_8714" loading="lazy" decoding="async" draggable="false"><span>27 &nbsp; <span data-i18n="photograph.IMG_8714">楼影与日光</span></span></a><a href="photos/1000040329.jpeg" data-category="life"><img src="photos/thumbs/1000040329.webp" width="960" height="1279" alt="穿过树梢" data-i18n-alt="photograph.1000040329" loading="lazy" decoding="async" draggable="false"><span>28 &nbsp; <span data-i18n="photograph.1000040329">穿过树梢</span></span></a><a href="photos/1000040328.jpeg" data-category="life"><img src="photos/thumbs/1000040328.webp" width="960" height="638" alt="树下晚晴" data-i18n-alt="photograph.1000040328" loading="lazy" decoding="async" draggable="false"><span>29 &nbsp; <span data-i18n="photograph.1000040328">树下晚晴</span></span></a><a href="photos/1000041037.jpg" data-category="life"><img src="photos/thumbs/1000041037.webp" width="960" height="1280" alt="草坪上的光" data-i18n-alt="photograph.1000041037" loading="lazy" decoding="async" draggable="false"><span>30 &nbsp; <span data-i18n="photograph.1000041037">草坪上的光</span></span></a><a href="photos/Snapseed.JPG" data-category="life"><img src="photos/thumbs/Snapseed.webp" width="960" height="720" alt="雨后彩虹" data-i18n-alt="photograph.Snapseed" loading="lazy" decoding="async" draggable="false"><span>31 &nbsp; <span data-i18n="photograph.Snapseed">雨后彩虹</span></span></a><a href="photos/7CD650E5A1EAB187FB1FAFA272CC7822.jpg" data-category="life"><img src="photos/thumbs/7CD650E5A1EAB187FB1FAFA272CC7822.webp" width="960" height="1280" alt="月上林梢" data-i18n-alt="photograph.7CD650E5A1EAB187FB1FAFA272CC7822" loading="lazy" decoding="async" draggable="false"><span>32 &nbsp; <span data-i18n="photograph.7CD650E5A1EAB187FB1FAFA272CC7822">月上林梢</span></span></a><a href="photos/IMG_8510.JPG" data-category="coast"><img src="photos/thumbs/IMG_8510.webp" width="960" height="720" alt="天光入海" data-i18n-alt="photograph.IMG_8510" loading="lazy" decoding="async" draggable="false"><span>33 &nbsp; <span data-i18n="photograph.IMG_8510">天光入海</span></span></a></div>
+    </section>
+  </main>
+  <footer class="gallery-return page-gutter"><a href="index.html#gallery">← <span data-i18n="common.home">返回首页</span></a><a href="#exhibition"><span data-i18n="gallery.wall">回到展厅</span> ↑</a></footer>
+  <dialog class="photo-view" aria-labelledby="photo-title" data-lenis-prevent>
+  <div class="viewer-head"><div class="language-picker " data-language-picker role="group" aria-label="选择语言" data-i18n-aria-label="language.label" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" lang="en" aria-pressed="false">EN</button></div><button type="button" class="close-view" aria-label="关闭预览" data-i18n-aria-label="gallery.close" autofocus>×</button></div>
+  <div class="viewer-image"><img alt=""></div>
+  <div class="viewer-foot"><span id="photo-title" aria-live="polite"></span><a class="original" target="_blank" rel="noopener"><span data-i18n="gallery.original">查看原图</span> ↗</a><div class="stepper"><button class="rail-button" type="button" data-direction="-1" aria-label="上一幅" data-i18n-aria-label="gallery.previous"><span aria-hidden="true">←</span></button><button class="rail-button" type="button" data-direction="1" aria-label="下一幅" data-i18n-aria-label="gallery.next"><span aria-hidden="true">→</span></button></div></div>
+</dialog>
 </body>
 </html>

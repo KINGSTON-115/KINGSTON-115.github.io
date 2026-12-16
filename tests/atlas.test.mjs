@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { parse } from 'parse5';
-import { paperFaces, starPoint } from '../js/atlas-motion.mjs';
+import { pageCurve, paperFaces, starPoint } from '../js/atlas-motion.mjs';
 import { messages } from '../js/locales.mjs';
 
 const file = path => new URL(`../${path}`,import.meta.url);
 const read = path => readFile(file(path),'utf8');
 const html = await read('index.html');
+const atlas = JSON.parse(await read('assets/atlas.json'));
 const home = parse(html);
 const attr = (node,key) => node.attrs?.find(item=>item.name===key)?.value;
 const has = name => node => attr(node,'class')?.split(' ').includes(name);
@@ -106,4 +107,58 @@ test('the last fold matches the static paper plane exactly', () => {
     assert.ok(paths.every(d=>!d.includes('NaN')));
     assert.ok(paths.slice(0,4).every(d=>d.endsWith('Z')));
   }
+});
+
+
+test('trimmed layers stay within the master plate at their original resolution', async () => {
+  for (const [name,parts] of Object.entries(atlas)) {
+    const [frame] = all(home,has(name));
+    const [,,w,h] = parts.sky;
+    assert.equal(all(frame,tag('img')).length,Object.keys(parts).length);
+    for (const [id,[x,y,width,height]] of Object.entries(parts)) {
+      const [part] = all(frame,has(`ink-${id}`));
+      assert.equal(attr(part,'loading'),'lazy');
+      assert.deepEqual(await dimensions(attr(part,'src')),[width,height]);
+      assert.ok(x>=0 && y>=0 && x+width<=w && y+height<=h,`${name}/${id}`);
+    }
+  }
+});
+
+test('both sets of curved leaves share a spine and open into the static illustration', () => {
+  const leaves = all(home,has('leaf'));
+  assert.equal(leaves.length,16);
+  leaves.forEach((page,i)=>{
+    const n=i%8;
+    assert.equal(pageCurve(n,0),pageCurve(0,0));
+    assert.equal(pageCurve(n,1),attr(page,'d'));
+    for (const t of [0,.25,.5,.75,1]) assert.match(pageCurve(n,t),/^M0 503Q[-.0-9 LQ]+ 0 378Z$/);
+  });
+});
+
+test('the room and index show the same originals, without fabricated camera data', async () => {
+  const gallery = parse(await read('gallery.html'));
+  const manifest = JSON.parse(await read('photos/gallery_manifest.json'));
+  const originals = new Map(manifest.map(p=>[p.src,p]));
+  const room = all(gallery,has('photo-card'));
+  const selection = all(home,has('photo-card'));
+  const index = all(all(gallery,has('contact-sheet'))[0],tag('a'));
+  const links = nodes => nodes.map(el=>attr(el,'href'));
+  assert.equal(room.length,originals.size);
+  assert.deepEqual(new Set(links(room)),new Set(originals.keys()));
+  assert.deepEqual(links(room),links(index));
+  assert.deepEqual(links(selection),links(room.slice(0,7)));
+  assert.equal(attr(selection[1],'data-dusk'),'');
+  assert.equal(attr(selection[1],'href'),'photos/IMG_5069.JPG');
+  for (const [i,card] of room.entries()) {
+    const original = originals.get(attr(card,'href'));
+    const [img] = all(card,tag('img'));
+    assert.equal(attr(img,'src'),original.thumbnail);
+    assert.equal(attr(img,'loading'),'lazy');
+    assert.deepEqual(['width','height'].map(k=>Number(attr(img,k))),[original.width,original.height]);
+    assert.ok(messages[attr(img,'data-i18n-alt')]);
+    assert.equal(attr(card,'data-category'),attr(index[i],'data-category'));
+  }
+  const categories = new Set(room.map(card=>attr(card,'data-category')));
+  assert.deepEqual(categories,new Set(['coast','life','city']));
+  assert.doesNotMatch(await read('gallery.html'),/ISO [0-9]|Math\.random|ENCRYPTED_DATA/);
 });

@@ -42,24 +42,10 @@
 .gallery-section .atlas-head { min-height: max(446px,31.25vw); }
 .gallery-section .atlas-plate { width: max(100%,1430px); }
 .viewfinder { transform: scale(var(--focus-scale,1)); }
-/* Sprockets and rulings run with the photographs, not with the viewport. */
-.photo-rail { display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; padding: 0 var(--gutter); cursor: grab; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
-.photo-rail::-webkit-scrollbar { display: none; }
-.photo-rail.dragging,.photo-rail.dragging a { cursor: grabbing; }
-.photo-card { position: relative; width: clamp(280px,33vw,540px); flex-shrink: 0; user-select: none; padding-block: 21px 0; }
-.photo-card:nth-child(even) { width: clamp(228px,25vw,410px); }
-.photo-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 7px; background: repeating-linear-gradient(90deg,#d9c19f66 0 9px,transparent 9px 21px); }
-.photo-crop { height: clamp(300px,29vw,484px); overflow: hidden; background: #263032; }
-.photo-crop img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); pointer-events: none; }
-.photo-card:is(:hover,:focus-visible) img { transform: scale(1.045); }
-.photo-caption { display: flex; justify-content: space-between; gap: 15px; padding-block: 15px; font: 10px/1.5 'JetBrains Mono',monospace; color: #d7c7b1; }
-.photo-end { flex-shrink: 0; width: 210px; display: flex; align-items: flex-start; flex-direction: column; justify-content: center; gap: 25px; }
-.photo-end > span:first-child { font: 800 35px/1 'Syne',sans-serif; letter-spacing: -.05em; }
-.gallery-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 25px; color: #c6baaa; }
-.gallery-controls::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg,#ffd7a7 0 var(--strip,0%),#363630 var(--strip,0%)); }
-.gallery-controls > div { display: flex; gap: 12px; order: 1; }
-.rail-button { width: 44px; height: 44px; border: 1px solid #716653; border-radius: 50%; font-size: 20px; transition: background .3s, color .3s; }
-.rail-button:hover { color: var(--ink); background: #ffd7a7; }
+/* Rotation centres are local to each trimmed woodcut. */
+.ink-compass { transform-origin: 50% 41.6%; }
+.ink-palms { transform-origin: 87% 100%; }
+.ink-silk { transform-origin: 50% 68%; }
 .resources-section { display: grid; grid-template-columns: 46% minmax(0,1fr); align-items: center; gap: 6%; padding-block: clamp(75px,9vw,148px) clamp(54px,6vw,115px); }
 .notebook .atlas-copy { max-width: none; }
 .book { position: relative; z-index: 0; aspect-ratio: 800/680; margin-top: -3%; }
@@ -120,12 +106,6 @@ html[lang="zh-CN"] .contact-title { font-size: clamp(72px,7.3vw,135px); letter-s
   .award-prize { font-size: 13px; }
   .award-row summary > span:last-child { font-size: 14px; }
   .award-coda { padding-block: 14px 0; }
-  .photo-rail { gap: 12px; }
-  .photo-card { width: 74vw; }
-  .photo-card:nth-child(even) { width: 63vw; }
-  .photo-crop { height: clamp(244px,78vw,380px); }
-  .gallery-controls { margin-top: 0; gap: 15px; }
-  .gallery-controls > .eyebrow { font-size: 9px; }
   .resources-section { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding-block: 65px 32px; }
   .notebook { display: flex; flex-direction: column; }
   .notebook .atlas-copy { z-index: 1; margin-top: 0; padding-bottom: 0; }

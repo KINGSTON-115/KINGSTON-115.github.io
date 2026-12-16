@@ -1,3 +1,4 @@
+import { setupMuseum } from './museum.mjs';
 import { storyDepth, storyProgress } from './story-progress.mjs';
 import { setupAtlasMotion } from './atlas-motion.mjs';
 import { setupPrintLight } from './print-light.mjs';
@@ -203,13 +204,21 @@ function updateTrack() {
 const visibleAnimations = new Set();
 const updatePrintLight = setupPrintLight(queueScrollUI);
 const updateAtlas = setupAtlasMotion();
+const preview = document.querySelector('.photo-view');
+const updateMuseum = setupMuseum({motion:motionEnabled, onModal:open=>{
+  if (open) lenis?.stop();
+  else lenis?.start();
+  updateDecoration();
+  queueScrollUI();
+}});
 let scrollFrame = 0;
 function updateScrollUI() {
   scrollFrame = 0;
   const range = document.documentElement.scrollHeight - innerHeight;
-  if (!dialog.open && !document.hidden) {
+  if (!dialog.open && !preview.open && !document.hidden) {
     updatePrintLight(motionEnabled());
     updateAtlas(motionEnabled(),range-scrollY);
+    updateMuseum(motionEnabled());
   }
   updateTrack();
   header.classList.toggle('scrolled', scrollY > 30);
@@ -223,55 +232,6 @@ new ResizeObserver(() => {
 addEventListener('scroll', queueScrollUI, { passive: true });
 addEventListener('resize', queueScrollUI, { passive: true });
 updateScrollUI();
-
-const rail = document.querySelector('.photo-rail');
-const controls = document.querySelector('.gallery-controls');
-function showRailProgress() {
-  const fraction = (rail.scrollLeft + rail.clientWidth) / rail.scrollWidth;
-  controls.style.setProperty('--strip',`${100*Math.min(1,fraction)}%`);
-}
-rail.addEventListener('scroll',showRailProgress,{ passive: true });
-new ResizeObserver(showRailProgress).observe(rail);
-let drag;
-let suppressClickUntil = 0;
-rail.addEventListener('pointerdown', event => {
-  if (event.pointerType !== 'mouse' || event.button !== 0) return;
-  drag = { x: event.clientX, scroll: rail.scrollLeft, id: event.pointerId, moved: false };
-});
-rail.addEventListener('pointermove', event => {
-  if (!drag) return;
-  const dx = event.clientX - drag.x;
-  if (Math.abs(dx) > 5 && !drag.moved) {
-    drag.moved = true;
-    rail.setPointerCapture(drag.id);
-    rail.classList.add('dragging');
-  }
-  if (drag.moved) { rail.scrollLeft = drag.scroll - dx; event.preventDefault(); }
-});
-function endDrag() {
-  if (!drag) return;
-  if (drag.moved) suppressClickUntil = performance.now() + 300;
-  if (rail.hasPointerCapture(drag.id)) rail.releasePointerCapture(drag.id);
-  drag = null;
-  rail.classList.remove('dragging');
-}
-rail.addEventListener('pointerup', endDrag);
-rail.addEventListener('pointercancel', endDrag);
-rail.addEventListener('lostpointercapture', endDrag);
-addEventListener('pointerup', endDrag);
-rail.addEventListener('dragstart', event => event.preventDefault());
-rail.addEventListener('click', event => {
-  if (performance.now() < suppressClickUntil) { event.preventDefault(); event.stopPropagation(); }
-}, true);
-function moveRail(direction) {
-  rail.scrollBy({ left: direction * rail.clientWidth * .7, behavior: motionEnabled() ? 'smooth' : 'instant' });
-}
-document.querySelectorAll('.rail-button').forEach(button => button.addEventListener('click', () => moveRail(Number(button.dataset.direction))));
-rail.addEventListener('keydown', event => {
-  if (event.target !== rail || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-  event.preventDefault();
-  moveRail(event.key === 'ArrowLeft' ? -1 : 1);
-});
 
 let toastTimeout;
 function toast(key, vars) {
@@ -350,7 +310,7 @@ function configureMotion() {
     const length = path.getTotalLength();
     gsap.fromTo(path, { strokeDasharray: length, strokeDashoffset: length }, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut', scrollTrigger: { trigger: '.project-featured', start: 'top 80%', once: true }, clearProps: 'strokeDasharray,strokeDashoffset' });
   });
-  if (dialog.open) lenis.stop();
+  if (dialog.open || preview.open) lenis.stop();
   removeMotionListeners = () => removals.forEach(remove => remove());
   ScrollTrigger.refresh();
 }
@@ -376,7 +336,7 @@ function updateDecoration() {
   queueScrollUI();
   spatialScenes?.sync();
   animatedElements.forEach(element => {
-    const playing = visibleAnimations.has(element) && !document.hidden && !dialog.open && motionEnabled();
+    const playing = visibleAnimations.has(element) && !document.hidden && !dialog.open && !preview.open && motionEnabled();
     element.style.animationPlayState = playing ? 'running' : 'paused';
     element.style.setProperty('--motion-state', playing ? 'running' : 'paused');
   });
@@ -395,7 +355,7 @@ addEventListener('load', () => { ScrollTrigger.refresh(); queueScrollUI(); }, { 
 // Keep the content bundle small. The static artwork is visible while the local
 // renderer loads; unsupported WebGL or a failed request simply retains it.
 const loadSpatial = () => import('./spatial.min.js').then(({ createSpatialScenes }) => {
-  spatialScenes = createSpatialScenes({ isEnabled: motionEnabled, isBlocked: () => dialog.open });
+  spatialScenes = createSpatialScenes({ isEnabled: motionEnabled, isBlocked: () => dialog.open || preview.open });
   spatialScenes.setTrackProgress(trackProgress, scopeProgress === 1);
   spatialScenes.sync();
 }).catch(() => {});

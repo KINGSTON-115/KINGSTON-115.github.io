@@ -10,11 +10,11 @@
 - 首屏使用横向「∞」形的半扭转三维莫比乌斯带，以石墨金属表面、荧光绿边缘、暖白刻线和轨道刻度呼应网站主题色；交叉处有真实前后距离，受限多轴转动保持无穷符号的辨识度。
 - 沿带面移动的光点在赛道上变成小车，赛道中线展开为可调的 PID 曲线。曲线峰值与下一幕的知识库节点只作视觉衔接。知识库的增删改演示仅在本页内存中运行，不连接阿里云。
 - 知识库文件夹的底边画出爱心，落在作品章节的横线上。最后一张作品卡在三维窗口里重现首屏和赛道，跟随滚动和语言切换。
-- 精选作品以响应曲线开场和收尾，中间八个项目共用四幅原创套色长图。桌面左右对开，手机分幅纵排。光点沿每幅画的纹路移动，再从页边绕进下一幅，反向滚动时沿原路返回。
-- 荣誉、摄影、笔记与联系区沿用同一套版画。最后一道信号点亮山巅，奖章星心组成省略号，星光落入海边的取景框，书页折成纸飞机。暂停动效或启用系统减弱动态时保留完整静帧。
+- 精选作品以响应曲线开场和收尾，中间八个项目共用四幅原创套色长图。桌面左右对开，手机分幅纵排。滚动时，铜箔逐路显影，表盘与日轮张开，山水沿地平线铺开，梭子交替织出经纬。反向滚动时可沿原路收回。
+- 荣誉、摄影、笔记与联系区沿用同一套版画。罗盘和山脊逐层展开，海鸥从奖章省略号飞向落日，取景框里的照片落在展墙上。长凳上的票根成为书签，书页折成纸飞机。暂停动效或启用系统减弱动态时保留完整静帧。
 - 十个作品均配有独立三维概念场景：多层控制响应、四层 PCB 分层、知识条目与云端同步、实体智能时钟、悬浮无人机、激光扫描台、监测船与水纹、起伏织物、立体电子琴与层叠网页；桌面指针移动改变相机视角，手机可自动播放。
 - 十个项目、四项竞赛经历、本地摄影预览和学习资源。PCB 与知识库项目分别呈现硬件设计验证、需求分析到软件交付的个人贡献。
-- 手机导航、键盘可操作的项目弹窗与摄影横向浏览。
+- 首页展厅取前七幅，完整摄影集按海岸、城市、日常筛选。保留照片比例，支持拖动、触摸和方向键切换、点击近看、查看原图。无脚本时仍可横滑和直接打开原图。
 - 全站中文 / English 即时切换，覆盖首页、文章、摄影和游戏；保存偏好并在站内跳转时保持一致。
 - 动效暂停开关与系统「减少动态效果」支持；装饰动画离开视口后暂停。
 - GSAP、Lenis 与 Three.js 本地打包；三维模块延后加载、共享一个 WebGL 上下文，仅渲染可见场景。手机限制分辨率与帧率，减少填充开销。
@@ -30,7 +30,7 @@ python -m http.server 4173 --bind 127.0.0.1
 
 打开 http://127.0.0.1:4173 。只调整首页时可运行 `npm run build:home`。
 
-版画是随仓库发布的固定素材，日常构建不用重绘。修改版画或走线路径后，依次运行 `npm run build:prints` 和 `npm run build:home`，将有变动的 `assets/print-*.webp`、`assets/atlas-*.webp` 一同提交。每组双幅共用 1600 × 500 坐标系，走线应从左到右，依次穿过 x = 0、400、800、1200、1600 各一次。
+版画是随仓库发布的固定素材，日常构建不用重绘。修改版画或走线路径后，依次运行 `npm run build:prints` 和 `npm run build:home`，将有变动的 `assets/print-*.webp`、`assets/atlas-*.webp` 和配准坐标 `assets/atlas.json` 一同提交。每组双幅共用 1600 × 500 坐标系，走线应从左到右，依次穿过 x = 0、400、800、1200、1600 各一次。
 
 运行 `node --test tests/*.test.mjs` 检查曲面几何、跨幅配准、章节衔接、交互示例和国际化。也可单独运行 `npm run test:i18n` 检查翻译完整性、变量匹配和静态构建稳定性。
 
@@ -41,9 +41,9 @@ python -m http.server 4173 --bind 127.0.0.1
 | `scripts/build-home.mjs` | 首页结构、项目摘要、导航与页面文案 |
 | `scripts/project-art.mjs` | 十个作品的 SVG / CSS 回退插画，构建时生成 |
 | `scripts/print-composition.mjs` / `scripts/build-prints.mjs` | 跨幅配对与走线、定种子版画及纸纹的离线绘制 |
-| `js/print-light.mjs` | 按实际画幅裁边和文字高度衔接光点与页边回环 |
+| `js/print-press.mjs` / `js/print-light.mjs` | 套色遮罩、画幅进度与页边回环 |
 | `scripts/print-ink.mjs` / `scripts/build-atlas.mjs` | 共用绘图工具和四幅收尾版画 |
-| `scripts/atlas-markup.mjs` / `css/atlas.css` / `js/atlas-motion.mjs` | 版画配准、奖章与星光省略号、胶片、折纸动效 |
+| `scripts/atlas-markup.mjs` / `css/atlas.css` / `js/atlas-motion.mjs` | 版画配准、奖章与星光省略号、票根、书页与纸飞机 |
 | `scripts/charles-mark.mjs` / `scripts/build-mark.mjs` | 导航栏与页脚使用同一幅手写签名；`npm run build:icons` 取首字母生成 SVG、PNG 和触屏图标 |
 | `css/project-art.css` | 三维画布、回退插画动画与响应式展示 |
 | `js/spatial-models.js` | 首屏与十个作品的真实几何、材质、灯光和独立动画 |
@@ -60,10 +60,13 @@ python -m http.server 4173 --bind 127.0.0.1
 | `js/home.js` | 滚动动效、菜单、弹窗、摄影交互和可选数据更新 |
 | `assets/mobius.svg` | 首屏三维模块加载前或不可用时的莫比乌斯插画 |
 | `photos/gallery_code.txt` | 摄影原图列表 |
+| `js/exhibition.mjs` | 以不含扩展名的文件名排列作品、分类和双语展签。`IMG_5069` 对应首页日落转场 |
+| `scripts/museum.mjs` / `css/museum.css` | 共用展厅、展架与独立摄影页模板 |
+| `js/museum.mjs` / `js/gallery.mjs` | 取景框转场、聚光灯、横向浏览、筛选与原图预览 |
 | `scripts/build-thumbnails.mjs` | 生成 WebP 缩略图与摄影清单 |
 | `articles.html` / `gallery.html` / `game.html` | 文章、完整画廊与小游戏 |
 
-`index.html`、`js/home.min.js` 和 `js/spatial.min.js` 是生成文件，修改源文件后运行 `npm run build:home`，并一起提交构建结果。三维模块独立打包并延后加载，首页内容和导航不依赖其加载成功。`npm run build` 会依次生成图片、首页、Tailwind 样式和图标包。首页使用独立样式；其他页面继续使用 Tailwind 和共享字体样式。
+`index.html`、`gallery.html`、`js/gallery.min.js`、`js/home.min.js` 和 `js/spatial.min.js` 是生成文件，修改源文件后运行 `npm run build:home`，并一起提交构建结果。三维模块独立打包并延后加载，首页内容和导航不依赖其加载成功。`npm run build` 会依次生成图片、首页、Tailwind 样式和图标包。首页与摄影展使用独立样式；文章与游戏继续使用 Tailwind 和共享字体样式。
 
 语言默认中文。选择后使用 `localStorage` 保存，并通过站内链接的 `?lang=zh` / `?lang=en` 参数传递；明确的 URL 参数优先于已保存偏好。支持同源标签页同步，存储不可用时仍可通过链接保持语言。切换不会重置项目弹窗、文章筛选或游戏状态；无 JavaScript 时保留可阅读的中文静态页面。
 
