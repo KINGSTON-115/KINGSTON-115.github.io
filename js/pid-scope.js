@@ -1,5 +1,5 @@
 import { initialKd, trialKd, simulateResponse, responsePoints, pathFor, plotX, plotY } from './pid-response.mjs';
-import { trackPoint } from './mobius-geometry.mjs';
+import { createTrackTrace } from './story-progress.mjs';
 
 export function setupPidScope(art, section, i18n) {
   const plot = art.querySelector('.pid-plot');
@@ -15,17 +15,19 @@ export function setupPidScope(art, section, i18n) {
   const initial = simulateResponse(initialKd);
   let points = responsePoints(initial.samples);
   let blend = 0;
-  const road = points.map((_, i, all) => {
-    const [x, y] = trackPoint(-Math.PI / 2 + Math.PI * 2 * i / (all.length - 1));
-    return [260 + x * 104, 150 - y * 98];
-  });
+  const unroll = createTrackTrace(points.length);
+  const pen = peak.cloneNode();
+  pen.setAttribute('class', 'scope-pen');
+  pen.setAttribute('opacity', '0');
+  plot.append(pen);
   function drawTrace() {
     if (!blend) return;
-    if (blend === 1) { trace.setAttribute('d', pathFor(points)); return; }
-    trace.setAttribute('d', pathFor(points.map(([x, y], i) => [
-      road[i][0] + (x - road[i][0]) * blend,
-      road[i][1] + (y - road[i][1]) * blend,
-    ])));
+    const line = unroll(blend, points);
+    trace.setAttribute('d', pathFor(line));
+    const [x, y] = line.at(-1);
+    pen.setAttribute('cx', x);
+    pen.setAttribute('cy', y);
+    pen.setAttribute('opacity', Math.min(1, blend * 6, (1 - blend) * 5));
   }
   function updateGain() {
     const kd = input.valueAsNumber;

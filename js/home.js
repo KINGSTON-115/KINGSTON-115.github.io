@@ -1,3 +1,4 @@
+import { storyDepth, storyProgress } from './story-progress.mjs';
 import { setupWorkHandoff } from './work-handoff.mjs';
 import { setupIrisCut } from './iris-cut.mjs';
 import { setupKnowledgeDemo } from './knowledge-note.mjs';
@@ -135,15 +136,15 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     finish();
     if (target.id === 'projects') {
       // An explicit shortcut, not a fast-forward through the opening film.
-      if (lenis) lenis.scrollTo(target, { immediate: true, offset: -85 });
+      if (lenis) lenis.scrollTo(scrollY + target.getBoundingClientRect().top - (innerWidth <= 760 ? 69 : 76), { immediate: true });
       else target.scrollIntoView({ behavior: 'instant' });
-    } else if (target.id === 'knowledge-story') {
+    } else if (target.id === 'knowledge-story' || (innerWidth <= 760 && target.matches('.drive-copy'))) {
       const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
       const destination = scrollY + target.getBoundingClientRect().top - inset;
       if (lenis) lenis.scrollTo(destination, { duration: 1.15 });
       else window.scrollTo(0, destination);
     } else if (target.matches('.drive-copy')) {
-      const destination = target.querySelector('h2').getBoundingClientRect().top + scrollY - innerHeight * .48;
+      const destination = target.querySelector('h2').getBoundingClientRect().top + scrollY - storyDepth(innerHeight) * (target.id === 'pid-story' ? .28 : .43);
       if (lenis) lenis.scrollTo(destination, { duration: 1.15 });
       else window.scrollTo(0, destination);
     } else if (lenis) lenis.scrollTo(target, { offset: -85, duration: 1.15 });
@@ -154,36 +155,42 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
 const header = document.querySelector('.site-header');
 const progress = document.querySelector('.reading-progress');
 const heroArt = document.querySelector('.hero-art');
+const drivePages = document.querySelector('.drive-pages');
 const driveTitle = document.querySelector('#drive-title');
 const pidTitle = document.querySelector('#pid-title');
 const noteTitle = document.querySelector('#knowledge-title');
+const pidMetrics = document.querySelector('.pid-metrics');
 const setScopeBlend = setupPidScope(heroArt, document.querySelector('#pid-story'), i18n);
 const setIris = setupIrisCut(heroArt, document.querySelector('#pid-story'), queueScrollUI);
 setupKnowledgeDemo(heroArt, document.querySelector('#knowledge-story'), i18n);
 const setWorkHandoff = setupWorkHandoff(heroArt, document.querySelector('#projects'), queueScrollUI);
-let trackProgress = 0, scopeProgress = 0, noteProgress = 0;
-function storyFraction(value) {
-  const clamped = Math.max(0, Math.min(1, value));
-  return motionEnabled() ? clamped : Number(clamped >= .5);
-}
+let trackProgress = 0, scopeProgress = 0, noteProgress = 0, lastFold = -22;
 function updateTrack() {
-  const centre = innerHeight * .5;
-  const driveEnd = scrollY + driveTitle.getBoundingClientRect().top - centre;
-  const scopeEnd = scrollY + pidTitle.getBoundingClientRect().top - centre;
-  const scopeStart = driveEnd + (scopeEnd - driveEnd) * .30;
-  const track = storyFraction(scrollY / Math.max(1, driveEnd));
-  const scope = storyFraction((scrollY - scopeStart) / Math.max(1, scopeEnd - scopeStart));
-  const noteCentre = innerWidth <= 760 ? Math.max(centre, 140 + heroArt.offsetHeight) : centre;
-  const noteEnd = scrollY + noteTitle.getBoundingClientRect().top - noteCentre;
-  const noteStart = scopeEnd + (noteEnd - scopeEnd) * .42;
-  const note = storyFraction((scrollY - noteStart) / Math.max(1, noteEnd - noteStart));
+  const y = scrollY;
+  const boardBottom = innerWidth <= 760 ? parseFloat(getComputedStyle(heroArt).top) + heroArt.offsetHeight : 0;
+  const pages = boardBottom ? drivePages.getBoundingClientRect() : null;
+  const { track, scope, note } = storyProgress({
+    y, height: innerHeight, boardBottom, motion: motionEnabled(),
+    drive: y + driveTitle.getBoundingClientRect().top,
+    scope: y + pidTitle.getBoundingClientRect().top,
+    metrics: y + pidMetrics.getBoundingClientRect().bottom,
+    note: y + noteTitle.getBoundingClientRect().top,
+  });
   setIris(note);
   setWorkHandoff(motionEnabled());
+  if (pages) {
+    const fold = Math.round(Math.max(-22, Math.min(pages.height, boardBottom - pages.top - 2)));
+    if (fold !== lastFold) {
+      drivePages.style.setProperty('--fold', `${fold}px`);
+      lastFold = fold;
+    }
+  }
   if (track === trackProgress && scope === scopeProgress && note === noteProgress) return;
   noteProgress = note;
   trackProgress = track; scopeProgress = scope;
   heroArt.style.setProperty('--track-blend', track.toFixed(3));
   setScopeBlend(scope);
+  heroArt.toggleAttribute('data-plotted', scope === 1);
   heroArt.style.setProperty('--note-blend', note.toFixed(3));
   heroArt.classList.toggle('is-track', track >= .55 && scope < .55);
   heroArt.classList.toggle('is-scope', scope >= .55);
@@ -201,6 +208,10 @@ function updateScrollUI() {
   progress.style.transform = `scaleX(${range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0})`;
 }
 function queueScrollUI() { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollUI); }
+new ResizeObserver(() => {
+  heroArt.closest('.hero-layout').style.setProperty('--board-height', `${heroArt.offsetHeight}px`);
+  queueScrollUI();
+}).observe(heroArt);
 addEventListener('scroll', queueScrollUI, { passive: true });
 addEventListener('resize', queueScrollUI, { passive: true });
 updateScrollUI();
@@ -291,7 +302,10 @@ function translateMotion() {
   i18n.setAttribute(motionButton, 'aria-label', key);
   i18n.setAttribute(motionButton, 'title', key);
 }
+let firstLayout = true;
 function configureMotion() {
+  const opening = firstLayout && scrollY === 0 && !location.hash;
+  firstLayout = false;
   removeMotionListeners();
   motionContext?.revert();
   lenis?.destroy();
@@ -311,11 +325,14 @@ function configureMotion() {
   const removals = [() => gsap.ticker.remove(tick)];
 
   motionContext = gsap.context(() => {
-    gsap.from('.title-line > span', { yPercent: 105, duration: 1.2, stagger: .12, ease: 'power4.out', clearProps: 'transform' });
-    gsap.from('.hero-intro, .hero-description, .hero-actions, .hero-topline', { y: 14, opacity: 0, duration: .85, stagger: .08, delay: .15, clearProps: 'transform,opacity', ease: 'power3.out' });
-    gsap.from('.hero-art', { opacity: 0, scale: .9, duration: 1.5, ease: 'power3.out', clearProps: 'transform,opacity' });
+    if (opening) {
+      gsap.from('.title-line > span', { yPercent: 105, duration: 1.05, stagger: .11, ease: 'power4.out', clearProps: 'transform' });
+      gsap.from('.hero-intro, .hero-description, .hero-actions', { y: 12, opacity: 0, duration: .7, stagger: .08, clearProps: 'transform,opacity', ease: 'power3.out' });
+      gsap.from('.hero-art', { opacity: 0, scale: .94, duration: 1.2, ease: 'power3.out', clearProps: 'transform,opacity' });
+    }
 
     document.querySelectorAll('.reveal').forEach((element, index) => {
+      if (!opening && element.getBoundingClientRect().top < innerHeight) return;
       gsap.from(element, {
         y: 36, opacity: .08, duration: .9, ease: 'power3.out', delay: element.classList.contains('resource-link') ? (index % 3) * .04 : 0,
         clearProps: 'transform,opacity', scrollTrigger: { trigger: element, start: 'top 94%', once: true },

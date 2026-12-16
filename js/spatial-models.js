@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { mobiusPoint, mobiusSurface, trackPoint } from './mobius-geometry.mjs';
+import { mobiusPoint, mobiusSurface, trackPoint, runnerPoint, ribbonAngle, ribbonLight } from './mobius-geometry.mjs';
 
 const lime = 0xd1ff54;
 const ivory = 0xe1e7ce;
@@ -54,7 +54,8 @@ function stage(kind) {
   key.shadow.normalBias = .035;
   key.shadow.bias = -.0005;
   scene.add(key);
-  const rim = new T.DirectionalLight(kind === 'culture' ? 0xf9b082 : 0xb6f573, 3.5);
+  const rimColors = { pcb: 0xffbb73, knowledge: 0x81cfff, culture: 0xf9b082, drone: 0xafdbff, piano: 0xffca91, clock: 0xd0dfbb };
+  const rim = new T.DirectionalLight(rimColors[kind] ?? 0xb6f573, 3.5);
   rim.position.set(4, 2, -4);
   scene.add(rim);
   const fill = new T.DirectionalLight(kind === 'hero' ? ivory : 0x98bdcf, 1.3);
@@ -64,10 +65,10 @@ function stage(kind) {
     const floor = mesh(scene, new T.PlaneGeometry(30, 30), new T.ShadowMaterial({ opacity: .25 }), [0, -1.25, 0]);
     floor.rotation.x = -Math.PI / 2;
     floor.castShadow = false;
-    const grid = new T.GridHelper(6, 12, kind === 'ship' ? 0x72bfa9 : 0x859267, kind === 'ship' ? 0x406e60 : 0x4b5940);
+    const grid = new T.GridHelper(6, 12, rimColors[kind] ?? 0x96b67b, kind === 'ship' ? 0x406e60 : 0x707973);
     grid.position.y = -1.24;
     grid.material.transparent = true;
-    grid.material.opacity = .2;
+    grid.material.opacity = .135;
     scene.add(grid);
   }
   const radius = { hero: 2.5, signal: 2.3, pcb: 2.55, knowledge: 2.45, clock: 1.8, drone: 2.2, laser: 2.4, ship: 2.4, culture: 2.1, piano: 2.3, web: 2.45 }[kind];
@@ -75,7 +76,7 @@ function stage(kind) {
 }
 
 // Geometry for both poses is built once. The GPU interpolates it while scrolling.
-function hero(s) {
+function hero(s, miniature = false) {
   const body = new T.Group(); s.root.add(body);
   const morphs = [];
   const lap = Math.PI * 2;
@@ -93,38 +94,55 @@ function hero(s) {
     object.updateMorphTargets();
     morphs.push(object);
   }
-  const segments = 240, strips = 8, halfRoad = .216;
+  const segments = miniature ? 96 : 240, strips = miniature ? 6 : 16, halfRoad = .216;
   const { positions, indices } = mobiusSurface(segments, strips);
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  const pavement = mesh(body, geometry, material(0x343b2d, { side: T.DoubleSide, roughness: .65, metalness: .4, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
-  const target = [];
+  // Satin highlights cross the band on the bias. Interpolate the surface
+  // inks with the geometry so that the road ends up matte and legible.
+  const target = [], satin = [], asphalt = [];
   for (let i = 0; i <= segments; i++) {
-    for (let j = 0; j <= strips; j++) target.push(...trackPoint(i / segments * lap, (2 * j / strips - 1) * halfRoad));
+    const u = ribbonAngle(i / segments);
+    for (let j = 0; j <= strips; j++) {
+      const w = 2 * j / strips - 1;
+      target.push(...trackPoint(u, w * halfRoad));
+      const light = ribbonLight(u, w) * (miniature ? 2 : 1);
+      satin.push(light * .8, light, light * .72);
+      asphalt.push(.034, .044, .027);
+    }
   }
+  geometry.setAttribute('color', new T.Float32BufferAttribute(satin, 3));
+  geometry.morphAttributes.color = [new T.Float32BufferAttribute(asphalt, 3)];
+  const pavement = mesh(body, geometry, material(0xffffff, { vertexColors: true, side: T.DoubleSide, roughness: .43, metalness: .48, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
   addMorph(pavement, target);
 
   // Separate the two halves of the continuous Möbius edge at the crossing.
   for (const side of [-1, 1]) {
     const ribbon = [], shoulder = [];
     for (let i = 0; i <= segments; i++) {
-      const u = i / segments * lap;
+      const u = ribbonAngle(i / segments);
       ribbon.push(v(...mobiusPoint(u, side * .32)));
       shoulder.push(v(...trackPoint(u, side * halfRoad)));
     }
-    const tube = points => new T.TubeGeometry(new T.CatmullRomCurve3(points), segments, .009, 5, false);
+    // A uniform arc-length resampling would slide the rim off the surface
+    // during the morph. Use the same angular samples as the surface vertices.
+    function tube(points) {
+      const curve = new T.CatmullRomCurve3(points);
+      curve.getUtoTmapping = t => t;
+      return new T.TubeGeometry(curve, segments, miniature ? .027 : .009, 5, false);
+    }
     const edge = mesh(body, tube(ribbon), new T.MeshBasicMaterial({ color: lime, toneMapped: false }));
     const end = tube(shoulder);
     addMorph(edge, end.attributes.position.array);
     end.dispose();
   }
-  const etching = [], dashes = [];
-  for (let i = 0; i < 144; i++) {
-    const u = i / 144 * lap;
+  const etching = [], dashes = [], marks = miniature ? 48 : 144;
+  for (let i = 0; i < marks; i++) {
+    const u = ribbonAngle(i / marks);
     etching.push(v(...mobiusPoint(u, -.31)), v(...mobiusPoint(u, .31)));
-    for (const t of [u, u + lap / 144 * .56]) {
+    for (const t of [u, u + lap / marks * .56]) {
       const [x, y, z] = trackPoint(t);
       dashes.push(x, y, z + .007);
     }
@@ -132,8 +150,24 @@ function hero(s) {
   const ink = new T.LineBasicMaterial({ color: ivory, transparent: true, opacity: .32 });
   const markings = new T.LineSegments(new T.BufferGeometry().setFromPoints(etching), ink);
   body.add(markings); addMorph(markings, dashes);
-  const pulse = ball(body, .026, material(0xeeffbd, { emissive: lime, emissiveIntensity: 2 }));
-  const orbit = ring(s.root, 2.28, .004, material(0x66714f));
+  const pulse = ball(body, miniature ? .078 : .042, new T.MeshBasicMaterial({ color: 0xffffed, toneMapped: false }));
+  const glow = texture(96, 96, ctx => {
+    const gradient = ctx.createRadialGradient(48, 48, 0, 48, 48, 48);
+    gradient.addColorStop(0, '#f7ffb6'); gradient.addColorStop(.23, '#d1ff547a'); gradient.addColorStop(1, '#d1ff5400');
+    ctx.fillStyle = gradient; ctx.fillRect(0, 0, 96, 96);
+  });
+  const halo = new T.Sprite(new T.SpriteMaterial({ map: glow, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  pulse.add(halo); halo.scale.setScalar(.39);
+  const trail = new T.BufferGeometry();
+  const tail = new T.BufferAttribute(new Float32Array((miniature ? 12 : 40) * 3), 3).setUsage(T.DynamicDrawUsage);
+  trail.setAttribute('position', tail);
+  const colors = [];
+  for (let i = 0; i < tail.count; i++) colors.push(.91, 1, .56, (1 - i / tail.count) ** 2);
+  trail.setAttribute('color', new T.Float32BufferAttribute(colors, 4));
+  const streak = new T.Line(trail, new T.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, toneMapped: false }));
+  streak.frustumCulled = false;
+  body.add(streak);
+  const orbit = ring(s.root, 2.28, miniature ? .013 : .004, new T.MeshBasicMaterial({ color: 0x97aa76, transparent: true, depthWrite: false }));
   orbit.rotation.set(.35, -.1, -.03); orbit.scale.y = .68;
 
   // Paint the kerbs and timing stripe on the road, so the overpass occludes them naturally.
@@ -181,24 +215,36 @@ function hero(s) {
   return (t, progress = 0) => {
     const p = progress * progress * (3 - 2 * progress);
     for (const object of morphs) object.morphTargetInfluences[0] = p;
-    ink.opacity = .32 + .64 * p;
+    ink.opacity = .28 + .68 * T.MathUtils.smoothstep(p, .48, 1);
     body.rotation.set((.12 + Math.sin(t * .17) * .12) * (1 - p), (-.12 + Math.sin(t * .13) * .26) * (1 - p), Math.sin(t * .11) * .045 * (1 - p));
     body.position.y = Math.sin(t * .6) * .035 * (1 - p);
-    orbit.visible = p < .92;
+    orbit.material.opacity = .42 * (1 - T.MathUtils.smoothstep(p, .25, .88));
     orbit.scale.y = .68 + p * .15;
-    pulse.visible = p < .6;
-    pulse.position.set(...mobiusPoint(t * .4, .32));
-    const reveal = T.MathUtils.smoothstep(p, .48, .90);
+    const u = .14 + t * .53;
+    const reveal = T.MathUtils.smoothstep(p, .67, .96);
+    pulse.position.set(...runnerPoint(u, p));
+    pulse.position.z += .018;
+    pulse.scale.setScalar(1 - reveal);
+    pulse.visible = streak.visible = reveal < 1;
+    if (streak.visible) {
+      streak.material.opacity = 1 - reveal;
+      for (let i = 0; i < tail.count; i++) {
+        const [x, y, z] = runnerPoint(u - i * .014, p);
+        tail.setXYZ(i, x, y, z + .018);
+      }
+      tail.needsUpdate = true;
+    }
     roadPaint.visible = p > .75;
     paintInk.opacity = T.MathUtils.smoothstep(p, .75, .96);
-    car.visible = scan.visible = reveal > 0;
-    if (car.visible) {
-      const u = .92 + t * .53 + p * .8;
-      car.scale.setScalar(reveal * 1.43); scan.scale.setScalar(reveal * 1.43);
-      car.position.set(...trackPoint(u)); car.position.z += .018;
-      car.rotation.z = heading(u);
-      const [x, y] = trackPoint(u + .002);
-      const speed = Math.hypot(x - car.position.x, y - car.position.y) / .002;
+    car.visible = reveal > 0;
+    car.position.copy(pulse.position);
+    car.scale.setScalar(reveal * 1.43);
+    car.rotation.z = heading(u);
+    scan.visible = p > .9;
+    if (scan.visible) {
+      scan.scale.setScalar(T.MathUtils.smoothstep(p, .9, 1) * 1.43);
+      const [x, y] = trackPoint(u + .002), [cx, cy] = trackPoint(u);
+      const speed = Math.hypot(x - cx, y - cy) / .002;
       const ahead = u + .36 / speed;
       scan.position.set(...trackPoint(ahead)); scan.position.z += .025;
       scan.rotation.z = heading(ahead);
@@ -236,7 +282,7 @@ function signal(s) {
 function clock(s) {
   s.camera.position.set(3.2, 1.6, 6.6); s.camera.lookAt(0, 0, 0);
   const object = new T.Group(); s.root.add(object);
-  const casing = mesh(object, new T.CylinderGeometry(1.12, 1.12, .5, 64), material(0x91a188, { metalness: .8 }), [0, 0, 0]);
+  const casing = mesh(object, new T.CylinderGeometry(1.12, 1.12, .5, 64), material(0x80867a, { metalness: .74, roughness: .28 }), [0, 0, 0]);
   casing.rotation.x = Math.PI / 2;
   const face = texture(512, 512, (ctx, w, h) => {
     ctx.fillStyle = '#101b15'; ctx.fillRect(0, 0, w, h);
@@ -261,7 +307,7 @@ function clock(s) {
 
 function drone(s) {
   const object = new T.Group(); s.root.add(object);
-  const graphite = material(0x3b493c), metal = material(0xa3b294), accent = material(lime, { emissive: lime, emissiveIntensity: .4 });
+  const graphite = material(0x313a42), metal = material(0xadbbc4), accent = material(lime, { emissive: lime, emissiveIntensity: .4 });
   box(object, [.65, .26, 1.05], metal);
   box(object, [.47, .08, .7], graphite, [0, .17, 0]);
   box(object, [.08, .015, .4], accent, [0, .218, 0]);
@@ -273,8 +319,8 @@ function drone(s) {
     mesh(object, new T.CylinderGeometry(.13, .12, .25, 16), metal, [x * 1.1, .07, z * .95]);
     const guard = ring(object, .55, .025, metal, [x * 1.1, .12, z * .95]); guard.rotation.x = Math.PI / 2;
     const rotor = new T.Group(); rotor.position.set(x * 1.1, .23, z * .95); object.add(rotor);
-    const blade = box(rotor, [.94, .022, .11], material(0xc1cdb0)); blade.rotation.y = .22;
-    box(rotor, [.11, .022, .94], material(0x819374));
+    const blade = box(rotor, [.94, .022, .11], material(0xc1ccd6)); blade.rotation.y = .22;
+    box(rotor, [.11, .022, .94], material(0x70889d));
     ball(rotor, .07, graphite); rotors.push(rotor);
     rod(object, v(x * .3, -.1, z * .38), v(x * .48, -.55, z * .42), .025, metal);
   }
@@ -400,33 +446,69 @@ function piano(s) {
   };
 }
 
+// The last browser contains a small working version of the opening scene.
+// Paint the type once per language. The ribbon itself is real geometry.
 function web(s) {
-  s.camera.position.set(3.7, 2.1, 7); s.camera.lookAt(0, 0, 0);
-  const makeMap = (back) => texture(768, 480, (ctx, w, h) => {
-    ctx.fillStyle = back ? '#283a29' : '#131c12'; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#647557'; ctx.fillRect(0, 42, w, 2);
-    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(24 + i * 20, 22, 4, 0, 7); ctx.fillStyle = i ? '#91a67e' : '#d1ff54'; ctx.fill(); }
-    ctx.fillStyle = '#e9eddd'; ctx.font = 'bold 53px sans-serif'; ctx.fillText(back ? 'SELECTED' : 'IDEAS INTO', 38, 133); ctx.fillText(back ? 'WORK.' : 'REALITY.', 38, 194);
-    ctx.fillStyle = '#c5ef73'; ctx.fillRect(38, 230, 125, 28);
-    for (let i = 0; i < 3; i++) { ctx.fillStyle = ['#a9bf81', '#526f50', '#d7d6bc'][i]; ctx.fillRect(38 + i * 238, 308, 218, 125); }
-  });
+  s.camera.position.set(3.25, 2.1, 7); s.camera.lookAt(0, 0, 0);
+  s.radius = 2.24;
   const panels = [];
+  let face;
   for (let i = 0; i < 3; i++) {
     const panel = new T.Group(); s.root.add(panel);
     panel.position.set(-.2 + i * .16, .25 - i * .16, -.85 + i * .65);
-    box(panel, [3.3, 2.05, .09], material(i === 2 ? 0x9db688 : 0x4d6548));
-    mesh(panel, new T.PlaneGeometry(3.23, 1.98), new T.MeshBasicMaterial({ map: makeMap(i !== 2) }), [0, 0, .051]);
+    box(panel, [3.3, 2.05, .065], material(i === 2 ? 0x9db688 : 0x4d6548));
+    const map = texture(768, 480, (ctx, w, h) => {
+      ctx.fillStyle = i === 2 ? '#10110f' : '#233124'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#55604c'; ctx.fillRect(0, 42, w, 2);
+      for (let j = 0; j < 3; j++) {
+        ctx.beginPath(); ctx.arc(24 + j * 20, 22, 5, 0, 7);
+        ctx.fillStyle = j ? '#91a67e' : '#d1ff54'; ctx.fill();
+      }
+      ctx.fillStyle = '#465241'; ctx.fillRect(262, 16, 244, 11);
+      if (i < 2) return;
+      ctx.save(); ctx.translate(42, 76); ctx.scale(.63, .63);
+      ctx.lineWidth = 5; ctx.strokeStyle = '#d1ff54'; ctx.lineCap = 'round';
+      document.querySelectorAll('.signature path').forEach(path => ctx.stroke(new Path2D(path.getAttribute('d'))));
+      ctx.restore();
+      ctx.strokeStyle = '#475039'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(564, 251, 157, 0, 2 * Math.PI); ctx.stroke();
+      ctx.fillStyle = '#9aa28f'; ctx.fillRect(43, 344, 249, 6); ctx.fillRect(43, 362, 189, 6);
+      ctx.fillStyle = '#d1ff54'; ctx.fillRect(43, 396, 125, 42);
+    });
+    if (i === 2) face = map;
+    mesh(panel, new T.PlaneGeometry(3.25, 2), new T.MeshBasicMaterial({ map, toneMapped: false }), [0, 0, .034]);
     panels.push(panel);
   }
-  const knot = mesh(panels[2], new T.TorusKnotGeometry(.32, .085, 64, 8), material(lime), [.88, .28, .36]);
-  const chip = new T.Group(); s.root.add(chip); chip.position.set(-1.65, -.55, 1);
-  box(chip, [.65, .65, .15], material(ivory));
+  function paintTitle() {
+    const ctx = face.image.getContext('2d');
+    const en = document.documentElement.lang === 'en';
+    ctx.fillStyle = '#10110f'; ctx.fillRect(28, 130, 360, 200);
+    ctx.font = en ? '800 50px Syne, sans-serif' : 'bold 76px sans-serif';
+    ctx.fillStyle = '#efefe7';
+    ctx.fillText(en ? 'IDEAS' : '让想法', 38, en ? 182 : 210);
+    if (en) ctx.fillText('INTO', 38, 244);
+    else ctx.fillText('成为', 38, 300);
+    ctx.fillStyle = '#d1ff54';
+    ctx.fillText(en ? 'REALITY.' : '现实。', en ? 38 : 190, en ? 306 : 300, en ? 305 : 197);
+    face.needsUpdate = true;
+  }
+  s.translate = paintTitle;
+  paintTitle();
+  const miniature = new T.Group(); panels[2].add(miniature);
+  miniature.position.set(.87, .03, .38); miniature.scale.setScalar(.325);
+  const animateRibbon = hero({ root: miniature }, true);
+  miniature.traverse(o => { o.castShadow = false; });
+  const chip = new T.Group(); s.root.add(chip); chip.position.set(-1.67, -.55, 1);
+  box(chip, [.57, .57, .09], material(ivory));
   const label = texture(128, 128, ctx => { ctx.fillStyle = '#e1e7ce'; ctx.fillRect(0, 0, 128, 128); ctx.fillStyle = '#284324'; ctx.font = 'bold 44px monospace'; ctx.textAlign = 'center'; ctx.fillText('</>', 64, 80); });
-  mesh(chip, new T.PlaneGeometry(.62, .62), new T.MeshBasicMaterial({ map: label }), [0, 0, .08]);
-  return t => {
-    panels.forEach((panel, i) => { panel.position.y = .25 - i * .16 + Math.sin(t * .55 + i * .9) * .07; panel.rotation.y = Math.sin(t * .3) * .07; });
-    knot.rotation.set(t * .2, t * .35, 0);
-    chip.position.y = -.55 + Math.sin(t * .8) * .12;
+  mesh(chip, new T.PlaneGeometry(.55, .55), new T.MeshBasicMaterial({ map: label }), [0, 0, .05]);
+  return (t, progress = 0) => {
+    panels.forEach((panel, i) => {
+      panel.position.y = .25 - i * .16 + Math.sin(t * .55 + i * .9) * .055;
+      panel.rotation.y = Math.sin(t * .3) * .07;
+    });
+    animateRibbon(t, progress);
+    chip.position.y = -.55 + Math.sin(t * .8) * .1;
     chip.rotation.set(.05, Math.sin(t * .5) * .14, -.1);
   };
 }
@@ -434,14 +516,14 @@ function web(s) {
 function pcb(s) {
   s.camera.position.set(3.5, 3.4, 6.2); s.camera.lookAt(0, 0, 0);
   const assembly = new T.Group(); s.root.add(assembly);
-  const copper = material(0xb4a06b, { metalness: .72, roughness: .36 });
+  const copper = material(0xe09d60, { metalness: .57, roughness: .32 });
   const solder = material(0xc4d2af, { metalness: .78 });
   const plastic = material(0x162019, { roughness: .65, metalness: .1 });
   const glow = new T.MeshBasicMaterial({ color: lime, toneMapped: false });
   const layers = [];
   for (let i = 0; i < 4; i++) {
     const layer = new T.Group(); assembly.add(layer); layers.push(layer);
-    box(layer, [3.45, .055, 2.2], material([0x304b32,0x59654a,0x68734c,0x36523d][i]));
+    box(layer, [3.45, .055, 2.2], material([0x294334,0x875432,0xa16b42,0x285347][i]));
     // Concept routing only: no product topology or proprietary circuit is used.
     for (let route = 0; route < 5; route++) {
       const z = -.78 + route * .34;
@@ -464,7 +546,7 @@ function pcb(s) {
   }
   // Terminal banks, passives and debug header make the module read as hardware.
   for (const x of [-1.26, 1.22]) for (let i = 0; i < 4; i++) {
-    box(top, [.32, .27, .33], material(0x718b46), [x, .17, -.6 + i * .38]);
+    box(top, [.32, .27, .33], material(0x628568), [x, .17, -.6 + i * .38]);
     mesh(top, new T.CylinderGeometry(.06, .06, .015, 16), solder, [x, .315, -.6 + i * .38]);
     box(top, [.17, .095, .018], plastic, [x, .2, -.42 + i * .38]);
   }
@@ -495,24 +577,24 @@ function pcb(s) {
 function knowledge(s) {
   s.camera.position.set(2.5, 1.8, 7); s.camera.lookAt(0, 0, 0);
   const cloud = new T.Group(); cloud.position.set(1.15, -.12, -.35); s.root.add(cloud);
-  const shell = material(0x657e4d, { metalness: .6, roughness: .3 });
+  const shell = material(0x6388a2, { metalness: .62, roughness: .3 });
   const glow = new T.MeshBasicMaterial({ color: lime, toneMapped: false });
   for (let i = 0; i < 3; i++) {
     mesh(cloud, new T.CylinderGeometry(.64, .64, .28, 56), shell, [0, -.45 + i * .39, 0]);
-    const rim = ring(cloud, .645, .012, i === 2 ? glow : material(0xa6bc89), [0, -.3 + i * .39, 0]); rim.rotation.x = Math.PI / 2;
+    const rim = ring(cloud, .645, .012, i === 2 ? glow : material(0x86c6dc), [0, -.3 + i * .39, 0]); rim.rotation.x = Math.PI / 2;
   }
   const documents = [];
   for (let i = 0; i < 3; i++) {
     const doc = new T.Group(); s.root.add(doc); documents.push(doc);
     doc.position.set(-1.7 + i * .3, .28 - i * .15, -.55 + i * .27);
-    box(doc, [.93, 1.26, .055], material(i === 2 ? ivory : 0x64735a), [0,0,0]);
-    box(doc, [.16, .19, .007], material(0x547532), [-.25,.38,.032]);
-    for (let j = 0; j < 4; j++) box(doc, [.58 - j % 2 * .12, .025, .009], material(0x4c6041), [-j % 2 * .06, .13-j*.15, .034]);
-    box(doc, [.29, .075, .009], material(0x77994b), [-.14,-.43,.034]);
+    box(doc, [.93, 1.26, .055], material(i === 2 ? 0xe4edf2 : 0x6487a2), [0,0,0]);
+    box(doc, [.16, .19, .007], material(0x365870), [-.25,.38,.032]);
+    for (let j = 0; j < 4; j++) box(doc, [.58 - j % 2 * .12, .025, .009], material(0x435b6d), [-j % 2 * .06, .13-j*.15, .034]);
+    box(doc, [.29, .075, .009], material(0x6698b4), [-.14,-.43,.034]);
   }
   const gate = new T.Group(); gate.position.set(-.05, -.1, .6); s.root.add(gate);
   const shield = new T.Shape(); shield.moveTo(0,.57); shield.lineTo(.43,.37); shield.lineTo(.36,-.17); shield.quadraticCurveTo(.2,-.43,0,-.56); shield.quadraticCurveTo(-.2,-.43,-.36,-.17); shield.lineTo(-.43,.37); shield.closePath();
-  mesh(gate, new T.ExtrudeGeometry(shield,{depth:.07,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:2}), material(0x415e30));
+  mesh(gate, new T.ExtrudeGeometry(shield,{depth:.07,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:2}), material(0x234051));
   rod(gate, v(-.2,0,.11), v(-.04,-.15,.11), .026, glow);
   rod(gate, v(-.04,-.15,.11), v(.23,.19,.11), .026, glow);
   const routes = [
@@ -520,11 +602,11 @@ function knowledge(s) {
     new T.CatmullRomCurve3([v(.1,.18,.6),v(.55,.55,.35),v(1.15,.8,-.35)]),
     new T.CatmullRomCurve3([v(1.5,-.45,-.35),v(1.65,-.82,.1),v(.65,-.9,.8),v(.2,-.7,.65)])
   ];
-  routes.forEach(curve => mesh(s.root, new T.TubeGeometry(curve, 48, .012, 6, false), material(0x81986b)));
+  routes.forEach(curve => mesh(s.root, new T.TubeGeometry(curve, 48, .012, 6, false), material(0x79b2cb)));
   const packets = routes.map(() => ball(s.root, .045, glow));
   const delivery = new T.Group(); delivery.position.set(.88,-.81,1); s.root.add(delivery);
-  box(delivery,[.58,.32,.07],material(0x8da66c));
-  box(delivery,[.48,.21,.008],material(0x192a1a),[0,.015,.04]);
+  box(delivery,[.58,.32,.07],material(0xa8c6d8));
+  box(delivery,[.48,.21,.008],material(0x122335),[0,.015,.04]);
   rod(delivery,v(0,-.14,0),v(0,-.25,0),.035,shell); box(delivery,[.3,.03,.16],shell,[0,-.25,0]);
   return t => {
     documents.forEach((doc,i) => { doc.position.y = .28-i*.15+Math.sin(t*.65+i*.8)*.045; doc.rotation.y = -.15+Math.sin(t*.27)*.09; });

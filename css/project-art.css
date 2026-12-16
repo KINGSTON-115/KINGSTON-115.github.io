@@ -2,8 +2,12 @@
 .project-art { --motion-state: paused; --scene-accent: #c6e791; perspective: 900px; isolation: isolate; }
 .project-card[open] > summary { height: auto; }
 .project-role { padding: 14px 18px; border-left: 2px solid var(--acid); background: #c6e79108; font-size: 12px; }
-.project-large .art-pcb { background: radial-gradient(ellipse at 50% 35%,#657e3433,transparent 68%),#17231b; }
-.project-large .art-knowledge { background: radial-gradient(ellipse at 50% 40%,#4c6d3e44,transparent 68%),#1c261a; }
+/* Keep the signal lime, but let the subject set the light on each stage. */
+.project-large .art-pcb { background: radial-gradient(ellipse at 43% 30%, #716f4752, transparent 70%), #19201b; }
+.project-large .art-knowledge { --scene-accent: #bad7e6; background: radial-gradient(ellipse at 57% 42%, #436d815e, transparent 73%), #141f26; }
+.project-large .art-clock { background: radial-gradient(ellipse at 50% 44%, #626c5540, transparent 72%), #121712; }
+.project-large .art-drone { background: radial-gradient(ellipse at 46% 35%, #68737942, transparent 68%), #202427; }
+.art-knowledge .scene-caption, .art-drone .scene-caption { color: #adbfcb; }
 .pcb-trace { stroke-dasharray: 15 85; animation: signal-flow 5s linear infinite; }
 .knowledge-flow { animation: route-flow 12s linear infinite; }
 .knowledge-gate { transform-origin: 280px 160px; animation: medallion-breathe 7s ease-in-out infinite; }
@@ -20,12 +24,12 @@
 .project-large .project-copy { flex: 1; padding: 30px; }
 .project-large .project-bottom { margin-top: auto; padding-top: 28px; }
 .project-large .project-copy h3 { font-size: clamp(24px, 2.5vw, 38px); line-height: 1.2; }
-.project-large .project-copy p { max-width: 470px; }
+.project-large .project-copy p { max-width: 31em; text-wrap: pretty; }
 .project-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(130deg,#e2f5bb09,transparent 55%); z-index: 3; }
 .scene-parallax { width: 100%; height: 100%; display: grid; place-items: center; position: relative; z-index: 1; transform-style: preserve-3d; }
 .object-stage { position: absolute; inset: 0; }
 .project-scene { width: 100%; height: 100%; max-width: 660px; max-height: 400px; color: var(--scene-accent); overflow: visible; }
-.scene-caption { position: absolute; inset: auto 24px 18px; display: flex; justify-content: space-between; gap: 16px; font: 8px/1.5 'JetBrains Mono',monospace; letter-spacing: .04em; color: #a7b697; z-index: 4; }
+.scene-caption { position: absolute; inset: auto 24px 18px; display: flex; justify-content: space-between; gap: 16px; font: 10px/1.5 'JetBrains Mono',monospace; letter-spacing: .04em; color: #a7b697; z-index: 4; }
 .project-card summary:focus-visible .project-art { outline: 1px solid var(--acid); outline-offset: -6px; }
 .project-card summary:is(:hover,:focus-visible) .project-art::after { background: linear-gradient(130deg,#e2f5bb12,transparent 60%); }
 .project-finale { grid-column: 1/-1; }
@@ -93,7 +97,7 @@
 @keyframes shuttle-pass { from { transform: translateY(-110px); } to { transform: translateY(110px); } }
 
 /* Embedded synthesizer: physical keys, oscilloscope and spectrum. */
-.project-large .art-piano { background: radial-gradient(ellipse at center,#474b3155,transparent 65%),#24271c; }
+.project-large .art-piano { background: radial-gradient(ellipse at center,#68605255,transparent 70%),#22211e; }
 .synth-body { transform-origin: 280px 160px; animation: synth-float 9s ease-in-out infinite alternate; }
 .synth-wave { stroke-dasharray: 85 15; animation: signal-flow 5s linear infinite; }
 .piano-key { animation: key-press 6s ease-in-out infinite; animation-delay: var(--key-delay); }
@@ -102,12 +106,11 @@
 @keyframes key-press { 0%,8%,24%,100% { transform: translateY(0); fill: #dddcc9; } 12%,20% { transform: translateY(3px); fill: #badc7c; } }
 
 /* Digital portfolio: layered browser planes and a live composition. */
-.project-large .art-web { background: radial-gradient(ellipse at 50% 40%,#5c71474d,transparent 65%),#20291b; }
+.project-large .art-web { background: radial-gradient(ellipse at 50% 40%,#67774b50,transparent 68%),#191f15; }
 .browser-main { transform-origin: 280px 160px; animation: browser-float 8s ease-in-out infinite alternate; }
 .browser-back { animation: browser-depth 9s ease-in-out infinite alternate; }
 .browser-chip { animation: chip-float 6s ease-in-out infinite alternate; }
 .browser-cursor { animation: cursor-drift 9s ease-in-out infinite; }
-.browser-orbit { transform-origin: 347px 160px; animation: orbit-turn 24s linear infinite; }
 .browser-tiles { animation: clock-breathe 8s ease-in-out infinite; }
 @keyframes browser-float { from { transform: translateY(4px) rotate(-3deg); } to { transform: translateY(-4px) rotate(-1deg); } }
 @keyframes browser-depth { from { transform: translate(0,-3px); } to { transform: translate(8px,4px); } }
@@ -120,11 +123,11 @@
   .project-large .project-copy { padding: 24px; }
   .project-large .project-copy h3 { font-size: 26px; }
   .project-large .project-bottom { gap: 12px; }
-  .project-large .project-bottom > span:first-child { font-size: 8px; }
+  .project-large .project-bottom > span:first-child { font-size: 9px; }
   .project-finale { grid-column: 1/-1; }
   .project-finale summary { display: flex; flex-direction: column; }
   .project-finale .project-art { border-right: 0; border-bottom: 1px solid var(--line); }
-  .scene-caption { inset-inline: 18px; bottom: 14px; font-size: 7px; }
+  .scene-caption { inset-inline: 18px; bottom: 14px; font-size: 9px; }
   .clock-wave { height: 18px; gap: 2px; margin-top: 7px; }
   .clock-wave i { width: 2px; max-height: 18px; }
   .clock-orbit { width: 210px; height: 210px; }
@@ -137,7 +140,7 @@
 }
 @media (min-width: 601px) and (max-width: 760px) {
   .project-large .project-art { height: 210px; }
-  .scene-caption { font-size: 6px; inset-inline: 12px; gap: 6px; }
+  .scene-caption { font-size: 8px; inset-inline: 12px; gap: 6px; }
 }
 html.motion-paused .scene-parallax { transform: none !important; }
 @media (prefers-reduced-motion: reduce) {

@@ -26,7 +26,8 @@ export function createSpatialScenes({ isEnabled, isBlocked }) {
   }).filter(Boolean);
   const byElement = new Map(states.map(state => [state.element, state]));
   const hero = states.find(state => state.element.dataset.spatial === 'hero');
-  let trackProgress = 0;
+  const finale = states.find(state => state.element.dataset.spatial === 'web');
+  let trackProgress = 0, reprise = 0;
   function setTrackProgress(next, covered) {
     if (!hero || (next === trackProgress && covered === hero.covered)) return;
     hero.covered = covered;
@@ -78,7 +79,11 @@ export function createSpatialScenes({ isEnabled, isBlocked }) {
     model.camera.position.y += state.y * .9;
     model.camera.lookAt(0, 0, 0);
     model.camera.updateProjectionMatrix();
-    model.animate(state.time, state === hero ? trackProgress : 0);
+    if (state === finale && canPlay(state)) {
+      const centre = state.element.getBoundingClientRect().top + height / 2;
+      reprise = Math.min(1, Math.max(0, (.54 - centre / innerHeight) / .29));
+    }
+    model.animate(state.time, state === hero ? trackProgress : state === finale ? reprise : 0);
     renderer.render(model.scene, model.camera);
     context.clearRect(0, 0, w, h);
     context.drawImage(renderer.domElement, 0, 0);
@@ -146,6 +151,14 @@ export function createSpatialScenes({ isEnabled, isBlocked }) {
     sync();
   });
   renderer.domElement.addEventListener('webglcontextrestored', () => { lost = false; sync(); });
+  function refreshTitle() {
+    if (!finale?.model) return;
+    finale.model.translate();
+    finale.dirty = true;
+    sync();
+  }
+  addEventListener('site:languagechange', refreshTitle);
+  document.fonts.ready.then(refreshTitle);
   function pageHide(event) {
     if (event.persisted) { if (frame) cancelAnimationFrame(frame); frame = 0; return; }
     destroyed = true;
@@ -153,6 +166,7 @@ export function createSpatialScenes({ isEnabled, isBlocked }) {
     visibility.disconnect(); resize.disconnect(); removals.forEach(remove => remove());
     states.forEach(state => state.model?.dispose());
     renderer.dispose();
+    removeEventListener('site:languagechange', refreshTitle);
     document.removeEventListener('visibilitychange', sync);
     removeEventListener('pageshow', sync);
     removeEventListener('pagehide', pageHide);

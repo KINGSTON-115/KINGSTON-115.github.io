@@ -73,23 +73,40 @@ const html = `<!DOCTYPE html>
   <a class="skip-link" href="#main">跳到主要内容</a>
   <div class="reading-progress" aria-hidden="true"></div>
   <header class="site-header">
-    <a class="wordmark" href="#about" aria-label="Charles 首页">c<span class="wordmark-dot">.</span><span class="wordmark-name">CHARLES</span></a>
-    <nav class="desktop-nav" aria-label="主导航"><a href="#projects">作品 <span aria-hidden="true">01</span></a><a href="#gallery">影像 <span aria-hidden="true">02</span></a><a href="articles.html">文字 <span aria-hidden="true">03</span></a></nav>
+    <a class="wordmark" href="#about" aria-label="Charles 首页">
+      <svg viewBox="0 0 56 24" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M43 10H32C31 7.5 27 6.5 22 6.5C15 6.5 12 8.4 12 12S15 17.5 22 17.5C27 17.5 31 16.5 32 14H43C42 21 34 24 22 24C8 24 1 20 1 12S8 0 22 0C34 0 42 3 43 10Z"/>
+        <circle class="wordmark-dot" cx="50" cy="19" r="5"/>
+      </svg><span class="wordmark-name">CHARLES</span>
+    </a>
+    <nav class="desktop-nav" aria-label="主导航"><a href="#projects">作品 <span aria-hidden="true">01</span></a><a href="#awards"><l10n-text data-i18n="home.navAwards">荣誉</l10n-text> <span aria-hidden="true">02</span></a><a href="#gallery">影像 <span aria-hidden="true">03</span></a><a href="articles.html">文字 <span aria-hidden="true">04</span></a></nav>
     <div class="nav-actions">${languagePicker()}<button class="motion-toggle" type="button" aria-pressed="false" aria-label="暂停装饰动效" title="暂停装饰动效"><span aria-hidden="true">Ⅱ</span></button><a class="nav-contact" href="#contact">LET’S TALK ${arrow}</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开导航菜单"><span></span><span></span></button></div>
     <nav id="mobile-menu" class="mobile-menu" aria-label="手机导航" hidden><a href="#projects">01 / 项目作品 ${arrow}</a><a href="#awards">02 / 荣誉记录 ${arrow}</a><a href="#gallery">03 / 摄影作品 ${arrow}</a><a href="articles.html">04 / 思考记录 ${arrow}</a><a href="#contact">05 / 联系我 ${arrow}</a></nav>
   </header>
   <main id="main">
     <section class="hero page-gutter" id="about" aria-labelledby="hero-title">
-      <div class="hero-topline eyebrow"><span class="live-dot">INDEPENDENT DEVELOPER</span><span>ENGINEERING / ART / CURIOSITY</span></div>
       <div class="hero-layout">
         <div class="hero-copy">
-          <p class="hero-intro">你好，我是 Charles <span aria-hidden="true">↘</span></p>
+          <p class="hero-intro"><l10n-text data-i18n="home.greeting">你好，我是</l10n-text>
+            <svg class="signature" viewBox="0 0 242 76" role="img" aria-label="Charles" focusable="false">
+              <path pathLength="1" d="M48 28C64 12 57 4 43 9C19 17 -3 47 6 58C15 69 46 49 63 30C76 15 81 4 76 5C70 6 59 24 45 57C56 41 70 32 70 38C70 42 60 55 67 54C75 53 84 39 93 37C103 34 99 44 87 51C73 59 80 38 99 37L104 34C99 40 91 54 99 51C106 49 114 38 117 33L110 49C118 38 124 29 128 32C132 34 123 40 133 37C145 34 164 5 158 5C150 6 125 56 143 46C152 41 158 28 166 30C171 32 161 40 152 40C150 50 167 46 184 28C187 25 190 25 189 27C186 30 179 30 184 37C192 50 168 49 172 44C176 40 199 47 225 29"/>
+              <path pathLength="1" d="M36 71Q104 50 237 53"/>
+            </svg>
+          </p>
           <h1 id="hero-title"><span class="title-line"><span>IDEAS</span></span><span class="title-line"><span>INTO <em>REALITY.</em></span></span></h1>
-          <div class="hero-description"><span class="tiny-cross" aria-hidden="true">+</span><p>我写软件，也喜欢折腾嵌入式设备。<br>从循迹小车到 AI 调参工具，作品都从一个具体问题开始。</p></div>
+          <div class="hero-description"><p><span data-i18n="home.bio1">我写软件，也喜欢折腾嵌入式和 AI 应用。</span><br><span data-i18n="home.bio2">从小车过弯到自动调参，每件作品都从问题开始。</span></p></div>
           <div class="hero-actions"><a class="primary-button" href="#projects">探索我的作品 <span aria-hidden="true">↘</span></a><a class="text-link" href="#smartcar-story"><l10n-text data-i18n="home.driveCue">向下试车</l10n-text> <span aria-hidden="true">↓</span></a></div>
         </div>
         <div class="hero-art-column"><div class="hero-art" data-kb-entry role="img" data-i18n-aria-label="home.artLabel" aria-label="荧光绿边缘的横向无穷形莫比乌斯带">
-          <div class="art-guide guide-horizontal" aria-hidden="true"></div><div class="art-guide guide-vertical" aria-hidden="true"></div>
+          <svg class="art-guide" aria-hidden="true" viewBox="0 0 600 600" focusable="false" fill="none">
+            <path class="guide-axes" d="M6 300H594M300 23V577"/>
+            <circle cx="300" cy="300" r="248"/><circle cx="300" cy="300" r="182" stroke-dasharray="2 5"/>
+            <g class="guide-scale">
+              <circle cx="300" cy="300" r="256" pathLength="240" stroke-width="5" stroke-dasharray=".12 .88"/>
+              <circle cx="300" cy="300" r="259" pathLength="48" stroke-width="11" stroke-dasharray=".03125 .96875"/>
+              <path class="guide-indices" d="M300 31v15m0 508v15M31 300h15m508 0h15"/>
+            </g>
+          </svg>
           <span class="art-coordinate coord-top"><span class="ribbon-caption" data-i18n="home.artCaption">持续探索</span><span class="track-caption" data-i18n="home.trackCaption">循迹示意</span><span class="pid-caption" data-i18n="home.scopeCaption">图 003 / 阶跃响应</span><span class="note-caption" data-i18n="home.noteCaption">图 004 / 知识条目</span></span>
           <div class="sculpture-parallax" data-spatial="hero"><div class="sculpture-float"><img class="signal-sculpture" src="assets/mobius.svg" width="600" height="600" data-i18n-alt="home.artAlt" alt="石墨色金属薄带形成横向无穷符号，荧光绿边缘在交叉处前后穿插" fetchpriority="high"></div><img class="track-poster" src="assets/test-track.svg" width="600" height="600" alt=""></div>
           <div class="scope-layer">${pidPlot()}</div>
@@ -108,8 +125,9 @@ const html = `<!DOCTYPE html>
             <div class="kb-index"><span><span data-i18n="home.noteGroup">售后服务</span></span><span class="kb-total" data-i18n="home.noteCount" data-i18n-vars='{"count":1}'>1 条知识</span></div>
             <div class="kb-preview"><span class="kb-id">FAQ / 01</span><span class="kb-preview-title" data-i18n="home.noteQuestion">怎样联系售后？</span><span class="kb-stamp" data-i18n="home.noteSaved">本地已保存</span></div>
           </div></div>
-          <span class="art-coordinate coord-bottom"><span class="ribbon-caption">MÖBIUS</span><span class="track-caption">CCD / PID</span><span class="pid-caption">Kp 9.0 · Ki 2.0</span><span class="note-caption">AGENT / KB</span></span><span class="art-plus" aria-hidden="true">+</span>
+          <span class="art-coordinate coord-bottom"><span class="ribbon-caption">MÖBIUS</span><span class="track-caption">CCD / PID</span><span class="pid-caption">Kp 9.0 · Ki 2.0</span><span class="note-caption">AGENT / KB</span></span>
         </div></div>
+        <div class="drive-pages">
         <section class="drive-copy" id="smartcar-story" aria-labelledby="drive-title">
           <div class="eyebrow drive-kicker"><span class="live-dot" data-i18n="home.driveLabel">嵌入式 / 智能车竞赛</span><span>2024</span></div>
           <h2 id="drive-title" data-i18n="home.driveTitle">让小车自己过弯。</h2>
@@ -132,7 +150,8 @@ const html = `<!DOCTYPE html>
         </section>
         <section class="drive-copy knowledge-copy" id="knowledge-story" aria-labelledby="knowledge-title">
           <div class="eyebrow drive-kicker"><span class="live-dot" data-i18n="home.noteLabel">企业软件 / 智能体知识库</span><span>2026</span></div>
-          <h2 id="knowledge-title" data-i18n="home.noteTitle">让同事自己维护知识库。</h2>
+          <h2 id="knowledge-title" data-i18n="home.noteTitle">让同事自己
+维护知识库。</h2>
           <p data-i18n="home.noteIntro">过去，更新资料要等同一个后台账号上传。我为公司同事做了一个管理平台：他们可以新增知识条目、修改答复，也能删除过期内容。平台通过接口维护部署在阿里云上的智能体知识库。</p>
           <div class="note-ticket">
             <span class="note-sample" data-i18n="home.noteSample">本地示例 · 不连接阿里云</span>
@@ -151,9 +170,13 @@ const html = `<!DOCTYPE html>
           </div>
           <a class="text-link drive-link" href="#project-aiKnowledge" data-project="aiKnowledge"><span data-i18n="home.noteLink">看平台如何开发与交付</span> ${arrow}</a>
         </section>
+        </div>
       </div>
     </section>
-    <div class="travelling-rule" aria-hidden="true" hidden><svg width="100%" height="100%" focusable="false"><path/></svg></div>
+    <div class="travelling-rule" aria-hidden="true" hidden><svg width="100%" height="100%" focusable="false">
+      <defs><radialGradient id="nib-light"><stop stop-color="#fffedb"/><stop offset=".21" stop-color="#d1ff54" stop-opacity=".52"/><stop offset="1" stop-color="#d1ff54" stop-opacity="0"/></radialGradient></defs>
+      <path/><g class="nib"><circle r="13" fill="url(#nib-light)"/><circle r="2.6" fill="#fffedb"/></g>
+    </svg></div>
     <section id="projects" class="work-section page-gutter section-space" aria-labelledby="work-title">
       <div class="work-folio eyebrow"><div class="work-folio-label"><i class="work-rule" aria-hidden="true"></i><span data-i18n="home.workLabel">01 / 精选作品</span></div><div class="folio-aside"><span data-i18n="home.workFields">软件 / 嵌入式 / AI 应用</span><a href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GitHub ${arrow}</a></div></div>
       <div class="section-heading"><div><h2 id="work-title">把想法，<br><span class="muted">做成作品。</span></h2></div><p>我写的程序，有的让车跑稳一点，<br>有的让同事少绕一步。<span class="section-count" data-i18n="home.workCount" data-i18n-vars='{"count":"${String(projects.length).padStart(2,'0')}"}'>${projects.length} PROJECTS ↘</span></p></div>

@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ruleFrame } from '../js/work-handoff.mjs';
+import { handoffProgress, ruleFrame } from '../js/work-handoff.mjs';
+
+test('the folder survives the iris and the knowledge shortcut on tall screens', () => {
+  for (const height of [900, 1440, 2160, 3840]) {
+    const at = top => handoffProgress(top + 932, height, top, 0);
+    assert.equal(at(270), 0);
+    assert.equal(at(100), 0);
+    assert.ok(at(-240) > 0 && at(-240) < 1);
+    assert.equal(at(-760), 1);
+  }
+});
 
 const rect = ([left, y, width, height = 0]) => ({ left, y, right: left + width, height });
 const points = d => d.match(/[MLC][^MLC]*/g).map(cmd => cmd.slice(1).trim().split(/\s+/).map(Number));
@@ -27,6 +37,11 @@ for (const [width, start, finish] of [
     }
     const forward = Array.from({length: 101}, (_, i) => frame(i / 100));
     assert.ok(forward.every(f => f.d.startsWith('M') && points(f.d).flat().every(Number.isFinite)));
+    for (const f of forward) {
+      assert.deepEqual(f.point.map(v => Number(v.toFixed(2))), points(f.d).at(-1).slice(-2));
+      assert.ok(f.glow >= 0 && f.glow <= 1);
+    }
+    assert.deepEqual([frame(0).glow, frame(.6).glow, frame(1).glow], [0, 1, 0]);
     assert.deepEqual(forward.toReversed(), Array.from({length: 101}, (_, i) => frame((100-i)/100)));
   });
 }

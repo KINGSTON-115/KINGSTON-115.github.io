@@ -18,6 +18,7 @@ function split([a, b, c, d], t) {
 }
 function trace(segments, tail, nib) {
   const commands = [];
+  let point;
   for (let i = Math.floor(tail); i < Math.ceil(nib); i++) {
     const lo = clamp(tail - i), hi = clamp(nib - i);
     const segment = segments[i];
@@ -30,8 +31,9 @@ function trace(segments, tail, nib) {
     }
     if (!commands.length) commands.push('M' + coords(part[0]));
     commands.push((line ? 'L' : 'C') + part.slice(1).map(coords).join(' '));
+    point = part.at(-1);
   }
-  return commands.join(' ');
+  return { d: commands.join(' '), point };
 }
 
 export function ruleFrame(t, source, dock, width) {
@@ -62,7 +64,18 @@ export function ruleFrame(t, source, dock, width) {
   // clock: reversing a scroll follows exactly the same wet edge back.
   const nib = 1 + ease(t, 0, .24) + 4 * ease(t, .21, .55) + ease(t, .59, .91) + ease(t, .89, 1);
   const tail = ease(t, 0, .22) + ease(t, .16, .47) + 4 * ease(t, .77, .95) + ease(t, .90, 1);
-  return { d: trace(segments, tail, nib), ink: 1 - ease(t, 0, .34), label: ease(t, .91, 1) };
+  return { ...trace(segments, tail, nib), glow: ease(t, 0, .15) * (1 - ease(t, .90, 1)),
+    ink: 1 - ease(t, 0, .34), label: ease(t, .91, 1) };
+}
+
+// A tall viewport may show the folio while the iris is still opening.
+// Keep the folder intact until its own section has reached the header.
+export function handoffProgress(dockY, height, noteTop, boardHeight) {
+  const start = boardHeight ? Math.min(height * .82, boardHeight + 205)
+    : Math.min(height * .94, dockY - noteTop + 30);
+  const landing = boardHeight ? start - Math.min(210, height * .36) : start * .49 / .94;
+  const end = Math.min(start - 1, Math.max(175, landing));
+  return clamp((start - dockY) / (start - end));
 }
 
 export function setupWorkHandoff(art, work, invalidate) {
@@ -70,8 +83,10 @@ export function setupWorkHandoff(art, work, invalidate) {
   const dock = work.querySelector('.work-rule');
   const traveller = document.querySelector('.travelling-rule');
   const stroke = traveller.querySelector('path');
+  const pen = traveller.querySelector('.nib');
+  const note = document.querySelector('#knowledge-story');
   const observer = new ResizeObserver(invalidate);
-  [edge.ownerSVGElement, work.querySelector('.work-folio'), document.querySelector('#knowledge-story')].forEach(el => observer.observe(el));
+  [edge.ownerSVGElement, work.querySelector('.work-folio'), note].forEach(el => observer.observe(el));
   let phase;
   function setPhase(next) {
     if (next === phase) return;
@@ -85,10 +100,7 @@ export function setupWorkHandoff(art, work, invalidate) {
   return enabled => {
     if (!enabled) { setPhase('static'); return; }
     const dest = dock.getBoundingClientRect();
-    const narrow = innerWidth <= 760;
-    const start = narrow ? Math.min(innerHeight * .68, art.clientHeight + 205) : innerHeight * .94;
-    const end = narrow ? start - Math.min(210, innerHeight * .32) : innerHeight * .49;
-    const t = (start - dest.y) / (start - end);
+    const t = handoffProgress(dest.y, innerHeight, note.getBoundingClientRect().top, innerWidth <= 760 ? art.clientHeight : 0);
     if (t <= 0 || t >= 1) { setPhase(t <= 0 ? 'before' : 'after'); return; }
     const from = edge.getBoundingClientRect();
     const f = ruleFrame(t, from, dest, innerWidth);
@@ -96,5 +108,7 @@ export function setupWorkHandoff(art, work, invalidate) {
     art.style.setProperty('--sheet-ink', f.ink.toFixed(3));
     work.style.setProperty('--arrival-label', f.label.toFixed(3));
     stroke.setAttribute('d', f.d);
+    pen.setAttribute('transform', `translate(${coords(f.point)})`);
+    pen.setAttribute('opacity', f.glow.toFixed(3));
   };
 }
