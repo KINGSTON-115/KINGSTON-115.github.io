@@ -510,7 +510,7 @@ function web(s) {
       if (i < 2) return;
       ctx.save(); ctx.translate(42, 76); ctx.scale(.63, .63);
       ctx.lineWidth = 5; ctx.strokeStyle = '#d1ff54'; ctx.lineCap = 'round';
-      document.querySelectorAll('.signature path').forEach(path => ctx.stroke(new Path2D(path.getAttribute('d'))));
+      document.querySelectorAll('.wordmark .signature path').forEach(path => ctx.stroke(new Path2D(path.getAttribute('d'))));
       ctx.restore();
       ctx.strokeStyle = '#475039'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(564, 251, 157, 0, 2 * Math.PI); ctx.stroke();

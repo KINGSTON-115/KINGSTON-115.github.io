@@ -129,8 +129,11 @@ export function setupPrintLight(queue) {
   return enabled => {
     if (!enabled) return;
     const box = grid.getBoundingClientRect();
-    if (box.top > innerHeight || box.bottom < 0) return;
+    // Existing turns still occupy the old gutter after a resize, even offscreen.
+    const outside = box.top > innerHeight || box.bottom < 0;
+    if (outside && !(dirty && turns.length)) return;
     if (dirty) layout(box);
+    if (outside) return;
     const at = innerHeight * .52 - box.top;
     const half = p => p.pages ? Math.min(p.height * .53, innerHeight * .32) : 0;
     panels.forEach((p, i) => {

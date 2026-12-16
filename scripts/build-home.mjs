@@ -1,3 +1,4 @@
+import { signature } from './charles-mark.mjs';
 import { irisPlate } from './iris-plate.mjs';
 import { initialResponse, pidPlot } from './pid-plot.mjs';
 import { initialKd, trialKd } from '../js/pid-response.mjs';
@@ -62,11 +63,6 @@ const photographs=photoNames.map(([name,title,description],i)=>{
 }).join('');
 const resources=[['01','ROBOTICS','ROS2 入门 21 讲','BV16B4y1Q7jQ'],['02','AI × CONTROL','AI 自动化调参 PID','BV1xbfYBUEig'],['03','FULL STACK','微信小程序开发','BV1WgQdYNERe'],['04','FUNDAMENTALS','翁恺 · C 语言程序设计','BV1dr4y1n7vA'],['05','EMBEDDED','51 单片机入门','BV1Mb411e7re'],['06','HARDWARE','STM32 入门教程','BV1th411z7sn']].map(([n,label,title,bv])=>`<a class="resource-link" href="https://www.bilibili.com/video/${bv}/" target="_blank" rel="noopener noreferrer"><span class="eyebrow">${n} / ${label}</span><strong>${title}</strong><span class="resource-source">BILIBILI ${arrow}</span></a>`).join('');
 
-const signature = `<svg class="signature" viewBox="0 0 242 76" role="img" aria-label="Charles" focusable="false">
-              <path pathLength="1" d="M48 28C64 12 57 4 43 9C19 17 -3 47 6 58C15 69 46 49 63 30C76 15 81 4 76 5C70 6 59 24 45 57C56 41 70 32 70 38C70 42 60 55 67 54C75 53 84 39 93 37C103 34 99 44 87 51C73 59 80 38 99 37L104 34C99 40 91 54 99 51C106 49 114 38 117 33L110 49C118 38 124 29 128 32C132 34 123 40 133 37C145 34 164 5 158 5C150 6 125 56 143 46C152 41 158 28 166 30C171 32 161 40 152 40C150 50 167 46 184 28C187 25 190 25 189 27C186 30 179 30 184 37C192 50 168 49 172 44C176 40 199 47 225 29"/>
-              <path pathLength="1" d="M36 71Q104 50 237 53"/>
-            </svg>`;
-
 const html = `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -101,10 +97,7 @@ const html = `<!DOCTYPE html>
   <div class="reading-progress" aria-hidden="true"></div>
   <header class="site-header">
     <a class="wordmark" href="#about" aria-label="Charles 首页">
-      <svg viewBox="0 0 56 24" aria-hidden="true" focusable="false">
-        <path fill="currentColor" d="M43 10H32C31 7.5 27 6.5 22 6.5C15 6.5 12 8.4 12 12S15 17.5 22 17.5C27 17.5 31 16.5 32 14H43C42 21 34 24 22 24C8 24 1 20 1 12S8 0 22 0C34 0 42 3 43 10Z"/>
-        <circle class="wordmark-dot" cx="50" cy="19" r="5"/>
-      </svg><span class="wordmark-name">CHARLES</span>
+      ${signature}
     </a>
     <nav class="desktop-nav" aria-label="主导航"><a href="#projects">作品 <span aria-hidden="true">01</span></a><a href="#awards"><l10n-text data-i18n="home.navAwards">荣誉</l10n-text> <span aria-hidden="true">02</span></a><a href="#gallery">影像 <span aria-hidden="true">03</span></a><a href="articles.html">文字 <span aria-hidden="true">04</span></a></nav>
     <div class="nav-actions">${languagePicker()}<button class="motion-toggle" type="button" aria-pressed="false" aria-label="暂停装饰动效" title="暂停装饰动效"><span aria-hidden="true">Ⅱ</span></button><a class="nav-contact" href="#contact">LET’S TALK ${arrow}</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开导航菜单"><span></span><span></span></button></div>
@@ -114,9 +107,7 @@ const html = `<!DOCTYPE html>
     <section class="hero page-gutter" id="about" aria-labelledby="hero-title">
       <div class="hero-layout">
         <div class="hero-copy">
-          <p class="hero-intro"><l10n-text data-i18n="home.greeting">你好，我是</l10n-text>
-            ${signature}
-          </p>
+          <p class="hero-intro"><l10n-text data-i18n="home.greeting">你好，我是</l10n-text> <strong>Charles</strong></p>
           <h1 id="hero-title"><span class="title-line"><span>IDEAS</span></span><span class="title-line"><span>INTO <em>REALITY.</em></span></span></h1>
           <div class="hero-description"><p><span data-i18n="home.bio1">我写软件，也喜欢折腾嵌入式和 AI 应用。</span><br><span data-i18n="home.bio2">从小车过弯到自动调参，每件作品都从问题开始。</span></p></div>
           <div class="hero-actions"><a class="primary-button" href="#projects">探索我的作品 <span aria-hidden="true">↘</span></a><a class="text-link" href="#smartcar-story"><l10n-text data-i18n="home.driveCue">向下试车</l10n-text> <span aria-hidden="true">↓</span></a></div>

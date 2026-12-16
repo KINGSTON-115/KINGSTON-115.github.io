@@ -22,12 +22,23 @@ const dimensions = async path => {
   return [width,height];
 };
 
-test('all four tabs use the navigation mark and provide both PNG sizes', async () => {
+test('the home link displays the full handwritten signature, not the previous block C', () => {
   const [brand] = all(home,has('wordmark'));
-  const mark = await read('assets/charles.svg');
-  assert.ok(mark.includes(attr(all(brand,tag('path'))[0],'d')));
-  const [dot] = all(brand,tag('circle'));
-  for (const key of ['cx','cy','r']) assert.ok(mark.includes(`${key}="${attr(dot,key)}"`));
+  const [footer] = all(home,tag('footer'));
+  assert.equal(attr(brand,'href'),'#about');
+  assert.equal(attr(brand,'data-i18n-aria-label'),'home.brand');
+  const strokes = el => all(all(el,has('signature'))[0],tag('path')).map(n=>attr(n,'d'));
+  assert.equal(strokes(brand).length,2);
+  assert.deepEqual(strokes(brand),strokes(footer));
+  assert.equal(all(brand,tag('circle')).length,0);
+  assert.equal(all(all(home,has('hero-intro'))[0],has('signature')).length,0);
+});
+
+test('all four tabs use the handwritten initial and provide both PNG sizes', async () => {
+  const [brand] = all(home,has('wordmark'));
+  const [pen] = all(brand,tag('path'));
+  const [initial] = all(parse(await read('assets/charles.svg')),tag('path'));
+  assert.ok(attr(pen,'d').startsWith(attr(initial,'d')));
   for (const name of ['index','articles','gallery','game']) {
     const links = all(parse(await read(`${name}.html`)),tag('link')).filter(n=>attr(n,'rel')?.includes('icon'));
     assert.deepEqual(links.map(n=>attr(n,'href')),['assets/charles-32.png','assets/charles.svg','assets/charles-touch.png']);

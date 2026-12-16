@@ -44,7 +44,7 @@ python -m http.server 4173 --bind 127.0.0.1
 | `js/print-light.mjs` | 按实际画幅裁边和文字高度衔接光点与页边回环 |
 | `scripts/print-ink.mjs` / `scripts/build-atlas.mjs` | 共用绘图工具和四幅收尾版画 |
 | `scripts/atlas-markup.mjs` / `css/atlas.css` / `js/atlas-motion.mjs` | 版画配准、奖章与星光省略号、胶片、折纸动效 |
-| `assets/charles.svg` / `scripts/build-mark.mjs` | 标签页图标；`npm run build:icons` 生成 PNG 和触屏图标 |
+| `scripts/charles-mark.mjs` / `scripts/build-mark.mjs` | 导航栏与页脚使用同一幅手写签名；`npm run build:icons` 取首字母生成 SVG、PNG 和触屏图标 |
 | `css/project-art.css` | 三维画布、回退插画动画与响应式展示 |
 | `js/spatial-models.js` | 首屏与十个作品的真实几何、材质、灯光和独立动画 |
 | `js/mobius-geometry.mjs` / `scripts/build-mobius.mjs` | 莫比乌斯几何与使用同一曲面生成的静态回退图 |

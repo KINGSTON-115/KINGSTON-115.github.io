@@ -21,10 +21,9 @@ h1,h2,h3,p { margin: 0; }
 .reading-progress { position: fixed; top: 0; left: 0; width: 100%; height: 2px; background: var(--acid); transform: scaleX(0); transform-origin: left; z-index: 120; }
 .site-header { height: 92px; padding-inline: var(--gutter); display: flex; justify-content: space-between; align-items: center; position: fixed; inset: 0 0 auto; z-index: 100; border-bottom: 1px solid transparent; transition: background .3s, border-color .3s, height .4s var(--ease); }
 .site-header.scrolled { height: 76px; background: rgba(16,17,15,.97); border-color: var(--line); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.wordmark { display: flex; align-items: center; font-size: 45px; min-height: 44px; }
-.wordmark svg { width: 1.24em; height: auto; }
-.wordmark-dot { fill: var(--acid); }
-.wordmark-name { font: 11px/1 'JetBrains Mono', monospace; letter-spacing: .1em; padding: 2px 0 0 15px; }
+.wordmark { display: flex; align-items: center; min-height: 44px; width: clamp(108px, 9.4vw, 150px); }
+.wordmark .signature { display: block; width: 100%; height: auto; stroke-width: 3.6; }
+.wordmark .signature path + path { stroke-width: 2.2; }
 .desktop-nav { display: flex; gap: clamp(18px, 2.4vw, 44px); }
 .desktop-nav a { font-size: 13px; padding-block: 10px; position: relative; }
 .desktop-nav a span { font: 9px 'JetBrains Mono',monospace; color: var(--muted); margin-left: 8px; }
@@ -33,7 +32,7 @@ h1,h2,h3,p { margin: 0; }
 .nav-actions { display: flex; align-items: center; gap: 16px; }
 .dialog-top > .eyebrow { margin-right: auto; }
 html[lang="en"] .project-large h3 { overflow-wrap: anywhere; }
-@media (max-width: 480px) { .site-header .wordmark-name { display: none; }.site-header .nav-actions { gap: 10px; }.dialog-top { flex-wrap: wrap; }.dialog-top > .eyebrow { width: 100%; } }
+@media (max-width: 480px) { .site-header .nav-actions { gap: 10px; }.dialog-top { flex-wrap: wrap; }.dialog-top > .eyebrow { width: 100%; } }
 .nav-contact { font: 10px 'JetBrains Mono',monospace; border-bottom: 1px solid #6b6f60; padding-block: 8px; display: flex; gap: 26px; }
 .nav-contact span { color: var(--acid); }
 .motion-toggle { border: 1px solid var(--line); border-radius: 50%; width: 34px; height: 34px; display: grid; place-content: center; font-size: 11px; transition: border-color .3s; }
@@ -47,8 +46,9 @@ html[lang="en"] .project-large h3 { overflow-wrap: anywhere; }
 .live-dot::before { content: ''; width: 5px; height: 5px; flex-shrink: 0; background: var(--acid); border-radius: 50%; }
 .hero-layout { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,1fr); grid-template-rows: repeat(4, auto); column-gap: 2%; align-items: center; position: relative; }
 .hero-copy { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; min-height: max(535px, calc(100svh - 92px)); padding-block: 42px 70px; }
-.hero-intro { display: flex; gap: 15px; align-items: center; color: var(--paper); font-size: clamp(17px, 1.45vw, 24px); margin-bottom: clamp(20px, 3vh, 38px); }
-.signature { width: clamp(148px, 13vw, 228px); color: var(--acid); fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-intro { display: flex; gap: .45em; align-items: baseline; color: var(--paper); font-size: clamp(17px, 1.45vw, 24px); margin-bottom: clamp(20px, 3vh, 38px); }
+.hero-intro strong { font: 700 1.24em/1.36 'Syne', sans-serif; letter-spacing: -.04em; color: var(--acid); }
+.signature { color: var(--acid); fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 .signature path { stroke-dasharray: 1; animation: sign .92s ease-in-out backwards; }
 .signature path + path { stroke-width: 1.8; animation-duration: .3s; animation-delay: .89s; }
 @keyframes sign { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -121,7 +121,7 @@ dialog::backdrop { background: #080a07d9; backdrop-filter: blur(10px); }.dialog-
 html.lenis, html.lenis body { height: auto; }.lenis.lenis-smooth { scroll-behavior: auto !important; }.lenis.lenis-stopped { overflow: hidden; }
 html.motion-paused *, html.motion-paused *::before, html.motion-paused *::after { animation-play-state: paused !important; }
 @media (min-width: 761px) and (max-width: 940px) {
-  .site-header .wordmark-name { display: none; }
+  .wordmark { width: 98px; }
   .desktop-nav a span { margin-left: 3px; }
   .nav-actions { gap: 10px; }
   .hero-actions { gap: 20px; }
@@ -131,12 +131,12 @@ html.motion-paused *, html.motion-paused *::before, html.motion-paused *::after 
 @media (min-width: 1700px) { .hero-layout { max-width: 1560px; width: 100%; margin-inline: auto; } }
 @media (max-width: 1100px) { .desktop-nav { gap: 20px; } }
 @media (max-width: 760px) {
-  html { scroll-padding-top: 85px; }.site-header { height: 77px; }.site-header.scrolled { height: 69px; }.wordmark { font-size: 38px; }.wordmark-name { font-size: 9px; padding-left: 12px; }.desktop-nav { display: none; }.nav-actions { gap: 16px; }.nav-contact { display: none; }.menu-toggle { display: flex; width: 34px; height: 40px; flex-direction: column; justify-content: center; gap: 6px; padding: 5px; }.menu-toggle span { width: 24px; height: 1px; background: var(--paper); transition: transform .3s; }.menu-toggle[aria-expanded=true] span:first-child { transform: translateY(3.5px) rotate(45deg); }.menu-toggle[aria-expanded=true] span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+  html { scroll-padding-top: 85px; }.site-header { height: 77px; }.site-header.scrolled { height: 69px; }.wordmark { width: clamp(84px, 28vw, 118px); }.desktop-nav { display: none; }.nav-actions { gap: 16px; }.nav-contact { display: none; }.menu-toggle { display: flex; width: 34px; height: 40px; flex-direction: column; justify-content: center; gap: 6px; padding: 5px; }.menu-toggle span { width: 24px; height: 1px; background: var(--paper); transition: transform .3s; }.menu-toggle[aria-expanded=true] span:first-child { transform: translateY(3.5px) rotate(45deg); }.menu-toggle[aria-expanded=true] span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
   .hero { padding-top: 77px; }
   .hero-layout { display: flex; flex-direction: column; align-items: stretch; width: min(100%, 480px); margin-inline: auto; }
   .hero-copy { min-height: 0; padding-block: clamp(20px, 4svh, 48px) clamp(24px, 4svh, 42px); }
-  .hero-intro { margin-bottom: 19px; font-size: 15px; gap: 11px; }
-  .signature { width: clamp(126px, 34vw, 162px); }
+  .hero-intro { margin-bottom: 19px; font-size: 15px; }
+  .wordmark .signature { stroke-width: 4; }
   .hero h1 { font-size: min(12.25vw, 68px); }
   html[lang="zh-CN"] .hero h1 { font-size: clamp(47px, 16vw, 86px); }
   .hero-description { margin-top: 20px; }
