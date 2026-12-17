@@ -34,6 +34,14 @@
 
 [![《纸上潮汐》Tides on Paper 开篇的十个音：横向间距表示时间，高低表示音高。最后一颗星的尾迹绕向极光中的纸飞机。](docs/readme/tides.svg)](https://kingston-115.github.io/?lang=zh#contact)
 
+### 04　浮光乐园
+
+想走进封面那片星空？从[湖畔栈桥](https://kingston-115.github.io/game.html?lang=zh)出发，绕过莫比乌斯带，沿北桥直走就是摄影馆。也可以先去第 04 座岛，把时钟拨到暮色，再坐上摩天轮，看湖面一点点变成金色。
+
+[![浮光乐园：星夜下，栈桥通往花树环抱的莫比乌斯广场，右侧升起一座金色摩天轮。](docs/readme/park.webp)](https://kingston-115.github.io/game.html?lang=zh)
+
+电脑用 `WASD` 行走、鼠标转头，按 `E` 互动、`M` 打开地图。手机横屏，左手推摇杆，右手滑动看风景。
+
 ## 本地预览
 
 网站使用原生 HTML、CSS 和 JavaScript 构建，静态页面已随仓库提交。在根目录启动服务器，再打开 [127.0.0.1:4173](http://127.0.0.1:4173/)，无需安装 npm 依赖。
@@ -46,4 +54,4 @@ python -m http.server 4173 --bind 127.0.0.1
 
 **源码**　[首页](scripts/build-home.mjs) · [模型](js/spatial-models.js) · [转场](js/print-engraving.mjs) · [配乐](js/ensemble.mjs)
 
-**站内**　[笔记](https://kingston-115.github.io/articles.html) · [摄影](https://kingston-115.github.io/gallery.html) · [游戏](https://kingston-115.github.io/game.html) · [联系](https://kingston-115.github.io/?lang=zh#contact)
+**站内**　[笔记](https://kingston-115.github.io/articles.html) · [摄影](https://kingston-115.github.io/gallery.html) · [浮光乐园](https://kingston-115.github.io/game.html) · [联系](https://kingston-115.github.io/?lang=zh#contact)

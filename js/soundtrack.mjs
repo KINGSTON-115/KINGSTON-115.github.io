@@ -25,11 +25,11 @@ function readingPosition() {
   };
 }
 
-export function setupSoundtrack() {
+export function setupSoundtrack(getScene) {
   const Audio = window.AudioContext || window.webkitAudioContext;
   const buttons = [...document.querySelectorAll('[data-music]')];
   if (!Audio || !buttons.length) return;
-  const sceneAt = readingPosition();
+  const sceneAt = getScene ?? readingPosition();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const meters = buttons.map(button=>button.querySelectorAll('i'));
   let context, band, timer, fadeTimer, scene;

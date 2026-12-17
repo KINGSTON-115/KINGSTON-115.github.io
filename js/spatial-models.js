@@ -436,6 +436,7 @@ function culture(s) {
   const base = geometry.attributes.position.array.slice();
   const cloth = mesh(s.root, geometry, material(0xffffff, { map: pattern, side: T.DoubleSide, roughness: .9, metalness: 0 }));
   cloth.position.y = .05;
+  s.fabric = cloth.material;
   rod(s.root, v(-2.03, 1.3, 0), v(2.03, 1.3, 0), .025, material(0xd4ab80));
   for (const x of [-1.6, -.8, 0, .8, 1.6]) rod(s.root, v(x, 1.11, 0), v(x, 1.3, 0), .022, material(ivory));
   for (const sign of [-1, 1]) ball(s.root, .052, material(0xe5b175), [sign * 2.03, 1.3, 0]);
@@ -483,7 +484,7 @@ function piano(s) {
   for (const x of [1.35, 1.65]) mesh(object, new T.CylinderGeometry(.1, .11, .12, 20), material(0xdba36e), [x, -.015, -.55]);
   return t => {
     object.rotation.y = -.16 + Math.sin(t * .32) * .1;
-    keys.forEach((key, i) => { const press = Math.max(0, Math.sin(t * 2 - i * .8)) ** 12; key.rotation.x = press * .1; key.children[0].material.color.setHex(press > .4 ? lime : ivory); });
+    keys.forEach((key, i) => { const press = s.playKey == null ? Math.max(0, Math.sin(t * 2 - i * .8)) ** 12 : Number(s.playKey === i); key.rotation.x = press * .1; key.children[0].material.color.setHex(press > .4 ? lime : ivory); });
     bars.forEach((bar, i) => { bar.scale.z = .2 + (Math.sin(t * 2.6 + i * .8) + 1) * .5; });
   };
 }
@@ -608,7 +609,7 @@ function pcb(s) {
   const pulse = ball(top, .042, glow);
   const trace = new T.CatmullRomCurve3([v(-1.4,.06,-.44),v(-.65,.06,-.44),v(-.5,.06,-.28),v(.75,.06,-.28),v(1.35,.06,-.5)]);
   return t => {
-    const spacing = .27 + Math.sin(t * .42) * .055;
+    const spacing = .27 + Math.sin(t * .42) * .055 + (s.explode ?? 0)*.4;
     layers.forEach((layer, i) => { layer.position.y = -.58 + i * spacing; });
     viaColumns.forEach(column => { column.position.y = -.58 + 1.5 * spacing; column.scale.y = (spacing * 3 + .05) / 2; });
     assembly.rotation.y = -.14 + Math.sin(t * .24) * .12;

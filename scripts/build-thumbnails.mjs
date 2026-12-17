@@ -50,6 +50,20 @@ for (const relativeSourcePath of sourcePaths) {
 
 await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 
+// A single contact sheet keeps all the distant frames filled on entering the
+// 3D gallery. UVs map each square cell back to the photograph's original ratio.
+const cell = 96;
+const grid = Math.ceil(Math.sqrt(manifest.length));
+if (grid) {
+  const pictures = await Promise.all(manifest.map(async ({thumbnail}, i) => ({
+    input: await sharp(path.join(rootDirectory, thumbnail)).resize(cell, cell, {fit:'fill'}).png().toBuffer(),
+    left: i % grid * cell,
+    top: Math.floor(i / grid) * cell,
+  })));
+  await sharp({create:{width:cell*grid, height:cell*grid, channels:3, background:'#183039'}})
+    .composite(pictures).webp({quality:72, effort:6}).toFile(path.join(rootDirectory,'assets','park-gallery.webp'));
+}
+
 const reduction = sourceBytes === 0 ? 0 : (1 - outputBytes / sourceBytes) * 100;
 console.log(
   `Generated ${sourcePaths.length} thumbnails and gallery manifest: ` +

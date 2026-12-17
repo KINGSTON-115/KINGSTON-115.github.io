@@ -2,7 +2,7 @@
 
 # 从源码到展厅
 
-网站由原生 HTML、CSS 和 JavaScript 构成，通过 GitHub Pages 发布。首页与摄影展使用独立样式；文章和小游戏使用 Tailwind。字体 Syne、JetBrains Mono 及前端库随站点一起发布。
+网站由原生 HTML、CSS 和 JavaScript 构成，通过 GitHub Pages 发布。首页、摄影展与浮光乐园使用独立样式；文章使用 Tailwind。字体 Syne、JetBrains Mono 及前端库随站点一起发布。
 
 ## 预览与构建
 
@@ -12,21 +12,21 @@
 python -m http.server 4173 --bind 127.0.0.1
 ```
 
-本地入口：[中文首页](http://127.0.0.1:4173/?lang=zh) · [English](http://127.0.0.1:4173/?lang=en) · [摄影展](http://127.0.0.1:4173/gallery.html)
+本地入口：[中文首页](http://127.0.0.1:4173/?lang=zh) · [English](http://127.0.0.1:4173/?lang=en) · [摄影展](http://127.0.0.1:4173/gallery.html) · [浮光乐园](http://127.0.0.1:4173/game.html)
 
 要改源码，使用 Node.js 和 npm（本项目已在 Node.js 24 上验证）。首次运行 `npm ci`，然后按改动选择命令。完整命令见 [package.json](../package.json)。
 
 | 改了什么 | 在根目录运行 |
 | --- | --- |
-| 首页结构、项目、动效、配乐、摄影展或翻译 | `npm run build:home` |
+| 首页结构、项目、动效、配乐、摄影展、浮光乐园或翻译 | `npm run build:home` |
 | 摄影原图或清单 | `npm run build:images`，再运行 `npm run build:home` |
-| 文章与小游戏的 Tailwind 样式 | `npm run build:css` |
+| 文章的 Tailwind 样式 | `npm run build:css` |
 | 图标与签名 | `npm run build:icons`，再运行 `npm run build:home` |
 | 完整日常构建 | `npm run build`（依次处理缩略图、页面与脚本、Tailwind、图标） |
 | 检查翻译与静态页面 | `npm run test:i18n` |
 | 运行全部测试 | `node --test tests/*.test.mjs` |
 
-**先改源文件，再提交生成结果。** `index.html` 和 `gallery.html` 由模板生成，不要直接修改。`build:home` 还会处理文章与小游戏中的翻译标记，生成 `js/i18n.min.js`、`js/gallery.min.js`、`js/home.min.js`、`js/spatial.min.js` 和静态回退图。部分资源地址带有[内容哈希](../scripts/asset-url.mjs)，修改相关样式或脚本后要重新构建页面。提交前用 `git status --short` 核对改动。
+**先改源文件，再提交生成结果。** `index.html`、`gallery.html` 和 `game.html` 由模板生成，不要直接修改。`build:home` 还会处理各页面的翻译标记，生成 `js/i18n.min.js`、`js/gallery.min.js`、`js/park.min.js`、`js/home.min.js`、`js/spatial.min.js` 和静态回退图。部分资源地址带有[内容哈希](../scripts/asset-url.mjs)，修改相关样式或脚本后要重新构建页面。提交前用 `git status --short` 核对改动。
 
 ## 修改内容
 
@@ -36,6 +36,12 @@ python -m http.server 4173 --bind 127.0.0.1
 - [翻译目录](../js/locales.mjs)按稳定的键存放 `[中文, English, 可选的原始文案]`。新文案注册后由[构建脚本](../scripts/i18n-markup.mjs)匹配，也可以显式添加 `data-i18n="key"`。图标和文字混排时只标记文本所在的元素。动态更新请使用 `siteI18n.setText()` 或 `siteI18n.setAttribute()`。
 - [语言切换](../js/i18n.js)优先读取地址栏的 `?lang=zh` 或 `?lang=en`，其次是 `localStorage` 中的偏好，默认中文。同源标签页会同步语言。存储不可用时，站内链接继续传递语言参数。切换时应保留打开的项目、文章筛选和游戏状态。
 - [手写签名](../scripts/charles-mark.mjs)供导航和页脚共用。[图标脚本](../scripts/build-mark.mjs)只截取首字母 C，生成浏览器标签页和触屏图标。
+
+### 浮光乐园 · 第一人称漫游
+
+- [页面模板](../scripts/park.mjs)和[样式](../css/park.css)负责界面。[入口模块](../js/park.mjs)管理键鼠、触屏、暂停和全屏；[导览图与展台](../js/park/guide.mjs)共享[双语展签](../js/park/words.mjs)。电脑按 `M` 定位，`WASD` 行走，鼠标转头，`Shift` 奔跑，`E` 互动，`Esc` 返回。手机建议横屏，左摇杆行走，右侧滑动转头；不支持自动横屏时可手动旋转。
+- [平面图](../js/park/plan.mjs)从首页版画和摄影展清单读取顺序，统一导览、碰撞和可互动范围。改动岸线、桥梁或墙壁时，同步修改[园景](../js/park/scenery.mjs)、[布展](../js/park/exhibits.mjs)并运行 `node --test tests/park.test.mjs`。测试逐个核对步道、传送落点、照片与原图。
+- [场景](../js/park/motion.mjs)共用一个 WebGL 2 渲染器。近处调用首页的 `createModel`；远处显示[十幅透明投影](../assets/park-distant.webp)，按 `portraits` 顺序排为 5 × 2 格，每格 256 像素，正交视野宽 5.6。摄影馆先加载一张[远景拼版](../assets/park-gallery.webp)，走近才逐幅加载缩略图。星印只保存在此浏览器的 `charles-park-stamps-v1` 中，知识库演示不会联网或写入本地存储。
 
 ### 增添一张照片
 

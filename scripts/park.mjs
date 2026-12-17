@@ -1,0 +1,71 @@
+import { signature } from './charles-mark.mjs';
+import { musicButton } from './music-markup.mjs';
+import { languagePicker } from './i18n-markup.mjs';
+import { assetUrl } from './asset-url.mjs';
+
+const paths={map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17',
+  full:'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',pause:'M8 5V19M16 5V19',close:'M5 5L19 19M19 5L5 19',
+  right:'M4 12H20M13 5L20 12L13 19',left:'M20 12H4M11 5L4 12L11 19',star:'M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z'};
+const icon=id=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id]}"/></svg>`;
+const button=(name,id=name,art=name)=>`<button id="${id}" class="round" type="button" aria-label="" data-i18n-aria-label="game.${name}" title="" data-i18n-title="game.${name}">${icon(art)}</button>`;
+const text=id=>`<span data-i18n="game.${id}"></span>`;
+export function parkPage(){return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title data-i18n="game.title"></title>
+  <meta name="description" content="" data-i18n-content="game.description">
+  <meta name="theme-color" content="#101b21">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/charles-32.png">
+  <link rel="icon" type="image/svg+xml" href="assets/charles.svg">
+  <link rel="apple-touch-icon" href="assets/charles-touch.png">
+  <link rel="canonical" href="https://kingston-115.github.io/game.html">
+  <meta property="og:title" content="" data-i18n-content="game.title">
+  <meta property="og:description" content="" data-i18n-content="game.description">
+  <meta property="og:image" content="https://kingston-115.github.io/assets/overture-valley.webp">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="${assetUrl('css/park.css')}">
+  <script src="${assetUrl('js/i18n.min.js')}"></script>
+  <script defer src="${assetUrl('js/park.min.js')}"></script>
+</head>
+<body data-mode="intro">
+  <canvas id="world" aria-label="" data-i18n-aria-label="game.canvas"></canvas>
+  <div class="shade"></div>
+  <header>
+    <a href="index.html" class="wordmark" aria-label="" data-i18n-aria-label="common.home">${signature}</a>
+    <div id="here" hidden><span></span><small>${icon('star')}<b></b></small></div>
+    <nav>${languagePicker()}${musicButton}${button('full')}${button('pause')}</nav>
+  </header>
+  <main id="welcome">
+    <div class="kicker">${icon('star')}<i></i> CHARLES &nbsp; / &nbsp; LUMEN PARK</div>
+    <h1 data-i18n="game.name"></h1>
+    <p data-i18n="game.lead"></p>
+    <div class="actions"><button class="primary" id="enter" disabled>${text('loading')}${icon('right')}</button>
+    <button class="glass" id="open-map">${icon('map')}${text('map')}</button></div>
+  </main>
+  <footer id="hints"><div class="desktop"><kbd>W A S D</kbd>${text('keys')}<kbd data-i18n="game.mouse"></kbd>${text('look')}<kbd>Shift</kbd>${text('run')}<kbd>E</kbd>${text('use')}<kbd>M</kbd>${text('map')}<kbd>Esc</kbd>${text('pause')}</div>
+    <span class="touch" data-i18n="game.touch"></span><a href="index.html">${icon('left')}<span data-i18n="common.home"></span></a></footer>
+  <div id="hud" hidden>
+    <button id="compass" aria-label="" data-i18n-aria-label="game.map"><canvas width="256" height="256"></canvas><span>${text('map')}<kbd>M</kbd></span></button>
+    <i id="aim"></i>
+    <div id="pad" class="touch" role="group" aria-label="" data-i18n-aria-label="game.stick"><i></i></div>
+    <div class="touch" id="swipe">‹　${text('swipe')}　›</div>
+    <button id="use" class="glass" hidden><kbd>E</kbd><span></span>${icon('right')}</button>
+  </div>
+  <div id="toast" role="status" hidden></div>
+  <section id="atlas" class="overlay" hidden>
+    <div class="map-frame"><div class="map-sheet">
+      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><h2 data-i18n="game.map"></h2><p data-i18n="game.help"></p></div>
+      <canvas id="plan" width="820" height="820" aria-label="" data-i18n-aria-label="game.map"></canvas>
+      <div id="stops"></div></div>${button('close','map-close','close')}
+    </div>
+  </section>
+  <section id="card" hidden>${button('close','card-close','close')}<small></small><h2></h2><p></p><div id="toy"></div></section>
+  <section id="viewer" class="overlay" hidden>${button('close','photo-close','close')}
+    <img alt=""><div>${button('prev','prev','left')}<span></span>${button('next','next','right')}</div><a data-i18n="game.original" target="_blank" rel="noopener"></a>
+  </section>
+  <section id="error" class="overlay" hidden><p data-i18n="game.error"></p><a href="game.html" data-i18n="game.retry"></a><a href="index.html" data-i18n="common.home"></a><a href="gallery.html" data-i18n="common.gallery"></a></section>
+  <noscript><style>#welcome,#hints,header{display:none}</style><div class="overlay"><a href="index.html">返回作品集</a>　<a href="gallery.html">浏览摄影作品</a></div></noscript>
+</body>
+</html>`;}

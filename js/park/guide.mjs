@@ -1,0 +1,105 @@
+import { projects,plaza,entrance,gallery,wheel,destinations,spokes,polar } from './plan.mjs';
+import { simulateResponse,initialKd } from '../pid-response.mjs';
+
+const $=q=>document.querySelector(q), t=k=>window.siteI18n.t(k);
+const tau=Math.PI*2;
+const markers=[...projects,plaza,wheel,entrance,gallery];
+const symbols=new Map([[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥']]);
+export const name=site=>t(site.index==null?'game.'+site.id:'photograph.'+site.id);
+export function mapGuide(player,found,travel) {
+  const canvas=$('#plan'),mini=$('#compass canvas');
+  const positions=markers.map(s=>s===gallery?{x:0,z:-34}:s);
+  const show=(el,large)=>{
+    const c=el.getContext('2d'),scale=el.width/90;
+    c.setTransform(scale,0,0,scale,el.width/2,el.height/2);
+    c.clearRect(-45,-45,90,90);
+    function ring(x,y,r,color,stroke,w=.4) {
+      c.beginPath();c.arc(x,y,r,0,tau);
+      if(color){c.fillStyle=color;c.fill();}if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke();}
+    }
+    function line(p,start=plaza){c.beginPath();c.moveTo(start.x,start.z);c.lineTo(p.x,p.z);c.stroke()}
+    ring(0,0,44,'#081922da','#e3c885');ring(0,0,41.8,null,'#987c54',.25);
+    for(let i=0;i<48;i++) {
+      c.save();c.rotate(i*tau/48);c.fillStyle='#f1d39c';c.fillRect(-.14,-44,.28,i%4?1.1:2.1);c.restore();
+    }
+    c.strokeStyle='#466b68';c.lineWidth=3.1;
+    spokes.forEach(a=>line(polar(a,a?24:34)));line(wheel,polar(wheel.angle,24));
+    ring(0,0,24,null,'#59817a',4);ring(0,0,9,'#466b68','#e5be79');
+    c.fillStyle='#ffdc98';c.font='bold 3.8px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText('N',0,-40);
+    markers.forEach((s,i)=>{
+      const {x,z}=positions[i],ink=found.has(s.id)?'#d1ff54':s.color??'#ffda93';
+      ring(x,z,large?4.35:2.5,large?'#122b32':ink,ink,.36);
+      if(large) {c.fillStyle=ink;c.font=`bold ${s.number?3.4:5.6}px sans-serif`;c.fillText(s.number??symbols.get(s),x,z+.26);}
+    });
+    c.save();c.translate(player.x,Math.max(-34,player.z));c.rotate(player.angle);
+    c.fillStyle='#caff5b57';c.beginPath();c.moveTo(0,0);c.arc(0,0,11,-2.27,-.87);c.closePath();c.fill();
+    c.beginPath();c.moveTo(0,-4.3);c.lineTo(-2.66,2.7);c.lineTo(0,1.55);c.lineTo(2.66,2.7);c.closePath();
+    c.strokeStyle='#101911';c.lineWidth=1.2;c.stroke();c.fillStyle='#d1ff54';c.fill();c.restore();
+  };
+  canvas.onclick=e=>{
+    const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*90/b.width-45,z=(e.clientY-b.top)*90/b.height-45;
+    const i=positions.findIndex(p=>Math.hypot(p.x-x,p.z-z)<5);if(i>=0)travel(markers[i]);
+  };
+  const refresh=()=>{
+    show(canvas,true);const list=$('#stops');list.replaceChildren();
+    for(const s of destinations) {
+      const btn=document.createElement('button'),number=document.createElement('b');
+      const visited=found.has(s.id);btn.classList.toggle('found',visited);number.textContent=visited?'✦':s.number??symbols.get(s);
+      btn.append(number,name(s));btn.onclick=()=>travel(s);list.append(btn);
+    }
+  };
+  return {refresh,paint:()=>show(mini,false)};
+}
+
+let audio,release;
+function play(i,state){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(Audio) {
+    audio??=new Audio();audio.resume().catch(()=>{});
+    const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
+    osc.type='triangle';osc.frequency.value=261.626*2**([0,2,4,5,7,9,11][i]/12);
+    gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.21,now+.013);gain.gain.exponentialRampToValueAtTime(.0001,now+1.12);
+    osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+1.14);
+  }
+  clearTimeout(release);state.key=i;
+  const buttons=[...document.querySelectorAll('#toy button')];
+  buttons.forEach((b,j)=>b.classList.toggle('on',j===i));
+  release=setTimeout(()=>{state.key=null;buttons[i]?.classList.remove('on');},260);
+}
+const toggles={hero:['race','race','fold'],pcb:['spread','spread','join'],clock:['dusk','dusk','night'],drone:['fly','launch','land'],laser:['fast','scan','slow']};
+export function guideCard(site,state,now) {
+  const toy=$('#toy');toy.replaceChildren();
+  $('#card small').textContent=site.number?`✦  ${site.number}  /  10  ·  ${t('game.stars')}`:'∞  /  LUMEN PARK';
+  $('#card h2').textContent=name(site);$('#card p').textContent=t(site.summary??'game.heroText');
+  const add=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;toy.append(el);return el;};
+  const button=(title,action,cls='primary')=>{const el=add('button',title);el.className=cls;el.onclick=action;return el;};
+  const id=site.id;
+  if(toggles[id]) {
+    const [key,a,b]=toggles[id],label=()=>t('game.'+(state[key]?b:a));
+    const btn=button(label(),()=>{state[key]=!state[key];btn.textContent=label();});
+  } else if(id==='signal') {
+    const out=add('label'),plot=add('canvas'),input=add('input');
+    plot.width=500;plot.height=122;plot.style.width='100%';
+    input.type='range';input.min=initialKd;input.max=4;input.step=.1;input.value=state.kd??initialKd;
+    input.id='kd';out.htmlFor='kd';
+    input.oninput=()=>{
+      state.kd=Number(input.value);
+      const {samples,overshoot}=simulateResponse(state.kd);
+      out.textContent=`Kd ${state.kd.toFixed(1)}   ·   ${t('home.scopeOvershoot')} ${overshoot.toFixed(1)}%`;
+      const c=plot.getContext('2d');c.clearRect(0,0,500,122);c.fillStyle='#d0ccc188';c.fillRect(0,47,500,2);
+      c.strokeStyle='#d1ff54';c.lineWidth=3;c.beginPath();samples.forEach((v,i)=>c.lineTo(i*500/(samples.length-1),118-v*70));c.stroke();
+    };input.oninput();
+  } else if(id==='knowledge') {
+    const label=add('label',t('game.memo')),field=add('input'),out=add('output',state.entry??t('game.sample'));
+    field.maxLength=80;field.value=state.draft??'';field.placeholder=t('game.sample');field.id='entry';label.htmlFor='entry';
+    field.oninput=()=>{state.draft=field.value;};
+    button(t('game.save'),()=>{if(field.value.trim())out.textContent=state.entry=field.value.trim();});
+    button(t('game.remove'),()=>{out.textContent=state.entry=state.draft=field.value='';},'glass');
+  } else if(id==='ship') button(t('game.sonar'),()=>{state.pulse=now();});
+  else if(id==='culture')button(t('game.dye'),()=>{state.dye=(state.dye+1)%4;});
+  else if(id==='web')button(t('game.finale'),()=>{state.flight=now();});
+  else if(id==='piano'){
+    add('label',t('game.pianoPlay'));
+    Array.from('CDEFGAB',(letter,i)=>button(letter,()=>play(i,state),'ivory'));
+  }
+}

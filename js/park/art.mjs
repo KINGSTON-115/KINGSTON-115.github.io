@@ -1,0 +1,136 @@
+import * as T from 'three';
+export const tau = 2*Math.PI;
+export const vec = (x,y,z)=>new T.Vector3(x,y,z);
+export function random(seed) {
+  return ()=> (seed=Math.imul(16807,seed)>>>0)/4294967296;
+}
+export function group(parent,x=0,y=0,z=0,yaw=0) {
+  const g=new T.Group();g.position.set(x,y,z);g.rotation.y=yaw;parent.add(g);return g;
+}
+export function mesh(parent,shape,material,x=0,y=0,z=0,rx=0) {
+  const m=new T.Mesh(shape,material);m.position.set(x,y,z);m.rotation.x=rx;parent.add(m);return m;
+}
+export function paint(w,h,draw) {
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  draw(canvas.getContext('2d'),w,h);
+  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
+  return texture;
+}
+export function basic(map,options) {
+  return new T.MeshBasicMaterial({map,toneMapped:false,...options});
+}
+// Resize large prints before GPU upload. The 960px gallery thumbs are only
+// decoded in walking range; the full-resolution original is never a texture.
+export function print(url,max=1024,after) {
+  const map=new T.Texture();
+  map.colorSpace=T.SRGBColorSpace;map.anisotropy=2;
+  const image=new Image();image.decoding='async';
+  image.onload=()=>{
+    const scale=Math.min(1,max/Math.max(image.width,image.height));
+    const c=document.createElement('canvas');map.image=c;c.width=Math.round(image.width*scale);c.height=Math.round(image.height*scale);
+    c.getContext('2d').drawImage(image,0,0,c.width,c.height);map.needsUpdate=true;after?.();
+  };
+  image.src=url;return map;
+}
+export const sign=(parent,x,y,z,w,h,draw)=>mesh(parent,new T.PlaneGeometry(w,h),basic(paint(768,Math.round(768*h/w),draw)),x,y,z);
+export function updateSign(m,draw) {
+  const tex=m.material.map, c=tex.image;
+  draw(c.getContext('2d'),c.width,c.height);tex.needsUpdate=true;
+}
+const up=vec(0,1,0);
+// Bake repeated details into a few draw calls instead of one object per
+// flower, plank, lightbulb or balcony rail. Coordinates are local to parent.
+export function workshop(parent) {
+  const shapes={box:new T.BoxGeometry(),post:new T.CylinderGeometry(1,1,1,10),
+    cone:new T.ConeGeometry(1,1,8),leaf:new T.DodecahedronGeometry(1,0),
+    orb:new T.IcosahedronGeometry(1,0),circle:new T.CylinderGeometry(1,1,1,64)};
+  const buckets=new Map(), glow=[], tmp=new T.Object3D();
+  const matt=new T.MeshLambertMaterial({flatShading:true});
+  const light=new T.MeshBasicMaterial({toneMapped:false});
+  function add(kind,ink,x,y,z,w,h,d,ry=0,rx=0,rz=0) {
+    const lit=ink[0]==='!'; const key=kind+(lit?'!':'');
+    if(!buckets.has(key)) buckets.set(key,{kind,lit,items:[]});
+    tmp.position.set(x,y,z);tmp.scale.set(w,h,d);
+    if(ry?.isQuaternion) tmp.quaternion.copy(ry);else tmp.rotation.set(rx,ry,rz,'YXZ');
+    tmp.updateMatrix();buckets.get(key).items.push([tmp.matrix.clone(),new T.Color(lit?ink.slice(1):ink)]);
+  }
+  function rod(ink,r,a,b) {
+    const start=vec(...a),end=vec(...b),dir=end.clone().sub(start),mid=start.lerp(end,.5);
+    add('post',ink,mid.x,mid.y,mid.z,r,dir.length(),r,new T.Quaternion().setFromUnitVectors(up,dir.normalize()));
+  }
+  function bulb(x,y,z,r=.08,halo=r*10,color='#ffcd74') {
+    add('orb','!#fff5ca',x,y,z,r,r,r);glow.push([x,y,z,halo,color]);
+  }
+  function finish() {
+    for(const {kind,items,lit} of buckets.values()) {
+      const m=new T.InstancedMesh(shapes[kind],lit?light:matt,items.length);
+      items.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color);});parent.add(m);
+    }
+    if(glow.length) lights(parent,glow);
+  }
+  return {add,rod,bulb,finish};
+}
+export function lights(parent,points) {
+  const geo=new T.BufferGeometry(),coords=[],colors=[],sizes=[];
+  for(const [x,y,z,s,color] of points){coords.push(x,y,z);colors.push(...new T.Color(color).convertLinearToSRGB().toArray());sizes.push(s);}
+  geo.setAttribute('position',new T.Float32BufferAttribute(coords,3));
+  geo.setAttribute('ink',new T.Float32BufferAttribute(colors,3));
+  geo.setAttribute('diameter',new T.Float32BufferAttribute(sizes,1));
+  const material=new T.ShaderMaterial({transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+    uniforms:{height:{value:800}},vertexShader:`
+    attribute vec3 ink; attribute float diameter; varying vec3 tint; uniform float height;
+    void main(){vec4 p=modelViewMatrix*vec4(position,1.); tint=ink;
+      gl_PointSize=clamp(diameter*height*projectionMatrix[1][1]*.5/max(.1,-p.z),1.,220.);
+      gl_Position=projectionMatrix*p;gl_Position.z-=.06;}`,
+    fragmentShader:`varying vec3 tint;void main(){float a=max(0.,1.-length(gl_PointCoord-.5)*2.);
+      gl_FragColor=vec4(tint,a*a*a*.55+pow(a,15.)*.7);}`});
+  const pointsMesh=new T.Points(geo,material);parent.add(pointsMesh);
+  pointsMesh.onBeforeRender=r=>{material.uniforms.height.value=r.domElement.height;};return pointsMesh;
+}
+export function horizon(scene) {
+  const texture=print('assets/overture-valley.webp',2048);texture.colorSpace=T.NoColorSpace;
+
+  const dusk={value:0},time={value:0};
+  const sky=mesh(scene,new T.SphereGeometry(180,48,24),new T.ShaderMaterial({
+    side:T.BackSide,depthWrite:false,uniforms:{engraving:{value:texture},dusk},
+    vertexShader:`varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`uniform sampler2D engraving;uniform float dusk;varying vec3 pos;
+    void main(){vec3 v=normalize(pos);float a=atan(v.x,-v.z);float h=asin(v.y);
+      // Fold mirrored UVs before sampling, keeping derivatives continuous at +/- pi.
+      float u=.568+a*1.5/3.14159265+.5*sign(a)*smoothstep(2.35,3.14159265,abs(a));
+      vec3 ink=texture2D(engraving,vec2(1.-abs(mod(u,2.)-1.),.338+h*.93)).rgb;
+      vec3 sky=mix(vec3(.095,.24,.36),vec3(.018,.038,.105),smoothstep(.0,.88,h));
+      vec3 col=mix(sky,ink,1.-smoothstep(.38,.72,h));
+      col+=vec3(.08,.03,.12)*smoothstep(.0,.55,h);
+      col=mix(col,vec3(.94,.55,.35)*exp(-1.8*h)+col*.54,dusk*.83);
+      col=mix(vec3(.16,.27,.36),col,smoothstep(-.5,-.11,h));
+      float r=length(v-normalize(vec3(.48,.42,-1.)));
+      col+=vec3(1.,.56,.19)*(.36*exp(-r*5.)+.22*exp(-r*13.));
+      col=mix(col,vec3(1.,.93+v.y*.15,.50+v.y*.84),1.-smoothstep(.081,.083,r));
+      float line=pow(max(0.,cos((r-.09)*710.)),5.)*(1.-smoothstep(.09,.16,r))*step(.086,r);
+      col+=line*vec3(.36,.24,.12);gl_FragColor=vec4(col,1.);}`
+  }));sky.renderOrder=-10;
+  mesh(scene,new T.CircleGeometry(109,144),new T.ShaderMaterial({uniforms:{time,dusk},
+    vertexShader:`varying vec3 pos;void main(){vec4 p=modelMatrix*vec4(position,1.);pos=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+    fragmentShader:`varying vec3 pos;uniform float time;uniform float dusk;
+    float hash(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+    void main(){vec2 v=pos.xz-cameraPosition.xz;float d=length(v);vec2 p=pos.xz;
+      float a=sin(p.x*1.7+p.y*5.+time*.9)+sin(p.x*.9-p.y*9.+time*1.2);
+      float n=hash(floor(p*vec2(1.6,12.)+a*.38));float rip=smoothstep(.52,1.,n);
+      float light=pow(max(0.,dot(normalize(v),normalize(vec2(.48,-1.)))),28.);
+      vec3 col=mix(vec3(.025,.117,.166),vec3(.14,.41,.47),smoothstep(-2.,26.,d));
+      col+=vec3(.03,.09,.1)*(rip+.38*a)+vec3(.3,.65,.64)*smoothstep(1.78,2.,a)*(.2+rip);
+      col+=vec3(.99,.55,.23)*(light+.32*dusk)*(.15+1.2*rip);
+      // Soften subpixel glints and the remote horizon from a high gondola.
+      col=mix(col,vec3(.127,.296,.362),.52*smoothstep(18.,72.,d));
+      col=mix(col,vec3(.15,.22,.32),smoothstep(62.,138.,d));
+      gl_FragColor=vec4(col,1.);}`
+  }),0,-.54,0,-Math.PI/2);
+  const rng=random(671), stars=[];
+  for(let i=0;i<1100;i++) {
+    const a=tau*rng(),b=rng()*1.42+.1,r=106*Math.cos(b);
+    stars.push([Math.cos(a)*r,Math.sin(b)*106,Math.sin(a)*r,.45+rng()**5*1.4,'#ffefc2']);
+  }
+  lights(sky,stars);
+  return (camera,t,sunset)=>{sky.position.copy(camera.position);time.value=t;dusk.value=sunset;};
+}
