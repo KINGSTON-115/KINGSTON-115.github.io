@@ -39,7 +39,7 @@ test('both languages have matching placeholders and complete project details', (
 test('all published pages have the shared runtime, selectors and stable annotations', async () => {
   for (const [page, namespace] of [['index', 'home'], ['articles', 'archive'], ['gallery', 'gallery'], ['game', 'game']]) {
     const html = await readFile(new URL(`../${page}.html`, import.meta.url), 'utf8');
-    assert.match(html, /src="js\/i18n.min.js"/);
+    assert.equal(html.match(/src="js\/i18n\.min\.js(?:\?v=[a-f0-9]+)?"/g)?.length,1);
     assert.match(html, /data-language-picker role="group"/);
     assert.equal(localizeMarkup(html, namespace), html, `${page} must be stable across builds`);
     for (const match of html.matchAll(/data-i18n(?:-(?:aria-label|alt|title|placeholder|content))?="([^"]+)"/g)) {

@@ -138,14 +138,15 @@ export const projectDetails = {
             },
             portfolioSite: {
                 title: "个人网站开源系统",
-                tags: ["HTML5", "JavaScript", "TailwindCSS", "GSAP", "Open Source"],
+                tags: ["JavaScript", "Web Audio", "GSAP", "Open Source"],
                 content: `
                     <h3>1. 项目定位</h3>
                     <p>这是我独立开发并长期维护的个人网站开源项目，既是个人品牌展示窗口，也是项目归档、内容输出与视觉实验的统一载体。</p>
                     <h3>2. 设计与工程</h3>
-                    <p>整体采用 <strong>原生 HTML/CSS/JavaScript</strong> 构建，结合 TailwindCSS、GSAP 与 Lenis 实现轻量化页面结构、流畅滚动体验与赛博终端风格视觉语言，在保持高自由度的同时兼顾可维护性。</p>
-                    <h3>3. 开源定位</h3>
-                    <p>我将主页、项目案例、摄影内容与交互式模块整合为统一的信息架构，让它不仅是“展示页”，更是一个持续演化的公开作品集系统。</p>
+                    <p>我用 HTML、CSS 和 JavaScript 把十件作品串成一本可翻阅的画册。滚动页面时，上一幅画里的线条会勾出下一幅的轮廓。</p>
+                    <h3>3. 纯代码配乐《纸上潮汐》</h3>
+                    <p>点一下音符，浏览器就用 <strong>Web Audio</strong> 现场演奏这首原创曲子。琴音、拨弦和余响都由代码合成，没有录音采样。</p>
+                    <p>前一页的单片机电子琴用方波接过旋律。走到山水画廊，拨弦渐渐隐去。最后，纸飞机带着一串向上的泛音飞出画面。</p>
                     <h3>4. 访问入口</h3>
                     <p><a href="https://github.com/KINGSTON-115/KINGSTON-115.github.io" target="_blank" rel="noopener noreferrer" class="underline">查看 GitHub 仓库</a></p>
                 `

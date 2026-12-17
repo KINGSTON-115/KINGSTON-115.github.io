@@ -1,6 +1,7 @@
 import { overture, cloudMap } from './overture-markup.mjs';
 import { museum, lightbox } from './museum.mjs';
 import { assetUrl } from './asset-url.mjs';
+import { musicButton, musicCredit } from './music-markup.mjs';
 import { signature } from './charles-mark.mjs';
 import { irisPlate } from './iris-plate.mjs';
 import { initialResponse, pidPlot } from './pid-plot.mjs';
@@ -25,7 +26,7 @@ const projects = [
   ['ship', '07', 'AUTONOMOUS SYSTEMS', '北斗水质监测船', '从航向控制到远距离遥测，让嵌入式系统走进真实水域。', 'STM32 / BeiDou / LoRa', 'ship'],
   ['culture', '08', 'GENERATIVE CULTURE', '非遗文化 AIGC', '以 Stable Diffusion 与 LoRA 串联数据清洗、标注、模型微调和 Web 生成交互，展示生成式 AI 的应用实践。', 'Stable Diffusion / LoRA / Web', 'culture'],
   ['piano', '09', 'BACK TO THE BITS', '51 单片机电子琴', '中断、时序、频率。从寄存器出发，让代码发出声音。', 'C51 / PWM / Hardware', 'piano'],
-  ['portfolioSite', '10', 'DIGITAL PLAYGROUND', '你正在浏览的作品', '一个持续生长的数字空间，收集工程、影像与新的想法。', 'HTML / JavaScript / Motion', 'web'],
+  ['portfolioSite', '10', 'DIGITAL PLAYGROUND', '你正在浏览的作品', '从工程到影像，原创配乐《纸上潮汐》由纯代码实时演奏。', 'JavaScript / Web Audio / Motion', 'web'],
 ];
 
 function card([id, no, label, title, description, tags, kind], i) {
@@ -76,12 +77,12 @@ const html = `<!DOCTYPE html>
   <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/mobius.svg" as="image">
   <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="${assetUrl('css/home.css')}">
   <link rel="stylesheet" href="css/overture.css">
   <link rel="stylesheet" href="css/project-art.css">
   <link rel="stylesheet" href="css/atlas.css">
   <link rel="stylesheet" href="${assetUrl('css/museum.css')}">
-  <script src="js/i18n.min.js"></script>
+  <script src="${assetUrl('js/i18n.min.js')}"></script>
   <script src="${assetUrl('js/home.min.js')}" defer></script>
   <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </head>
@@ -93,7 +94,7 @@ const html = `<!DOCTYPE html>
       ${signature}
     </a>
     <nav class="desktop-nav" aria-label="主导航"><a href="#projects">作品 <span aria-hidden="true">01</span></a><a href="#awards"><l10n-text data-i18n="home.navAwards">荣誉</l10n-text> <span aria-hidden="true">02</span></a><a href="#gallery">影像 <span aria-hidden="true">03</span></a><a href="articles.html">文字 <span aria-hidden="true">04</span></a></nav>
-    <div class="nav-actions">${languagePicker()}<button class="motion-toggle" type="button" aria-pressed="false" aria-label="暂停装饰动效" title="暂停装饰动效"><span aria-hidden="true">Ⅱ</span></button><a class="nav-contact" href="#contact">LET’S TALK ${arrow}</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开导航菜单"><span></span><span></span></button></div>
+    <div class="nav-actions">${musicButton}${languagePicker()}<button class="motion-toggle" type="button" aria-pressed="false" aria-label="暂停装饰动效" title="暂停装饰动效"><span aria-hidden="true">Ⅱ</span></button><a class="nav-contact" href="#contact">LET’S TALK ${arrow}</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开导航菜单"><span></span><span></span></button></div>
     <nav id="mobile-menu" class="mobile-menu" aria-label="手机导航" hidden><a href="#projects">01 / 项目作品 ${arrow}</a><a href="#awards">02 / 荣誉记录 ${arrow}</a><a href="#gallery">03 / 摄影作品 ${arrow}</a><a href="articles.html">04 / 思考记录 ${arrow}</a><a href="#contact">05 / 联系我 ${arrow}</a></nav>
   </header>
   <main id="main">
@@ -229,10 +230,12 @@ const html = `<!DOCTYPE html>
         ${signature}
       </div>
     </div>
-    <div class="page-gutter"><div class="contact-bottom"><p>聊聊技术、项目，或任何有趣的事。<a href="mailto:liangchengchao16@gmail.com">liangchengchao16@gmail.com</a></p><div class="social-links"><a href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GITHUB ${arrow}</a><a href="https://space.bilibili.com/26031666" target="_blank" rel="noopener noreferrer">BILIBILI ${arrow}</a><a href="https://x.com/kingsto55984264" target="_blank" rel="noopener noreferrer">X ${arrow}</a><button type="button" data-copy="c877616326">微信 <span>c877616326</span></button><button type="button" data-copy="2877616326">QQ <span>2877616326</span></button></div></div><div class="footer-colophon eyebrow"><span data-i18n="home.credit" data-i18n-vars='{"year":${new Date().getFullYear()}}'>© ${new Date().getFullYear()} CHARLES / BUILT WITH CURIOSITY</span><div><a href="game.html">PLAY A LITTLE ↗</a><a href="https://sbti.fancc.de5.net/" target="_blank" rel="noopener noreferrer">MBTI ↗</a><span class="visitor-stats">VIEWS <span id="busuanzi_value_site_pv">—</span></span><a href="#about">BACK TO TOP ↑</a></div></div></div>
+    <div class="page-gutter"><div class="contact-bottom"><p>聊聊技术、项目，或任何有趣的事。<a href="mailto:liangchengchao16@gmail.com">liangchengchao16@gmail.com</a></p><div class="social-links"><a href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GITHUB ${arrow}</a><a href="https://space.bilibili.com/26031666" target="_blank" rel="noopener noreferrer">BILIBILI ${arrow}</a><a href="https://x.com/kingsto55984264" target="_blank" rel="noopener noreferrer">X ${arrow}</a><button type="button" data-copy="c877616326">微信 <span>c877616326</span></button><button type="button" data-copy="2877616326">QQ <span>2877616326</span></button></div></div>
+      ${musicCredit}
+      <div class="footer-colophon eyebrow"><span data-i18n="home.credit" data-i18n-vars='{"year":${new Date().getFullYear()}}'>© ${new Date().getFullYear()} CHARLES / BUILT WITH CURIOSITY</span><div><a href="game.html">PLAY A LITTLE ↗</a><a href="https://sbti.fancc.de5.net/" target="_blank" rel="noopener noreferrer">MBTI ↗</a><span class="visitor-stats">VIEWS <span id="busuanzi_value_site_pv">—</span></span><a href="#about">BACK TO TOP ↑</a></div></div></div>
   </footer>
   ${lightbox}
-  <dialog id="project-dialog" aria-labelledby="dialog-title"><div class="dialog-shell"><div class="dialog-top"><span class="eyebrow">PROJECT / FIELD NOTES</span>${languagePicker()}<button class="dialog-close" type="button" aria-label="关闭项目详情">✕</button></div><h2 id="dialog-title"></h2><div class="dialog-tags"></div><div class="detail-body dialog-body"></div><div class="dialog-bottom eyebrow">CHARLES / ENGINEERING & EXPLORATION</div></div></dialog>
+  <dialog id="project-dialog" aria-labelledby="dialog-title"><div class="dialog-shell"><div class="dialog-top"><span class="eyebrow">PROJECT / FIELD NOTES</span>${languagePicker()}${musicButton}<button class="dialog-close" type="button" aria-label="关闭项目详情">✕</button></div><h2 id="dialog-title"></h2><div class="dialog-tags"></div><div class="detail-body dialog-body"></div><div class="dialog-bottom eyebrow">CHARLES / ENGINEERING & EXPLORATION</div></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>`;

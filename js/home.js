@@ -1,5 +1,6 @@
 import { setupOverture } from './overture.mjs';
 import { setupMuseum } from './museum.mjs';
+import { setupSoundtrack } from './soundtrack.mjs';
 import { storyDepth, storyProgress } from './story-progress.mjs';
 import { setupAtlasMotion } from './atlas-motion.mjs';
 import { setupPrints } from './print-motion.mjs';
@@ -14,6 +15,7 @@ import { projectDetails } from './project-data.mjs';
 import { projectDetails as englishProjectDetails } from './project-data.en.mjs';
 
 const i18n = window.siteI18n;
+setupSoundtrack();
 const localizedProjects = () => i18n.language === 'en' ? englishProjectDetails : projectDetails;
 
 gsap.registerPlugin(ScrollTrigger);

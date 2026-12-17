@@ -3,6 +3,7 @@ import { hanging } from '../js/exhibition.mjs';
 import { languagePicker } from './i18n-markup.mjs';
 import { signature } from './charles-mark.mjs';
 import { assetUrl } from './asset-url.mjs';
+import { musicButton } from './music-markup.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../photos/gallery_manifest.json',import.meta.url)));
 const position = key => hanging.findIndex(([stem])=>stem===key);
@@ -73,7 +74,7 @@ export function museum(full=false) {
   </div>`;
 }
 export const lightbox = `<dialog class="photo-view" aria-labelledby="photo-title" data-lenis-prevent>
-  <div class="viewer-head">${languagePicker()}<button type="button" class="close-view" aria-label="" data-i18n-aria-label="gallery.close" autofocus>×</button></div>
+  <div class="viewer-head">${languagePicker()}${musicButton}<button type="button" class="close-view" aria-label="" data-i18n-aria-label="gallery.close" autofocus>×</button></div>
   <div class="viewer-image"><img alt=""></div>
   <div class="viewer-foot"><span id="photo-title" aria-live="polite"></span><a class="original" target="_blank" rel="noopener"><span data-i18n="gallery.original"></span> ↗</a><div class="stepper">${buttons}</div></div>
 </dialog>`;
@@ -98,15 +99,15 @@ export function galleryPage() {
   <link rel="icon" type="image/svg+xml" sizes="any" href="assets/charles.svg">
   <link rel="apple-touch-icon" href="assets/charles-touch.png">
   <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="${assetUrl('css/home.css')}">
   <link rel="stylesheet" href="${assetUrl('css/museum.css')}">
-  <script src="js/i18n.min.js"></script>
+  <script src="${assetUrl('js/i18n.min.js')}"></script>
   <script defer src="${assetUrl('js/gallery.min.js')}"></script>
 </head>
 <body class="gallery-page">
   <header class="museum-heading page-gutter">
     <a class="wordmark" href="index.html#gallery" aria-label="" data-i18n-aria-label="common.home">${signature}</a>
-    <h1 data-i18n="gallery.heading"></h1>${languagePicker()}
+    <h1 data-i18n="gallery.heading"></h1><div class="nav-actions">${musicButton}${languagePicker()}</div>
   </header>
   <main>
     ${museum(true)}

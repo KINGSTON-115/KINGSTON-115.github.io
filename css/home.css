@@ -37,6 +37,55 @@ html[lang="en"] .project-large h3 { overflow-wrap: anywhere; }
 .nav-contact span { color: var(--acid); }
 .motion-toggle { border: 1px solid var(--line); border-radius: 50%; width: 34px; height: 34px; display: grid; place-content: center; font-size: 11px; transition: border-color .3s; }
 .motion-toggle:hover { border-color: var(--acid); }
+.music-toggle:not([hidden]) {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  gap: 7px; height: 40px; padding: 0 12px; border-radius: 22px;
+  color: #f1d6a5; border: 1px solid #6e5941; background: #221f17;
+  transition: color .4s, border-color .4s, background .4s;
+}
+.music-toggle svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.music-toggle:hover { border-color: currentColor; }
+.music-toggle[aria-pressed="true"] { color: var(--acid); border-color: #859f42; background: #212914; }
+.sound-bars { display: flex; align-items: center; gap: 2px; height: 18px; }
+.sound-bars i { height: 3px; width: 1.5px; border-radius: 2px; background: currentColor; }
+.sound-bars i:nth-child(2) { height: 8px; }
+.sound-bars i:nth-child(3) { height: 13px; }
+.sound-bars i:nth-child(4) { height: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-paused) [aria-pressed="true"] .sound-bars i { height: 16px; transform: scaleY(var(--level,.25)); transition: transform .14s ease-out; }
+}
+.music-credit { display: flex; align-items: center; justify-content: center; gap: 16px; color: #efdcba; }
+.music-credit::before,.music-credit::after { content: ''; height: 1px; flex: 1; background: linear-gradient(90deg,var(--line),#79613e); }
+.music-credit::after { transform: scaleX(-1); }
+.music-credit > div { display: flex; gap: 14px; align-items: center; }
+.music-credit > div > span { font: italic 17px Georgia,serif; }
+html[lang="zh-CN"] .music-credit > div > span { font: 16px 'Songti SC','SimSun',serif; letter-spacing: .16em; }
+.music-credit small { font: 11px/1.6 'JetBrains Mono',monospace; color: #bbb7a8; }
+.music-credit + .footer-colophon { border-top: 0; }
+@media (max-width: 940px) {
+  .music-toggle:not([hidden]) { padding: 0 8px; gap: 4px; }
+  .site-header .nav-actions,.museum-heading .nav-actions { gap: 8px; }
+}
+@media (min-width: 761px) and (max-width: 880px) {
+  .site-header .desktop-nav { gap: 13px; }
+  .site-header .nav-contact { gap: 8px; }
+}
+@media (max-width: 660px) {
+  .music-credit { gap: 12px; }
+  .music-credit > div { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .music-credit small { font-size: clamp(9px,2.5vw,11px); }
+}
+@media (max-width: 420px) {
+  .nav-actions .language-picker button { min-width: 34px; padding: 5px; }
+  .site-header .nav-actions { gap: 6px; }
+  .site-header .music-toggle:not([hidden]) { padding: 0 6px; }
+}
+@media (max-width: 365px) {
+  .site-header { padding-inline: 12px; }
+  .site-header .nav-actions { gap: 4px; }
+  .site-header .wordmark { width: 25vw; }
+  .music-credit { gap: 7px; }
+}
 .menu-toggle { display: none; }
 .mobile-menu[hidden] { display: none; }
 .mobile-menu { position: absolute; top: 100%; left: 0; right: 0; background: var(--ink); padding: 12px var(--gutter) 24px; border-bottom: 1px solid var(--line); }

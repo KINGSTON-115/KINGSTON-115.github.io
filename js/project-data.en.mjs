@@ -85,11 +85,12 @@ export const projectDetails = {
   },
   portfolioSite: {
     title: 'Open-source personal portfolio',
-    tags: ['HTML5', 'JavaScript', 'TailwindCSS', 'GSAP', 'Open Source'],
+    tags: ['JavaScript', 'Web Audio', 'GSAP', 'Open Source'],
     content: `
       <h3>1. Purpose</h3><p>A personal website that I develop and maintain independently, bringing together my identity, project archive, writing and visual experiments.</p>
-      <h3>2. Design and engineering</h3><p>Built with <strong>native HTML, CSS and JavaScript</strong>, alongside TailwindCSS, GSAP and Lenis. Lightweight pages, smooth scrolling and terminal-inspired visuals balance creative freedom with maintainability.</p>
-      <h3>3. Open source</h3><p>The homepage, project studies, photography and interactive modules share one information architecture: an evolving, public portfolio.</p>
+      <h3>2. Design and engineering</h3><p>I used HTML, CSS and JavaScript to bind ten projects into a picture book. As you scroll, lines from one illustration trace the outline of the next.</p>
+      <h3>3. Tides on Paper · An original score in code</h3><p>Tap the music note to hear the browser perform the score with <strong>Web Audio</strong>. Code synthesizes every keystroke, plucked string and echo without recorded samples.</p>
+      <p>A soft square wave carries the melody on the 8051 keyboard page. The plucked strings recede in the landscape gallery. A rising cascade of harmonics follows the paper plane into the sky.</p>
       <h3>4. Repository</h3><p><a href="https://github.com/KINGSTON-115/KINGSTON-115.github.io" target="_blank" rel="noopener noreferrer">View on GitHub</a></p>`
   },
   robocom2025: {
