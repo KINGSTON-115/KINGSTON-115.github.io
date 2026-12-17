@@ -1,4 +1,3 @@
-import { proof } from '../js/print-press.mjs';
 import { museum, lightbox } from './museum.mjs';
 import { signature } from './charles-mark.mjs';
 import { irisPlate } from './iris-plate.mjs';
@@ -9,7 +8,7 @@ import { projectDetails } from '../js/project-data.mjs';
 import { localizeMarkup, languagePicker } from './i18n-markup.mjs';
 import { projectVisual } from './project-art.mjs';
 import { illustration, medal, ellipsis, lightFlight } from './atlas-markup.mjs';
-import { spreads } from './print-composition.mjs';
+import { plates } from './print-composition.mjs';
 import './build-mobius.mjs';
 import './build-test-track.mjs';
 
@@ -27,35 +26,23 @@ const projects = [
   ['portfolioSite', '10', 'DIGITAL PLAYGROUND', '你正在浏览的作品', '一个持续生长的数字空间，收集工程、影像与新的想法。', 'HTML / JavaScript / Motion', 'web'],
 ];
 
-const printImage = id => `<img src="assets/print-${id}.webp" width="2400" height="750" loading="lazy" decoding="async" alt="">`;
-const couriers = {
-  relay: '<path d="M-12 -12H1V1H-12ZM5 5H13V13H5ZM6 -13H11V-7H6Z"/>',
-  orbit: '<path d="M-21 1L5 -4L15 -18L18 -17L12 -4L24 -2V1L10 4L16 19L12 20L2 5L-21 3Z"/>',
-  valley: '<path d="M-20 9Q-17 -13 18 -13Q14 13 -20 9Z"/><path d="M-24 12L7 -6" stroke="#835023" stroke-width="1.8"/>',
-  loom: '<path d="M-9 8V-16L9 -21V1H6V-14L-6 -10V8Z"/><ellipse cx="-13" cy="9" rx="7" ry="5"/><ellipse cx="2" cy="3" rx="7" ry="5"/>',
-};
-function printPlate({ id, strand, color },side) {
-  return `${proof(id,side)}<div class="press-window"><div class="print-plate">${printImage(id)}
-    <svg viewBox="0 0 1600 500" preserveAspectRatio="none" focusable="false" fill="${color}">
-      <path d="${strand}" fill="none" stroke="${color}" stroke-width="3" pathLength="1" stroke-dasharray=".065 1" stroke-linecap="round"/>
-      <g><circle r="25" opacity=".12"/>${couriers[id]}</g>
-    </svg></div></div>`;
-}
-function card(kind, spread) {
-  const [id, no, label, title, description, tags] = projects.find(project => project[6] === kind);
+function card([id, no, label, title, description, tags, kind], i) {
+  const plate = plates[i];
+  if (kind !== plate.id) throw new Error(`Plate ${plate.id} is out of register with ${id}`);
   const featured = kind === 'signal';
-  const layout = featured ? 'project-featured' : spread ? 'project-large' : 'project-large project-finale';
-  const plateTitle = spread?.pair[0] === kind ? `<span class="print-title" data-i18n="${spread.title}"></span>` : '';
-  return `<details class="project-card ${layout}" id="project-${id}">
+  const layout = featured ? 'project-featured' : kind === 'web' ? 'project-large project-finale' : 'project-large';
+  return `<details class="project-card ${layout}" id="project-${id}" data-print="${kind}"${plate.left ? ' data-left' : ''} style="--tint:${plate.color}">
   <summary data-project="${id}" aria-haspopup="dialog">
-    ${spread ? '' : printImage('signal')}<div class="project-art art-${kind}" data-spatial="${kind}" aria-hidden="true">${spread ? printPlate(spread, spread.pair.indexOf(kind)) : ''}${projectVisual(kind)}${plateTitle}</div>
-    <div class="project-copy"><div class="eyebrow"><span>${no} / ${label}</span>${featured ? '<span class="star-badge">★ <span class="gh-stars">892</span> STARS</span>' : ''}</div><h3>${title}</h3><p>${description}</p><div class="project-bottom"><span>${tags}</span><span class="round-arrow" aria-hidden="true">↗</span></div></div>
+    <div class="panorama" aria-hidden="true"><img src="assets/print-${kind}.webp" width="2400" height="1200" loading="lazy" decoding="async" alt="">
+      <svg viewBox="0 0 1600 800" preserveAspectRatio="none" focusable="false"><defs><clipPath clipPathUnits="objectBoundingBox" id="cut-${kind}"><path transform="scale(.000625 .00125)"/></clipPath></defs><path class="cut-edge"/></svg>
+    </div>
+    <div class="project-art art-${kind}" data-spatial="${kind}" aria-hidden="true">${projectVisual(kind)}</div>
+    <div class="project-copy"><div class="eyebrow"><span>${no} / ${label}</span>${featured ? '<span class="star-badge">★ <span class="gh-stars">892</span> STARS</span>' : ''}</div><h3 id="plate-${kind}">${title}</h3><p>${description}</p><div class="project-bottom"><span>${tags}</span><span class="round-arrow" aria-hidden="true">↗</span></div></div>
   </summary><div class="project-fallback detail-body" data-project-content="${id}">${projectDetails[id].content}</div>
 </details>`;
 }
-const cards = [card('signal'), ...spreads.map(spread =>
-  `<div class="print-spread" data-print="${spread.id}">${spread.pair.map(kind => card(kind, spread)).join('')}</div>`
-), card('web')].join('\n');
+const cards = projects.map(card).join('\n');
+const index = plates.map(({id,icon}) => `<button type="button" aria-labelledby="plate-${id}"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="${icon}"/></svg></button>`).join('');
 
 const awards = [
   ['smartcar2024','2024','第十九届全国大学生智能车竞赛','STC 摄像头组 · 华南赛区','一等奖', 1],
@@ -198,7 +185,11 @@ const html = `<!DOCTYPE html>
     <section id="projects" class="work-section page-gutter section-space" aria-labelledby="work-title">
       <div class="work-folio eyebrow"><div class="work-folio-label"><i class="work-rule" aria-hidden="true"></i><span data-i18n="home.workLabel">01 / 精选作品</span></div><div class="folio-aside"><span data-i18n="home.workFields">软件 / 嵌入式 / AI 应用</span><a href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GitHub ${arrow}</a></div></div>
       <div class="section-heading"><div><h2 id="work-title">把想法，<br><span class="muted">做成作品。</span></h2></div><p>我写的程序，有的让车跑稳一点，<br>有的让同事少绕一步。<span class="section-count" data-i18n="home.workCount" data-i18n-vars='{"count":"${String(projects.length).padStart(2,'0')}"}'>${projects.length} PROJECTS ↘</span></p></div>
-      <div class="project-grid">${cards}</div>
+      <div class="project-grid" style="--total:${plates.length}"><div class="project-screen">
+        ${cards}
+        <svg class="metamorph" viewBox="0 0 1600 800" aria-hidden="true" focusable="false"></svg>
+        <nav class="plate-index" data-i18n-aria-label="home.printIndex" aria-label="作品索引">${index}</nav>
+      </div></div>
     </section>
     <section id="awards" class="awards-section" aria-labelledby="awards-title">
       <div class="atlas-head page-gutter">

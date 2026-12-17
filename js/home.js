@@ -1,7 +1,7 @@
 import { setupMuseum } from './museum.mjs';
 import { storyDepth, storyProgress } from './story-progress.mjs';
 import { setupAtlasMotion } from './atlas-motion.mjs';
-import { setupPrintLight } from './print-light.mjs';
+import { setupPrints } from './print-motion.mjs';
 import { setupWorkHandoff } from './work-handoff.mjs';
 import { setupIrisCut } from './iris-cut.mjs';
 import { setupKnowledgeDemo } from './knowledge-note.mjs';
@@ -202,7 +202,10 @@ function updateTrack() {
   spatialScenes?.setTrackProgress(track, scope === 1);
 }
 const visibleAnimations = new Set();
-const updatePrintLight = setupPrintLight(queueScrollUI);
+const updatePrints = setupPrints(queueScrollUI, top => {
+  if (lenis) lenis.scrollTo(top, { immediate: true });
+  else window.scrollTo({ top, behavior: 'instant' });
+});
 const updateAtlas = setupAtlasMotion();
 const preview = document.querySelector('.photo-view');
 const updateMuseum = setupMuseum({motion:motionEnabled, onModal:open=>{
@@ -216,7 +219,7 @@ function updateScrollUI() {
   scrollFrame = 0;
   const range = document.documentElement.scrollHeight - innerHeight;
   if (!dialog.open && !preview.open && !document.hidden) {
-    updatePrintLight(motionEnabled());
+    updatePrints(motionEnabled());
     updateAtlas(motionEnabled(),range-scrollY);
     updateMuseum(motionEnabled());
   }

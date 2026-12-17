@@ -10,7 +10,7 @@
 - 首屏使用横向「∞」形的半扭转三维莫比乌斯带，以石墨金属表面、荧光绿边缘、暖白刻线和轨道刻度呼应网站主题色；交叉处有真实前后距离，受限多轴转动保持无穷符号的辨识度。
 - 沿带面移动的光点在赛道上变成小车，赛道中线展开为可调的 PID 曲线。曲线峰值与下一幕的知识库节点只作视觉衔接。知识库的增删改演示仅在本页内存中运行，不连接阿里云。
 - 知识库文件夹的底边画出爱心，落在作品章节的横线上。最后一张作品卡在三维窗口里重现首屏和赛道，跟随滚动和语言切换。
-- 精选作品以响应曲线开场和收尾，中间八个项目共用四幅原创套色长图。桌面左右对开，手机分幅纵排。滚动时，铜箔逐路显影，表盘与日轮张开，山水沿地平线铺开，梭子交替织出经纬。反向滚动时可沿原路收回。
+- 精选作品由十幅独立版画组成。宽屏每次只展示一件，底部十个图标可直接定位。九次换景用 48 根刻线衔接：电路变成文件，纸页展开为时钟，指针转成桨叶，田垄里升起纸船。窄屏纵排，每张独立展开。暂停、减少动态或禁用脚本时，所有作品按文档顺序完整可读。
 - 荣誉、摄影、笔记与联系区沿用同一套版画。罗盘和山脊逐层展开，海鸥从奖章省略号飞向落日，取景框里的照片落在展墙上。长凳上的票根成为书签，书页折成纸飞机。暂停动效或启用系统减弱动态时保留完整静帧。
 - 十个作品均配有独立三维概念场景：多层控制响应、四层 PCB 分层、知识条目与云端同步、实体智能时钟、悬浮无人机、激光扫描台、监测船与水纹、起伏织物、立体电子琴与层叠网页；桌面指针移动改变相机视角，手机可自动播放。
 - 十个项目、四项竞赛经历、本地摄影预览和学习资源。PCB 与知识库项目分别呈现硬件设计验证、需求分析到软件交付的个人贡献。
@@ -30,7 +30,7 @@ python -m http.server 4173 --bind 127.0.0.1
 
 打开 http://127.0.0.1:4173 。只调整首页时可运行 `npm run build:home`。
 
-版画是随仓库发布的固定素材，日常构建不用重绘。修改版画或走线路径后，依次运行 `npm run build:prints` 和 `npm run build:home`，将有变动的 `assets/print-*.webp`、`assets/atlas-*.webp` 和配准坐标 `assets/atlas.json` 一同提交。每组双幅共用 1600 × 500 坐标系，走线应从左到右，依次穿过 x = 0、400、800、1200、1600 各一次。
+版画是随仓库发布的固定素材，日常构建不用重绘。修改版画或走线路径后，依次运行 `npm run build:prints` 和 `npm run build:home`，将有变动的 `assets/print-*.webp`、`assets/atlas-*.webp` 和配准坐标 `assets/atlas.json` 一同提交。只重绘十个项目可用 `npm run build:prints -- --projects`。每幅画采用 1600 × 800 坐标，主角中心交替位于 x = 1100 和 x = 500，导出 2400 × 1200 像素。
 
 运行 `node --test tests/*.test.mjs` 检查曲面几何、跨幅配准、章节衔接、交互示例和国际化。也可单独运行 `npm run test:i18n` 检查翻译完整性、变量匹配和静态构建稳定性。
 
@@ -40,8 +40,9 @@ python -m http.server 4173 --bind 127.0.0.1
 | --- | --- |
 | `scripts/build-home.mjs` | 首页结构、项目摘要、导航与页面文案 |
 | `scripts/project-art.mjs` | 十个作品的 SVG / CSS 回退插画，构建时生成 |
-| `scripts/print-composition.mjs` / `scripts/build-prints.mjs` | 跨幅配对与走线、定种子版画及纸纹的离线绘制 |
-| `js/print-press.mjs` / `js/print-light.mjs` | 套色遮罩、画幅进度与页边回环 |
+| `scripts/print-composition.mjs` / `scripts/build-prints.mjs` | 独幅构图与索引图标、定种子版画及纸纹的离线绘制 |
+| `js/print-press.mjs` / `js/print-motion.mjs` | 十种展开路径、单幕滚动进度与索引定位 |
+| `js/print-engraving.mjs` / `js/print-emblems.mjs` | 贯穿转场的刻线插值和九个纸雕图案 |
 | `scripts/print-ink.mjs` / `scripts/build-atlas.mjs` | 共用绘图工具和四幅收尾版画 |
 | `scripts/atlas-markup.mjs` / `css/atlas.css` / `js/atlas-motion.mjs` | 版画配准、奖章与星光省略号、票根、书页与纸飞机 |
 | `scripts/charles-mark.mjs` / `scripts/build-mark.mjs` | 导航栏与页脚使用同一幅手写签名；`npm run build:icons` 取首字母生成 SVG、PNG 和触屏图标 |

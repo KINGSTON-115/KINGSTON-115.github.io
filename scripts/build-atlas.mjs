@@ -1,4 +1,4 @@
-// The closing plates continue the palette of the four project spreads. Live
+// The closing plates continue the palette of the project prints. Live
 // foregrounds (the compass, focus marks and folded letter) are drawn in HTML.
 import { writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
