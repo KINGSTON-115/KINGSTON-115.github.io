@@ -29,28 +29,29 @@
   --unfold: 1;
   --moon-x: calc(var(--bay)*.52);
   --moon-r: min(1.97vw,calc(var(--wall)*.046));
-  position: absolute; inset: 7% 0 16%; overflow: hidden; pointer-events: none;
+  position: absolute; inset: 7% 0 16%; z-index: -1; overflow: hidden; pointer-events: none;
   opacity: calc(.74*var(--unfold));
   mask-image: linear-gradient(transparent,#000 20% 88%,#0009);
 }
-/* One 3840 × 520 scroll. In its opening view the centre of the dusk print
-   lies at x=960; on phones we see only the 660 units around it. */
+/* Both layers use the same horizontal scale and baseline. Crop the view,
+   never stretch the scroll to the wall. Phones see 660 units around x=960. */
 .river-hills,.river-bank {
   position: absolute; bottom: 0; left: 50%;
   width: clamp(266.667%,calc(var(--wall)*4.7),582%); max-width: none;
+  height: auto;
 }
 .river-hills {
-  height: 100%;
+  mask-image: linear-gradient(transparent,#000 14%);
   transform: translate(calc(-25% - 43%*var(--travel)),calc(8%*(1 - var(--unfold))));
 }
-.river-hills img { width: 100%; height: 100%; }
+.river-hills img { width: 100%; height: auto; }
 .river-hills::after {
-  content: ''; position: absolute; left: calc(25% + var(--moon-x)); top: 22%;
+  content: ''; position: absolute; left: calc(25% + var(--moon-x));
+  top: max(22%,calc(100% - var(--wall)*.6)); /* keep the moon below the cornice in landscape */
   width: calc(2*var(--moon-r)); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%,-50%);
   background: linear-gradient(#fff2be,#ffce78); box-shadow: 0 0 var(--moon-r) #ffd78766;
 }
 .river-bank {
-  height: 75%;
   transform: translate(calc(-25% - 55%*var(--travel)),calc(26%*(1 - var(--unfold))));
 }
 .handscroll::after {

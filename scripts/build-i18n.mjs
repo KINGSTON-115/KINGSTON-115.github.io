@@ -3,6 +3,7 @@ import { galleryPage } from './museum.mjs';
 import { build } from 'esbuild';
 import { localizeMarkup, languagePicker } from './i18n-markup.mjs';
 
+await build({ entryPoints: ['js/i18n.js','js/gallery.mjs'], bundle:true, minify:true, format:'iife', outdir:'js', entryNames:'[name].min', legalComments:'inline' });
 for (const [page, namespace] of [['articles', 'archive'], ['gallery', 'gallery'], ['game', 'game']]) {
   const path = new URL(`../${page}.html`, import.meta.url);
   let html = page === 'gallery' ? galleryPage() : await readFile(path, 'utf8');
@@ -13,5 +14,4 @@ for (const [page, namespace] of [['articles', 'archive'], ['gallery', 'gallery']
   }
   await writeFile(path, localizeMarkup(html, namespace));
 }
-await build({ entryPoints: ['js/i18n.js','js/gallery.mjs'], bundle:true, minify:true, format:'iife', outdir:'js', entryNames:'[name].min', legalComments:'inline' });
 console.log('Built shared Chinese/English translations for all four pages.');

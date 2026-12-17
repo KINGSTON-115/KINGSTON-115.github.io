@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { hanging } from '../js/exhibition.mjs';
 import { languagePicker } from './i18n-markup.mjs';
 import { signature } from './charles-mark.mjs';
+import { assetUrl } from './asset-url.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../photos/gallery_manifest.json',import.meta.url)));
 const position = key => hanging.findIndex(([stem])=>stem===key);
@@ -53,13 +54,14 @@ const admission = `<svg class="admission" aria-hidden="true" viewBox="0 0 70 114
 </svg>`;
 export function museum(full=false) {
   const room = full ? collection : collection.slice(0,7);
+  // Keep the rail first: an older stylesheet may not position the backdrop.
   return `${full ? '' : admission}<div class="museum" id="exhibition">
     <div class="hall">
+      <div class="photo-rail" tabindex="0" role="region" aria-label="" data-i18n-aria-label="home.railLabel">${room.map(hang).join('')}</div>
       <div class="handscroll" aria-hidden="true">
         <div class="river-hills"><img src="assets/scroll-hills.webp" width="5760" height="780" alt="" loading="lazy" decoding="async"></div>
         <img class="river-bank" src="assets/scroll-bank.webp" width="5760" height="585" alt="" loading="lazy" decoding="async">
       </div>
-      <div class="photo-rail" tabindex="0" role="region" aria-label="" data-i18n-aria-label="home.railLabel">${room.map(hang).join('')}</div>
       <div class="parquet" aria-hidden="true"></div>${bench}
     </div>
     <div class="gallery-controls page-gutter">
@@ -97,9 +99,9 @@ export function galleryPage() {
   <link rel="apple-touch-icon" href="assets/charles-touch.png">
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/home.css">
-  <link rel="stylesheet" href="css/museum.css">
+  <link rel="stylesheet" href="${assetUrl('css/museum.css')}">
   <script src="js/i18n.min.js"></script>
-  <script defer src="js/gallery.min.js"></script>
+  <script defer src="${assetUrl('js/gallery.min.js')}"></script>
 </head>
 <body class="gallery-page">
   <header class="museum-heading page-gutter">

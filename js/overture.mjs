@@ -52,6 +52,8 @@ export function strand(index,t,q,sea) {
 
 export function setupOverture(art) {
   const stage=art.querySelector('.overture');
+  // Cached pages without the opening plates must still initialize the gallery.
+  if (!stage) return { scroll() {}, tune() {} };
   const plates=[...stage.querySelectorAll('.opening-plate')];
   const seam=stage.querySelector('.opening-seam');
   const solar=stage.querySelector('.opening-sun');

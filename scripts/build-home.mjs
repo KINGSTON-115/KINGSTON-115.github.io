@@ -1,5 +1,6 @@
 import { overture, cloudMap } from './overture-markup.mjs';
 import { museum, lightbox } from './museum.mjs';
+import { assetUrl } from './asset-url.mjs';
 import { signature } from './charles-mark.mjs';
 import { irisPlate } from './iris-plate.mjs';
 import { initialResponse, pidPlot } from './pid-plot.mjs';
@@ -79,9 +80,9 @@ const html = `<!DOCTYPE html>
   <link rel="stylesheet" href="css/overture.css">
   <link rel="stylesheet" href="css/project-art.css">
   <link rel="stylesheet" href="css/atlas.css">
-  <link rel="stylesheet" href="css/museum.css">
+  <link rel="stylesheet" href="${assetUrl('css/museum.css')}">
   <script src="js/i18n.min.js"></script>
-  <script src="js/home.min.js" defer></script>
+  <script src="${assetUrl('js/home.min.js')}" defer></script>
   <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </head>
 <body>

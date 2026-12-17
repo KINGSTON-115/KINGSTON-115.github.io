@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { parse } from 'parse5';
 import { pageCurve, paperFaces, starPoint } from '../js/atlas-motion.mjs';
 import { messages } from '../js/locales.mjs';
+import { assetUrl } from '../scripts/asset-url.mjs';
 
 const file = path => new URL(`../${path}`,import.meta.url);
 const read = path => readFile(file(path),'utf8');
@@ -135,9 +136,20 @@ test('both sets of curved leaves share a spine and open into the static illustra
   });
 });
 
+test('each room loads the matching museum stylesheet and interaction bundle', async () => {
+  for (const [page,bundle] of [[home,'home'],[parse(await read('gallery.html')),'gallery']]) {
+    for (const [element,key,path] of [['link','href','css/museum.css'],['script','src',`js/${bundle}.min.js`]]) {
+      const urls = all(page,tag(element)).map(el=>attr(el,key)).filter(url=>url?.split('?')[0]===path);
+      assert.deepEqual(urls,[assetUrl(path)]);
+      assert.match(urls[0],/\?v=[0-9a-f]+$/);
+    }
+  }
+});
+
 test('both rooms share the same lazy, decorative handscroll with a transparent near bank', async () => {
   for (const page of [home,parse(await read('gallery.html'))]) {
     const [hall] = all(page,has('hall'));
+    assert.ok(has('photo-rail')(hall.childNodes.find(el=>el.tagName)), 'unpositioned scenery must not push photos out of the room');
     const [scroll] = all(hall,has('handscroll'));
     assert.equal(attr(scroll,'aria-hidden'),'true');
     const layers = all(scroll,tag('img'));

@@ -55,7 +55,7 @@ export function setupKnowledgeDemo(art, section, i18n) {
     announce(message);
     // A paper receipt travels along the local diagram only on a real action.
     if (entry.exists && !document.documentElement.classList.contains('motion-paused')) {
-      art.querySelector('.kb-transfer').animate([
+      art.querySelector('.kb-transfer')?.animate([
         { transform: 'translate(76px, 52px) scale(.3)', opacity: 0 },
         { transform: 'translate(135px, 39px) rotate(-16deg) scale(.65)', opacity: 1, offset: .23 },
         { transform: 'translate(220px, 18px) rotate(9deg) scale(.86)', opacity: 1 },

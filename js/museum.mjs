@@ -62,11 +62,11 @@ export function setupMuseum({ motion, onModal = ()=>{} }) {
     const x = rail.scrollLeft/width;
     // The two shores start at the same point behind Seaside dusk. Keep the
     // travel continuous through snap points and bounded for short selections.
-    if (motion()) {
+    if (landscape && motion()) {
       const travel = (x-1)/Math.max(10,visible.length-2);
       landscape.style.setProperty('--travel',Math.max(-.1,Math.min(1,travel)));
     }
-    landscape.style.setProperty('--unfold',ease((progress-.11)/.8));
+    landscape?.style.setProperty('--unfold',ease((progress-.11)/.8));
     current = Math.max(0,Math.min(visible.length-1,Math.round(x)));
     const status = `${number(current+1)} / ${number(visible.length)}`;
     if (count.textContent!==status) count.textContent=status;

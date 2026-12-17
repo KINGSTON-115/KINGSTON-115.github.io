@@ -34,7 +34,7 @@ export function setupPidScope(art, section, i18n, onResponse) {
     const kd = input.valueAsNumber;
     const response = kd === initialKd ? initial : simulateResponse(kd);
     points = responsePoints(response.samples);
-    wash.setAttribute('d', `${pathFor(points)}V${plotY(1)}H${plotX(0)}Z`);
+    wash?.setAttribute('d', `${pathFor(points)}V${plotY(1)}H${plotX(0)}Z`);
     onResponse(response.overshoot / initial.overshoot);
     gainValue.value = kd.toFixed(1);
     overshoot.nodeValue = response.overshoot.toFixed(1);
