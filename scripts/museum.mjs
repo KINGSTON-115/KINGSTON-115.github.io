@@ -54,7 +54,11 @@ const admission = `<svg class="admission" aria-hidden="true" viewBox="0 0 70 114
 export function museum(full=false) {
   const room = full ? collection : collection.slice(0,7);
   return `${full ? '' : admission}<div class="museum" id="exhibition">
-    <div class="hall"><div class="limewash" aria-hidden="true"></div>
+    <div class="hall">
+      <div class="handscroll" aria-hidden="true">
+        <div class="river-hills"><img src="assets/scroll-hills.webp" width="5760" height="780" alt="" loading="lazy" decoding="async"></div>
+        <img class="river-bank" src="assets/scroll-bank.webp" width="5760" height="585" alt="" loading="lazy" decoding="async">
+      </div>
       <div class="photo-rail" tabindex="0" role="region" aria-label="" data-i18n-aria-label="home.railLabel">${room.map(hang).join('')}</div>
       <div class="parquet" aria-hidden="true"></div>${bench}
     </div>

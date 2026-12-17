@@ -53,6 +53,16 @@ export function setupKnowledgeDemo(art, section, i18n) {
     showMode('view');
     render();
     announce(message);
+    // A paper receipt travels along the local diagram only on a real action.
+    if (entry.exists && !document.documentElement.classList.contains('motion-paused')) {
+      art.querySelector('.kb-transfer').animate([
+        { transform: 'translate(76px, 52px) scale(.3)', opacity: 0 },
+        { transform: 'translate(135px, 39px) rotate(-16deg) scale(.65)', opacity: 1, offset: .23 },
+        { transform: 'translate(220px, 18px) rotate(9deg) scale(.86)', opacity: 1 },
+        { transform: 'translate(284px, 40px) rotate(22deg) scale(.6)', opacity: 1, offset: .78 },
+        { transform: 'translate(342px, 57px) scale(.2)', opacity: 0 },
+      ], { duration: 780, easing: 'ease-in-out' });
+    }
     button(entry.exists ? 'edit' : 'add').focus({ preventScroll: true });
   }
   button('add').addEventListener('click', () => { if (entry.add()) finish('noteAdded'); });

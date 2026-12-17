@@ -8,6 +8,7 @@
 
 - 石墨黑、暖白与荧光绿的作品集版式，搭配本地 Syne / JetBrains Mono 字体。
 - 首屏使用横向「∞」形的半扭转三维莫比乌斯带，以石墨金属表面、荧光绿边缘、暖白刻线和轨道刻度呼应网站主题色；交叉处有真实前后距离，受限多轴转动保持无穷符号的辨识度。
+- 开篇的四幅背景是原创程序版画：星夜山谷、暮雨木桥、浮世绘海浪与云端藏书廊。在 1600 × 960 画幅上，日轮和 27 根金线随已有的三段滚动进度连续变形。移动端取近景，保留毛玻璃画板。海浪的金线只回应仿真超调量，曲线和数据仍来自 PID 模型。
 - 沿带面移动的光点在赛道上变成小车，赛道中线展开为可调的 PID 曲线。曲线峰值与下一幕的知识库节点只作视觉衔接。知识库的增删改演示仅在本页内存中运行，不连接阿里云。
 - 知识库文件夹的底边画出爱心，落在作品章节的横线上。最后一张作品卡在三维窗口里重现首屏和赛道，跟随滚动和语言切换。
 - 精选作品由十幅独立版画组成。宽屏每次只展示一件，底部十个图标可直接定位。九次换景用 48 根刻线衔接：电路变成文件，纸页展开为时钟，指针转成桨叶，田垄里升起纸船。窄屏纵排，每张独立展开。暂停、减少动态或禁用脚本时，所有作品按文档顺序完整可读。
@@ -30,7 +31,9 @@ python -m http.server 4173 --bind 127.0.0.1
 
 打开 http://127.0.0.1:4173 。只调整首页时可运行 `npm run build:home`。
 
-版画是随仓库发布的固定素材，日常构建不用重绘。修改版画或走线路径后，依次运行 `npm run build:prints` 和 `npm run build:home`，将有变动的 `assets/print-*.webp`、`assets/atlas-*.webp` 和配准坐标 `assets/atlas.json` 一同提交。只重绘十个项目可用 `npm run build:prints -- --projects`。每幅画采用 1600 × 800 坐标，主角中心交替位于 x = 1100 和 x = 500，导出 2400 × 1200 像素。
+版画是随仓库发布的固定素材，日常构建不用重绘。修改版画或走线路径后，依次运行 `npm run build:prints` 和 `npm run build:home`，将有变动的 `assets/overture-*.webp`、`assets/print-*.webp`、`assets/atlas-*.webp` 和配准坐标 `assets/atlas.json` 一同提交。只重绘十个项目可用 `npm run build:prints -- --projects`。每幅项目版画采用 1600 × 800 坐标，主角中心交替位于 x = 1100 和 x = 500，导出 2400 × 1200 像素。
+
+摄影展墙借鉴王希孟《千里江山图》的青绿设色和长卷布局，按画框间距重新绘制，并非原作扫描件。`npm run build:prints` 也会输出 `assets/scroll-hills.webp` 和 `assets/scroll-bank.webp`。两层共用 3840 × 520 画幅，近岸只保留下方 75%，月轮由 CSS 绘制以适配不同屏幕比例。
 
 运行 `node --test tests/*.test.mjs` 检查曲面几何、跨幅配准、章节衔接、交互示例和国际化。也可单独运行 `npm run test:i18n` 检查翻译完整性、变量匹配和静态构建稳定性。
 
@@ -40,6 +43,7 @@ python -m http.server 4173 --bind 127.0.0.1
 | --- | --- |
 | `scripts/build-home.mjs` | 首页结构、项目摘要、导航与页面文案 |
 | `scripts/project-art.mjs` | 十个作品的 SVG / CSS 回退插画，构建时生成 |
+| `scripts/build-overture.mjs` / `scripts/overture-markup.mjs` / `js/overture.mjs` / `css/overture.css` | 首屏及三个交互示例的四幅版画、层叠画面和连续转场 |
 | `scripts/print-composition.mjs` / `scripts/build-prints.mjs` | 独幅构图与索引图标、定种子版画及纸纹的离线绘制 |
 | `js/print-press.mjs` / `js/print-motion.mjs` | 十种展开路径、单幕滚动进度与索引定位 |
 | `js/print-engraving.mjs` / `js/print-emblems.mjs` | 贯穿转场的刻线插值和九个纸雕图案 |
@@ -63,6 +67,7 @@ python -m http.server 4173 --bind 127.0.0.1
 | `photos/gallery_code.txt` | 摄影原图列表 |
 | `js/exhibition.mjs` | 以不含扩展名的文件名排列作品、分类和双语展签。`IMG_5069` 对应首页日落转场 |
 | `scripts/museum.mjs` / `css/museum.css` | 共用展厅、展架与独立摄影页模板 |
+| `scripts/build-landscape.mjs` | 摄影展墙的远山、江面及松亭近岸两层手卷 |
 | `js/museum.mjs` / `js/gallery.mjs` | 取景框转场、聚光灯、横向浏览、筛选与原图预览 |
 | `scripts/build-thumbnails.mjs` | 生成 WebP 缩略图与摄影清单 |
 | `articles.html` / `gallery.html` / `game.html` | 文章、完整画廊与小游戏 |

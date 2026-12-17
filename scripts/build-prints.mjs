@@ -3,7 +3,9 @@ import sharp from 'sharp';
 import { writeFile } from 'node:fs/promises';
 import { plates } from './print-composition.mjs';
 import { n, many, rect, dot, fill, ink, line, group, move, wash, glow, haze, url, hatch, ring, defs, random, etchedCloud, birds, ridge, pine } from './print-ink.mjs';
+import { printOverture } from './build-overture.mjs';
 import { buildAtlas } from './build-atlas.mjs';
+import { printLandscape } from './build-landscape.mjs';
 
 const { abs, cos, sin, PI } = Math;
 const milk='#ffedcd', brass='#ebac68';
@@ -238,4 +240,8 @@ const tooth = Buffer.from(Array.from({ length: 160 * 160 }, () => (r()+r()) * 12
 const grain = await sharp(tooth, { raw: { width: 160, height: 160, channels: 1 } }).webp({ quality: 78 }).toBuffer();
 await writeFile(new URL('../assets/print-grain.webp', import.meta.url), grain);
 for(const plate of plates) await print(plate);
-if (!process.argv.includes('--projects')) await buildAtlas();
+if (!process.argv.includes('--projects')) {
+  await printOverture();
+  await buildAtlas();
+  await printLandscape();
+}

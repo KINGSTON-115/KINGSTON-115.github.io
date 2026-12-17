@@ -135,6 +135,24 @@ test('both sets of curved leaves share a spine and open into the static illustra
   });
 });
 
+test('both rooms share the same lazy, decorative handscroll with a transparent near bank', async () => {
+  for (const page of [home,parse(await read('gallery.html'))]) {
+    const [hall] = all(page,has('hall'));
+    const [scroll] = all(hall,has('handscroll'));
+    assert.equal(attr(scroll,'aria-hidden'),'true');
+    const layers = all(scroll,tag('img'));
+    assert.deepEqual(layers.map(el=>attr(el,'src')),['assets/scroll-hills.webp','assets/scroll-bank.webp']);
+    for (const [i,layer] of layers.entries()) {
+      assert.equal(attr(layer,'alt'),'');
+      assert.equal(attr(layer,'loading'),'lazy');
+      const {width,height,hasAlpha} = await sharp(await readFile(file(attr(layer,'src')))).metadata();
+      assert.deepEqual([width,height],['width','height'].map(k=>Number(attr(layer,k))));
+      assert.equal(height, i ? 585 : 780);
+      if (i) assert.equal(hasAlpha,true);
+    }
+  }
+});
+
 test('the room and index show the same originals, without fabricated camera data', async () => {
   const gallery = parse(await read('gallery.html'));
   const manifest = JSON.parse(await read('photos/gallery_manifest.json'));

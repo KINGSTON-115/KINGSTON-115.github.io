@@ -1,3 +1,4 @@
+import { setupOverture } from './overture.mjs';
 import { setupMuseum } from './museum.mjs';
 import { storyDepth, storyProgress } from './story-progress.mjs';
 import { setupAtlasMotion } from './atlas-motion.mjs';
@@ -162,11 +163,12 @@ const driveTitle = document.querySelector('#drive-title');
 const pidTitle = document.querySelector('#pid-title');
 const noteTitle = document.querySelector('#knowledge-title');
 const pidMetrics = document.querySelector('.pid-metrics');
-const setScopeBlend = setupPidScope(heroArt, document.querySelector('#pid-story'), i18n);
+const overture = setupOverture(heroArt);
+const setScopeBlend = setupPidScope(heroArt, document.querySelector('#pid-story'), i18n, overture.tune);
 const setIris = setupIrisCut(heroArt, document.querySelector('#pid-story'), queueScrollUI);
 setupKnowledgeDemo(heroArt, document.querySelector('#knowledge-story'), i18n);
 const setWorkHandoff = setupWorkHandoff(heroArt, document.querySelector('#projects'), queueScrollUI);
-let trackProgress = 0, scopeProgress = 0, noteProgress = 0, lastFold = -22;
+let trackProgress = -1, scopeProgress = 0, noteProgress = 0, lastFold = -22;
 function updateTrack() {
   const y = scrollY;
   const boardBottom = innerWidth <= 760 ? parseFloat(getComputedStyle(heroArt).top) + heroArt.offsetHeight : 0;
@@ -191,6 +193,7 @@ function updateTrack() {
   noteProgress = note;
   trackProgress = track; scopeProgress = scope;
   heroArt.style.setProperty('--track-blend', track.toFixed(3));
+  overture.scroll(track, scope, note);
   setScopeBlend(scope);
   heroArt.toggleAttribute('data-plotted', scope === 1);
   heroArt.style.setProperty('--note-blend', note.toFixed(3));
@@ -306,7 +309,9 @@ function configureMotion() {
     if (opening) {
       gsap.from('.title-line > span', { yPercent: 105, duration: 1.05, stagger: .11, ease: 'power4.out', clearProps: 'transform' });
       gsap.from('.hero-intro, .hero-description, .hero-actions', { y: 12, opacity: 0, duration: .7, stagger: .08, clearProps: 'transform,opacity', ease: 'power3.out' });
-      gsap.from('.hero-art', { opacity: 0, scale: .94, duration: 1.2, ease: 'power3.out', clearProps: 'transform,opacity' });
+      gsap.from('.overture', { opacity: .36, duration: 1.2, ease: 'power2.out', clearProps: 'opacity' });
+      gsap.from('.opening-sun', { translate: '0 42%', duration: 1.48, ease: 'power3.out', clearProps: 'translate' });
+      gsap.from('.art-guide, .hero-art .sculpture-parallax', { opacity: 0, scale: .84, duration: 1.24, ease: 'power3.out', clearProps: 'transform,opacity' });
     }
 
     const path = document.querySelector('.chart-after');

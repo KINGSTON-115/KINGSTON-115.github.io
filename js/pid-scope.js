@@ -1,9 +1,10 @@
 import { initialKd, trialKd, simulateResponse, responsePoints, pathFor, plotX, plotY } from './pid-response.mjs';
 import { createTrackTrace } from './story-progress.mjs';
 
-export function setupPidScope(art, section, i18n) {
+export function setupPidScope(art, section, i18n, onResponse) {
   const plot = art.querySelector('.pid-plot');
   const trace = plot.querySelector('.scope-trace');
+  const wash = plot.querySelector('.scope-wash');
   const peak = plot.querySelector('.scope-peak');
   const input = section.querySelector('#pid-gain');
   const gainValue = section.querySelector('.pid-gain-value');
@@ -33,6 +34,8 @@ export function setupPidScope(art, section, i18n) {
     const kd = input.valueAsNumber;
     const response = kd === initialKd ? initial : simulateResponse(kd);
     points = responsePoints(response.samples);
+    wash.setAttribute('d', `${pathFor(points)}V${plotY(1)}H${plotX(0)}Z`);
+    onResponse(response.overshoot / initial.overshoot);
     gainValue.value = kd.toFixed(1);
     overshoot.nodeValue = response.overshoot.toFixed(1);
     settling.nodeValue = response.settlingTime === null ? '>12' : response.settlingTime.toFixed(2);

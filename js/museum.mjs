@@ -39,6 +39,7 @@ function develop(section, dusk) {
 
 export function setupMuseum({ motion, onModal = ()=>{} }) {
   const hall = document.querySelector('.hall');
+  const landscape = hall.querySelector('.handscroll');
   const rail = hall.querySelector('.photo-rail');
   const cards = [...rail.querySelectorAll('.photo-card')];
   const dusk = rail.querySelector('[data-dusk]');
@@ -59,6 +60,13 @@ export function setupMuseum({ motion, onModal = ()=>{} }) {
     frame=0;
     if (!width) return;
     const x = rail.scrollLeft/width;
+    // The two shores start at the same point behind Seaside dusk. Keep the
+    // travel continuous through snap points and bounded for short selections.
+    if (motion()) {
+      const travel = (x-1)/Math.max(10,visible.length-2);
+      landscape.style.setProperty('--travel',Math.max(-.1,Math.min(1,travel)));
+    }
+    landscape.style.setProperty('--unfold',ease((progress-.11)/.8));
     current = Math.max(0,Math.min(visible.length-1,Math.round(x)));
     const status = `${number(current+1)} / ${number(visible.length)}`;
     if (count.textContent!==status) count.textContent=status;

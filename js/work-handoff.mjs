@@ -65,7 +65,7 @@ export function ruleFrame(t, source, dock, width) {
   const nib = 1 + ease(t, 0, .24) + 4 * ease(t, .21, .55) + ease(t, .59, .91) + ease(t, .89, 1);
   const tail = ease(t, 0, .22) + ease(t, .16, .47) + 4 * ease(t, .77, .95) + ease(t, .90, 1);
   return { ...trace(segments, tail, nib), glow: ease(t, 0, .15) * (1 - ease(t, .90, 1)),
-    ink: 1 - ease(t, 0, .34), label: ease(t, .91, 1) };
+    ink: 1 - ease(t, 0, .34), sky: 1 - ease(t, 0, .78), label: ease(t, .91, 1) };
 }
 
 // A tall viewport may show the folio while the iris is still opening.
@@ -95,7 +95,11 @@ export function setupWorkHandoff(art, work, invalidate) {
     art.toggleAttribute('data-edge-lifted', next === 'travel');
     work.toggleAttribute('data-receiving', next === 'before' || next === 'travel');
     if (next === 'before') work.style.setProperty('--arrival-label', '0');
-    if (next !== 'travel') art.style.setProperty('--sheet-ink', next === 'after' ? '0' : '1');
+    if (next !== 'travel') {
+      const ink = next === 'after' ? '0' : '1';
+      art.style.setProperty('--sheet-ink', ink);
+      art.style.setProperty('--sky-ink', ink);
+    }
   }
   return enabled => {
     if (!enabled) { setPhase('static'); return; }
@@ -106,6 +110,7 @@ export function setupWorkHandoff(art, work, invalidate) {
     const f = ruleFrame(t, from, dest, innerWidth);
     setPhase('travel');
     art.style.setProperty('--sheet-ink', f.ink.toFixed(3));
+    art.style.setProperty('--sky-ink', f.sky.toFixed(3));
     work.style.setProperty('--arrival-label', f.label.toFixed(3));
     stroke.setAttribute('d', f.d);
     pen.setAttribute('transform', `translate(${coords(f.point)})`);

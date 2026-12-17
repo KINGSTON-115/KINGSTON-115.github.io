@@ -47,7 +47,9 @@ export function setupIrisCut(art, scopeSection, invalidate) {
         y: (b.top + b.height / 2 - box.top) * h / box.height, r: b.width * .5 * w / box.width };
     };
     const f = irisFrame(progress, measure(peak), measure(node), w, h);
-    art.style.setProperty('--iris-window', `circle(${f.wipe.toFixed(2)}px at ${f.x.toFixed(2)}px ${f.y.toFixed(2)}px)`);
+    const mask = `${f.wipe.toFixed(2)}px at ${f.x.toFixed(2)}px ${f.y.toFixed(2)}px`;
+    art.style.setProperty('--iris-window', `circle(${mask})`);
+    art.style.setProperty('--iris-negative', `radial-gradient(circle ${mask}, transparent 99%, black 100%)`);
     art.style.setProperty('--iris-plate', f.plate.toFixed(3));
     carrier.setAttribute('transform', `translate(${f.x} ${f.y}) scale(${f.register / 100})`);
     dial.setAttribute('transform', `rotate(${f.rotation})`);

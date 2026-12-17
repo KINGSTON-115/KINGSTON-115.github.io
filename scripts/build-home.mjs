@@ -1,3 +1,4 @@
+import { overture, cloudMap } from './overture-markup.mjs';
 import { museum, lightbox } from './museum.mjs';
 import { signature } from './charles-mark.mjs';
 import { irisPlate } from './iris-plate.mjs';
@@ -75,6 +76,7 @@ const html = `<!DOCTYPE html>
   <link rel="preload" href="assets/mobius.svg" as="image">
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/overture.css">
   <link rel="stylesheet" href="css/project-art.css">
   <link rel="stylesheet" href="css/atlas.css">
   <link rel="stylesheet" href="css/museum.css">
@@ -103,6 +105,7 @@ const html = `<!DOCTYPE html>
           <div class="hero-actions"><a class="primary-button" href="#projects">探索我的作品 <span aria-hidden="true">↘</span></a><a class="text-link" href="#smartcar-story"><l10n-text data-i18n="home.driveCue">向下试车</l10n-text> <span aria-hidden="true">↓</span></a></div>
         </div>
         <div class="hero-art-column"><div class="hero-art" data-kb-entry role="img" data-i18n-aria-label="home.artLabel" aria-label="荧光绿边缘的横向无穷形莫比乌斯带">
+          ${overture()}
           <svg class="art-guide" aria-hidden="true" viewBox="0 0 600 600" focusable="false" fill="none">
             <path class="guide-axes" d="M6 300H594M300 23V577"/>
             <circle cx="300" cy="300" r="248"/><circle cx="300" cy="300" r="182" stroke-dasharray="2 5"/>
@@ -114,19 +117,11 @@ const html = `<!DOCTYPE html>
           </svg>
           <span class="art-coordinate coord-top"><span class="ribbon-caption" data-i18n="home.artCaption">持续探索</span><span class="track-caption" data-i18n="home.trackCaption">循迹示意</span><span class="pid-caption" data-i18n="home.scopeCaption">图 003 / 阶跃响应</span><span class="note-caption" data-i18n="home.noteCaption">图 004 / 知识条目</span></span>
           <div class="sculpture-parallax" data-spatial="hero"><div class="sculpture-float"><img class="signal-sculpture" src="assets/mobius.svg" width="600" height="600" data-i18n-alt="home.artAlt" alt="石墨色金属薄带形成横向无穷符号，荧光绿边缘在交叉处前后穿插" fetchpriority="high"></div><img class="track-poster" src="assets/test-track.svg" width="600" height="600" alt=""></div>
-          <div class="scope-layer">${pidPlot()}</div>
+          <div class="scope-layer">${pidPlot({ interactive: true })}</div>
           ${irisPlate()}
           <div class="kb-layer" aria-hidden="true"><div class="kb-board">
             <div class="kb-board-head"><span>KB / 01</span><span>ALIBABA CLOUD</span></div>
-            <svg class="kb-map" viewBox="0 0 420 124" fill="none" focusable="false" aria-hidden="true">
-              <path class="kb-route" d="M78 62H169L183 48H273L287 62H338" pathLength="1"/>
-              <g class="kb-folder"><path d="M28 37H53L61 45H98V88H28Z"/><path d="M25 52H102L95 88H32Z"/></g>
-              <line class="kb-folder-edge" x1="32" y1="88" x2="95" y2="88"/>
-              <g class="kb-row-lines" stroke="currentColor"><path d="M42 65H80M42 73H69"/></g>
-              <circle class="kb-junction" cx="218" cy="48" r="5" fill="var(--acid)"/>
-              <path class="kb-cloud" d="M316 83a18 18 0 0 1-1-36a28 28 0 0 1 53-4a20 20 0 1 1 4 40Z"/>
-              <path d="M337 64h17m-12-7l-7 7 7 7" stroke="currentColor" stroke-width="2"/>
-            </svg>
+            ${cloudMap()}
             <div class="kb-index"><span><span data-i18n="home.noteGroup">售后服务</span></span><span class="kb-total" data-i18n="home.noteCount" data-i18n-vars='{"count":1}'>1 条知识</span></div>
             <div class="kb-preview"><span class="kb-id">FAQ / 01</span><span class="kb-preview-title" data-i18n="home.noteQuestion">怎样联系售后？</span><span class="kb-stamp" data-i18n="home.noteSaved">本地已保存</span></div>
           </div></div>

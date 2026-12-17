@@ -2,7 +2,7 @@
    the floor and the visitor's bench stay put in the foreground. */
 .museum {
   --wall: clamp(488px,min(47vw,77svh),840px);
-  --bay: min(82vw,max(33.5vw,calc(var(--wall)*.71)));
+  --bay: min(82vw,max(35vw,calc(var(--wall)*.72)));
   --gold: #efd4a1;
   position: relative;
   color: #f7ecd7;
@@ -24,15 +24,44 @@
   position: absolute; inset: 0; z-index: 2;
   background: linear-gradient(90deg,#060b0bab,transparent 12% 88%,#060b0bab),linear-gradient(#10110f,transparent 8% 92%,#10110f);
 }
-.limewash {
-  position: absolute; inset: 4% 0 16%; pointer-events: none;
-  background: url('../assets/print-grain.webp'); opacity: .16; mix-blend-mode: soft-light;
-  mask-image: linear-gradient(transparent,#000 20%);
+.handscroll {
+  --travel: 0;
+  --unfold: 1;
+  --moon-x: calc(var(--bay)*.52);
+  --moon-r: min(1.97vw,calc(var(--wall)*.046));
+  position: absolute; inset: 7% 0 16%; overflow: hidden; pointer-events: none;
+  opacity: calc(.74*var(--unfold));
+  mask-image: linear-gradient(transparent,#000 20% 88%,#0009);
+}
+/* One 3840 × 520 scroll. In its opening view the centre of the dusk print
+   lies at x=960; on phones we see only the 660 units around it. */
+.river-hills,.river-bank {
+  position: absolute; bottom: 0; left: 50%;
+  width: clamp(266.667%,calc(var(--wall)*4.7),582%); max-width: none;
+}
+.river-hills {
+  height: 100%;
+  transform: translate(calc(-25% - 43%*var(--travel)),calc(8%*(1 - var(--unfold))));
+}
+.river-hills img { width: 100%; height: 100%; }
+.river-hills::after {
+  content: ''; position: absolute; left: calc(25% + var(--moon-x)); top: 22%;
+  width: calc(2*var(--moon-r)); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%,-50%);
+  background: linear-gradient(#fff2be,#ffce78); box-shadow: 0 0 var(--moon-r) #ffd78766;
+}
+.river-bank {
+  height: 75%;
+  transform: translate(calc(-25% - 55%*var(--travel)),calc(26%*(1 - var(--unfold))));
+}
+.handscroll::after {
+  content: ''; position: absolute; inset: 0; background: url('../assets/print-grain.webp');
+  opacity: .16; mix-blend-mode: soft-light;
 }
 .photo-rail {
   height: 100%; display: flex; align-items: stretch; position: relative;
   overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab;
+  background: linear-gradient(#10110f55 8%,transparent 25% 77%,#10110f35 84%,transparent 85%);
 }
 .photo-rail::-webkit-scrollbar { display: none; }
 .photo-rail::before,.photo-rail::after { flex: 0 0 calc((100% - var(--bay))/2); }
@@ -43,7 +72,7 @@
   --distance: 0;
   --bulb: 1;
   --shine: calc(var(--bulb)*(1 - var(--distance)*.56));
-  --print: min(calc(var(--bay)*.72),calc(var(--wall)*.412*var(--ratio)));
+  --print: min(calc(var(--bay)*.69),calc(var(--wall)*.412*var(--ratio)));
   --mat: clamp(15px,calc(var(--wall)*.037),36px);
   --wood: clamp(7px,calc(var(--wall)*.016),15px);
   display: block; position: relative; flex: 0 0 var(--bay); height: 100%;
@@ -52,7 +81,7 @@
 }
 .spot {
   position: absolute; inset: 8% -22% 3%; opacity: var(--shine);
-  background: radial-gradient(ellipse 49% 72% at 50% 46%,#ffdfa29e, #e6be7861 48%,transparent 92%);
+  background: radial-gradient(ellipse 45% 65% at 50% 39%,#ffdfa28c, #e6be7852 48%,transparent 92%);
   pointer-events: none;
 }
 .spot::before {
@@ -171,8 +200,9 @@ html:has(.photo-view[open]) { overflow: hidden; }
 .contact-sheet a:hover { color: #ffdc9f; }
 .gallery-return { justify-content: space-between; margin-top: 60px; padding-block: 38px; border-top: 1px solid #413d34; font-size: 14px; }
 @media (max-width: 760px) {
-  .museum { --wall: clamp(420px,110vw,570px); --bay: min(84vw,530px); }
-  .photo-card { --print: min(calc(var(--bay)*.77),calc(var(--wall)*.405*var(--ratio))); }
+  .museum { --wall: clamp(420px,126vw,570px); --bay: min(94vw,530px); }
+  .handscroll { --moon-x: calc(var(--bay)*.46); --moon-r: min(3.5vw,20px); }
+  .photo-card { --print: min(calc(var(--bay)*.66),calc(var(--wall)*.38*var(--ratio))); }
   .plaque { padding-block: 6px; }
   .bench { width: min(56vw,calc(var(--wall)*.52)); }
   .gallery-controls { gap: 12px; padding-block: 12px; }
