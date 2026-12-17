@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">纸上潮汐 · Tides on Paper</title>
+  <desc id="desc">月光下，开头四小节的旋律化作十颗星，沿着潮线依次亮起，最后一笔带着纸飞机飞向极光。</desc>
+  <style>
+    /* Four bars at dotted quarter = 54. No motion needed to read the plate. */
+    @media (prefers-reduced-motion: no-preference) {
+      .notes use { opacity: .57; animation: sound 8.88889s linear infinite; animation-delay: var(--at); }
+      .trail { animation: fly 8.88889s linear infinite; }
+      @keyframes sound {
+        0%, 100% { opacity: .57; }
+        1.8%, 3% { opacity: 1; filter: drop-shadow(0 0 6px #ffd362) brightness(1.45); }
+        16% { opacity: .57; filter: drop-shadow(0 0 0 transparent); }
+      }
+      @keyframes fly { to { stroke-dashoffset: -34; } }
+    }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#080f17"/><stop offset=".4" stop-color="#142e3c"/>
+      <stop offset=".73" stop-color="#438080"/><stop offset=".82" stop-color="#e6b775"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#447779"/><stop offset=".42" stop-color="#173943"/><stop offset="1" stop-color="#061519"/>
+    </linearGradient>
+    <linearGradient id="silk" x2=".8" y2="1">
+      <stop stop-color="#61c49d" stop-opacity="0"/><stop offset=".6" stop-color="#79dcc2" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#f0f6a9" stop-opacity=".68"/>
+    </linearGradient>
+    <linearGradient id="moon" x2="0" y2="1">
+      <stop stop-color="#fffad3"/><stop offset="1" stop-color="#ffba63"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#ffd881" stop-opacity=".85"/><stop offset=".45" stop-color="#ffbf64" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ffc977" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="etching" width="2" height="2" patternUnits="userSpaceOnUse">
+      <path d="M0 1h2" stroke="#a46532" stroke-width=".45"/>
+    </pattern>
+    <pattern id="stars" width="291" height="155" patternUnits="userSpaceOnUse">
+      <path stroke="#ffe7b9" stroke-width="1.7" stroke-linecap="round" opacity=".64" d="M23 70h.1M17 8h.1M144 41h.1M275 134h.1M214 67h.1M82 115h.1M248 83h.1M55 128h.1M152 98h.1M112 17h.1M267 35h.1M188 29h.1M24 93h.1M221 113h.1M72 55h.1M132 125h.1M126 74h.1M196 139h.1M95 33h.1M36 142h.1M15 116h.1M146 8h.1"/>
+      <path fill="none" stroke="#cbf9e1" stroke-width="1" stroke-dasharray="1 48 1 19 1 64 1 13 2 34" opacity=".51" d="M0 6L288 49L0 84L291 96L0 151L291 121L0 60L291 14"/>
+    </pattern>
+    <path id="spark" d="M-8 0Q-.8 -.8 0 -11Q.8 -.8 8 0Q.8 .8 0 11Q-.8 .8 -8 0" fill="#fff6c7"/>
+    <g id="note">
+      <circle r="23" fill="url(#halo)"/>
+      <circle r="8" fill="none" stroke="#ffd594" stroke-width=".9"/>
+      <use xlink:href="#spark" transform="scale(1.14)"/>
+    </g>
+    <path id="tide" d="M0 146Q66 108 139 153C193 186 208 151 240 120S273 65 296 65S352 71 380 98S413 137 436 153S470 171 492 175S569 222 604 175C616 159 621 138 632 120S692 42 744 76C761 87 779 93 800 98S834 118 856 120"/>
+    <path id="silkFold" d="M326 230C590 227 632 -90 797 76S961 294 1206 29"/>
+    <g id="rays"><use xlink:href="#silkFold"/><use y="3" xlink:href="#silkFold"/><use y="6" xlink:href="#silkFold"/><use y="9" xlink:href="#silkFold"/></g>
+    <path id="pine" d="M0 0l-7 30 4-2-9 26 6-4-8 22 11-5v12h6V67l12 5-8-23 5 4-9-25 4 3Z"/>
+    <g id="grove">
+      <use xlink:href="#pine" transform="translate(0 16) scale(.8)"/><use xlink:href="#pine" transform="translate(9 32) scale(.6)"/>
+      <use xlink:href="#pine" x="21"/><use xlink:href="#pine" transform="translate(39 24) scale(.73)"/>
+      <use xlink:href="#pine" transform="translate(54 6) scale(.95)"/><use xlink:href="#pine" transform="translate(69 22) scale(.75)"/>
+    </g>
+    <pattern id="ripples" width="197" height="34" patternUnits="userSpaceOnUse">
+      <path fill="none" stroke="#90c8b7" stroke-width=".7" opacity=".6" d="M24 12h36m12 4h48m34-2h20M0 3h47m65 4h10m9-6h16m9 5h41M3 17h27m57 4h13m33-3h38M60 3h33M11 23h60m17 5h53m20-5h21M2 29h17m5 2h22m14-4h22m64 5h33"/>
+    </pattern>
+    <g id="corner"><path d="M0 -7l6 7-6 7-6-7Z" fill="none" stroke="#fce1a1"/><use xlink:href="#spark" transform="scale(.45)"/></g>
+  </defs>
+  <rect width="1200" height="300" fill="url(#sky)"/>
+  <path fill="url(#silk)" d="M320 230C582 246 648 -92 805 79S950 314 1204 24V129C1112 203 957 -41 828 81S526 256 320 230"/>
+  <g fill="none" stroke="#ceffc9" stroke-width=".65" opacity=".29">
+    <use xlink:href="#rays"/><use xlink:href="#rays" y="12"/><use xlink:href="#rays" y="24"/><use xlink:href="#rays" y="36"/>
+  </g>
+  <rect width="1200" height="230" fill="url(#stars)"/>
+  <g transform="translate(142 97)">
+    <circle r="125" fill="url(#halo)"/>
+    <circle r="38" fill="url(#moon)"/><circle r="38" fill="url(#etching)"/>
+    <g fill="none" stroke="#ffdc9e" stroke-width=".7" opacity=".65">
+      <circle r="41"/><circle r="44"/><circle r="48"/><circle r="54"/><circle r="61" stroke-dasharray="1 4" stroke-width="6"/><circle r="68"/>
+    </g>
+  </g>
+  <use xlink:href="#spark" transform="translate(491 63) scale(.68)"/>
+  <use xlink:href="#spark" transform="translate(542 113) scale(.46)"/>
+  <use xlink:href="#spark" transform="translate(967 52) scale(.66)"/>
+  <use xlink:href="#spark" transform="translate(343 145) scale(.54)"/>
+  <path fill="#355966" stroke="#ffdd90" stroke-width=".7" d="M0 175L49 185L93 204L165 212L216 192L246 199L278 178L316 187L340 182L411 218L470 204L533 226L602 212L655 215L732 180L813 199L885 177L922 195L1013 160L1119 189L1200 150V250H0Z"/>
+  <path fill="#173d46" d="M0 164L53 193L76 186L125 220L159 213L220 223L280 199L309 205L358 185L390 211L457 208L524 228L646 221L724 207L761 214L853 181L937 205L1070 168L1200 143V250H0Z"/>
+  <path fill="#0c2830" d="M0 180L112 224L205 231L324 211L366 220L427 210L509 230L661 223L712 212L780 227L851 194L894 209L981 173L1086 199L1200 144V250H0Z"/>
+  <path fill="url(#sea)" d="M0 232H1200V300H0Z"/>
+  <path fill="url(#ripples)" d="M0 232H1200V300H0Z"/>
+  <path stroke="#ffda8f" stroke-width="1.1" d="M91 233h93m-68 3h71m-59 2h34m-47 2h60m-75 2h40m15 0h13m-42 3h33m-47 2h33m-25 2h48m-80 2h47m3 0h24m-39 4h28m-13 3h31m-53 3h37m-25 5h45m-39 5h20m-12 6h30"/>
+  <g fill="#081c21">
+    <path d="M698 263L845 242L977 225L1164 182L1200 200V276Z"/>
+    <use xlink:href="#grove" transform="translate(798 221) scale(.37)"/>
+    <use xlink:href="#grove" transform="translate(832 207) scale(.51)"/>
+    <use xlink:href="#grove" transform="translate(869 212) scale(.43)"/>
+    <use xlink:href="#grove" transform="translate(904 186) scale(.69)"/>
+    <use xlink:href="#grove" transform="translate(952 173) scale(.74)"/>
+    <use xlink:href="#grove" transform="translate(1007 157) scale(.92)"/>
+    <use xlink:href="#grove" transform="translate(1075 139) scale(1.1)"/>
+    <use xlink:href="#grove" transform="translate(1152 109) scale(1.5)"/>
+  </g>
+  <path fill="#071517" d="M622 300Q840 268 937 248T1200 208V300Z"/>
+  <g fill="none" stroke="#ffda91">
+    <use xlink:href="#tide" stroke-width="1.6"/>
+    <g opacity=".45"><use xlink:href="#tide" y="5"/><use xlink:href="#tide" y="10"/><use xlink:href="#tide" y="15"/><use xlink:href="#tide" y="20"/></g>
+    <path class="trail" d="M856 120C939 144 961 52 910 67C862 81 917 194 1028 107" stroke="#ffebb2" stroke-width="2" stroke-dasharray="10 7"/>
+  </g>
+  <!-- js/tides.mjs, score[0..1]. 28 units per eighth note, 11 per semitone. -->
+  <g class="notes">
+    <use xlink:href="#note" x="240" y="120" style="--at:0s"/>
+    <use xlink:href="#note" x="296" y="65" style="--at:.741s"/>
+    <use xlink:href="#note" x="380" y="98" style="--at:1.852s"/>
+    <use xlink:href="#note" x="436" y="153" style="--at:2.593s"/>
+    <use xlink:href="#note" x="492" y="175" style="--at:3.333s"/>
+    <use xlink:href="#note" x="604" y="175" style="--at:4.815s"/>
+    <use xlink:href="#note" x="632" y="120" style="--at:5.185s"/>
+    <use xlink:href="#note" x="744" y="76" style="--at:6.667s"/>
+    <use xlink:href="#note" x="800" y="98" style="--at:7.407s"/>
+    <use xlink:href="#note" x="856" y="120" style="--at:8.148s"/>
+  </g>
+  <!-- The four folded faces of paperFaces(1) in js/atlas-motion.mjs. -->
+  <g transform="translate(1057 96) rotate(-14) scale(.68)">
+    <path fill="#fff0b9" d="M-112-45L124-38L-44-4Z"/>
+    <path fill="#cc8b49" d="M-44-4L124-38L-43 73Z"/>
+    <path fill="#754b34" d="M-43 73L-22 6L124-38Z"/>
+    <path fill="#ffe097" d="M-22 6L124-38L28 76Z"/>
+    <path fill="none" stroke="#fff9d6" stroke-width="2" d="M-22 6L124-38L28 76L-22 6L-43 73L-44-4L-112-45L124-38L-44-4"/>
+    <path d="M-9 10L111-33L29 64M107-35L-42 5" fill="none" stroke="#ba894d"/>
+  </g>
+  <path d="M30 21H1170M30 279H1170M21 30V270M1179 30V270" stroke="#fce1a1" opacity=".65"/>
+  <use xlink:href="#corner" x="21" y="21"/><use xlink:href="#corner" x="1179" y="21"/>
+  <use xlink:href="#corner" x="21" y="279"/><use xlink:href="#corner" x="1179" y="279"/>
+</svg>

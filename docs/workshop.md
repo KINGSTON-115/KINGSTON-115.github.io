@@ -1,0 +1,78 @@
+[← Charles · 作品集](../README.md)　/　维护手册
+
+# 从源码到展厅
+
+网站由原生 HTML、CSS 和 JavaScript 构成，通过 GitHub Pages 发布。首页与摄影展使用独立样式；文章和小游戏使用 Tailwind。字体 Syne、JetBrains Mono 及前端库随站点一起发布。
+
+## 预览与构建
+
+只想看效果？在仓库根目录启动静态服务器即可，已有的 HTML、脚本包和图片都能直接使用。
+
+```sh
+python -m http.server 4173 --bind 127.0.0.1
+```
+
+本地入口：[中文首页](http://127.0.0.1:4173/?lang=zh) · [English](http://127.0.0.1:4173/?lang=en) · [摄影展](http://127.0.0.1:4173/gallery.html)
+
+要改源码，使用 Node.js 和 npm（本项目已在 Node.js 24 上验证）。首次运行 `npm ci`，然后按改动选择命令。完整命令见 [package.json](../package.json)。
+
+| 改了什么 | 在根目录运行 |
+| --- | --- |
+| 首页结构、项目、动效、配乐、摄影展或翻译 | `npm run build:home` |
+| 摄影原图或清单 | `npm run build:images`，再运行 `npm run build:home` |
+| 文章与小游戏的 Tailwind 样式 | `npm run build:css` |
+| 图标与签名 | `npm run build:icons`，再运行 `npm run build:home` |
+| 完整日常构建 | `npm run build`（依次处理缩略图、页面与脚本、Tailwind、图标） |
+| 检查翻译与静态页面 | `npm run test:i18n` |
+| 运行全部测试 | `node --test tests/*.test.mjs` |
+
+**先改源文件，再提交生成结果。** `index.html` 和 `gallery.html` 由模板生成，不要直接修改。`build:home` 还会处理文章与小游戏中的翻译标记，生成 `js/i18n.min.js`、`js/gallery.min.js`、`js/home.min.js`、`js/spatial.min.js` 和静态回退图。部分资源地址带有[内容哈希](../scripts/asset-url.mjs)，修改相关样式或脚本后要重新构建页面。提交前用 `git status --short` 核对改动。
+
+## 修改内容
+
+### 项目、荣誉与双语文案
+
+- [首页模板](../scripts/build-home.mjs) 管理章节、导航、项目顺序和卡片摘要。[中文详情](../js/project-data.mjs)与[英文详情](../js/project-data.en.mjs)使用相同的项目 ID，既供构建静态内容，也供弹窗读取。调整作品顺序时同步核对[版画顺序](../scripts/print-composition.mjs)。
+- [翻译目录](../js/locales.mjs)按稳定的键存放 `[中文, English, 可选的原始文案]`。新文案注册后由[构建脚本](../scripts/i18n-markup.mjs)匹配，也可以显式添加 `data-i18n="key"`。图标和文字混排时只标记文本所在的元素。动态更新请使用 `siteI18n.setText()` 或 `siteI18n.setAttribute()`。
+- [语言切换](../js/i18n.js)优先读取地址栏的 `?lang=zh` 或 `?lang=en`，其次是 `localStorage` 中的偏好，默认中文。同源标签页会同步语言。存储不可用时，站内链接继续传递语言参数。切换时应保留打开的项目、文章筛选和游戏状态。
+- [手写签名](../scripts/charles-mark.mjs)供导航和页脚共用。[图标脚本](../scripts/build-mark.mjs)只截取首字母 C，生成浏览器标签页和触屏图标。
+
+### 增添一张照片
+
+1. 将原图放入 [photos](../photos/)，在[原图清单](../photos/gallery_code.txt)中另起一行，写入相对于仓库根目录的路径，例如 `photos/IMG_5069.JPG`。路径大小写要与文件一致，不同照片不能共用同一文件名主干。
+2. 在[布展清单](../js/exhibition.mjs)的 `hanging` 中按展示顺序登记 `[文件名主干, 分类, 中文展签, 英文展签]`。分类为 `coast`、`city` 或 `life`。首页只取前七幅；第二幅 `IMG_5069` 对应海边日落的取景框转场，替换它时需一并调整转场与[测试](../tests/atlas.test.mjs)。
+3. 运行 `npm run build:images` 和 `npm run build:home`。[缩略图脚本](../scripts/build-thumbnails.mjs)按原比例生成 WebP 与 `photos/gallery_manifest.json`。核对首页、完整展厅、分类、双语展签和原图链接，连同原图、缩略图和生成文件一起提交。
+
+展厅的[模板](../scripts/museum.mjs)与[布局](../css/museum.css)由首页和摄影页共用。[展墙交互](../js/museum.mjs)负责取景框、灯光和横向浏览；[摄影页](../js/gallery.mjs)处理独立展厅的筛选等操作。支持触摸、拖动、方向键和近看原图。禁用脚本后仍可横向滚动，点击照片直接打开原图。
+
+## 看懂一幅画怎样变成下一幅
+
+| 场景 | 绘制与交互 |
+| --- | --- |
+| 星夜、木桥、海浪、藏书廊 | [底画](../scripts/build-overture.mjs)与[叠层](../scripts/overture-markup.mjs)共用 1600 × 960 坐标系。[转场](../js/overture.mjs)让日轮和 27 根金线跨越四幕；[样式](../css/overture.css)控制手机近景与毛玻璃画板。 |
+| 莫比乌斯带与赛道 | [曲面几何](../js/mobius-geometry.mjs)同时用于三维模型与[静态投影](../scripts/build-mobius.mjs)。载入前或 WebGL 不可用时显示[回退插画](../assets/mobius.svg)。 |
+| 调参与知识库 | [PID 模型](../js/pid-response.mjs)产生曲线和指标，海浪的金线只呼应超调量。[圆形转场](../js/iris-cut.mjs)只连接画面，不传递数据。[知识库演示](../js/knowledge-note.mjs)只在页面内存里增删改一条虚构的问答，不访问阿里云。 |
+| 文件夹与爱心 | [滚动进度](../js/story-progress.mjs)考虑标题、调参结果和手机吸顶区域；[一笔画](../js/work-handoff.mjs)从文件夹底边出发，最终落在作品区横线上。 |
+| 十幅项目版画 | [展开路径](../js/print-press.mjs)与[滚动定位](../js/print-motion.mjs)让宽屏一次呈现一幅，窄屏按文档顺序展开。九次换景通过 [48 根刻线](../js/print-engraving.mjs)在[纸雕图案](../js/print-emblems.mjs)之间变形。 |
+| 山巅与海岸、书页与极光 | [绘图工具](../scripts/print-ink.mjs)和[收尾版画](../scripts/build-atlas.mjs)生成分层底画。[叠层模板](../scripts/atlas-markup.mjs)、[样式](../css/atlas.css)与[运动轨迹](../js/atlas-motion.mjs)接续奖章、海鸥、票根、翻页与纸飞机。 |
+
+### 重绘版画
+
+日常构建直接使用已提交的底画，不需要重绘。修改绘图脚本或图层配准后运行：
+
+```sh
+npm run build:prints
+npm run build:home
+```
+
+- 只重绘十幅项目画和纸纹，可用 `npm run build:prints -- --projects` 代替第一条命令。[项目版画](../scripts/build-prints.mjs)采用 1600 × 800 坐标，主体中心交替位于 x = 1100 和 x = 500，输出 2400 × 1200 像素。
+- [摄影展墙](../scripts/build-landscape.mjs)借鉴王希孟《千里江山图》的青绿设色与长卷布局，按展墙重新绘制，并非原作扫描。远山和近岸共用 3840 × 520 画幅，近岸只保留下方 75%。两层沿底边对齐，窄屏裁取局部而不压缩长卷，月轮由 CSS 单独绘制。
+- 一并提交有变化的 `assets/overture-*.webp`、`assets/print-*.webp`、`assets/atlas-*.webp`、[图层坐标](../assets/atlas.json)、`assets/scroll-hills.webp` 和 `assets/scroll-bank.webp`。README 的[封面与插图](readme/)独立存放，不参与网站构建。
+
+## 配乐与渲染
+
+**《纸上潮汐》** 的[乐谱](../js/tides.mjs)按两小节一行记录旋律与和声，附点四分音符每分钟 54 拍。[合成器](../js/ensemble.mjs)实时产生音色和混响，不请求录音。[场景调度](../js/soundtrack.mjs)使用音频时钟安排乐句，按阅读位置切换七套配器。播放由访客点击音符开启。README 的[星图](readme/tides.svg)用横坐标表示发音时间、纵坐标表示音高，取自乐谱前两行；它只展示旋律，不播放声音。
+
+**三维与静态回退。** [首页逻辑](../js/home.js)和[布局](../css/home.css)负责动效、菜单和弹窗。GSAP、Lenis 和 Three.js 在本地打包。[三维模型](../js/spatial-models.js)是作品概念图，具体实现见各项目详情。[渲染器](../js/spatial-scenes.js)延后加载并共享一个 WebGL 上下文，只为可见场景创建模型，手机端限制分辨率与帧率。离开视口、打开详情或切到后台时停止渲染。
+
+发布前检查宽屏与窄屏、中英文、暂停动效和系统「减少动态效果」。暂停时保留静帧。WebGL 不可用、上下文丢失或三维脚本加载失败时，仍有 [SVG 插画](../scripts/project-art.mjs)和[对应样式](../css/project-art.css)。关闭 JavaScript 后，应能阅读中文页面并通过原生 `details` 展开项目。GitHub Stars 与访问计数加载失败不应影响浏览。
