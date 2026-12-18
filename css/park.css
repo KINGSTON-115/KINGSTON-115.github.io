@@ -458,7 +458,7 @@ body:not([data-film]) #here svg+svg,[data-film] #here svg:first-child,[data-film
 }
 /* XI · the brass rail stays clear of the work surface. */
 #map-studio{color:#ffd694}
-[data-studio] #hud :is(#calling-card,#rise){position:fixed;right:var(--safe);bottom:6vh;min-height:42px;font-size:13px;gap:8px}
+[data-studio] #hud :is(#armchair,#calling-card,#rise){position:fixed;right:var(--safe);bottom:6vh;min-height:42px;font-size:13px;gap:8px}
 [data-studio] #hud #calling-card{bottom:calc(6vh + 52px);color:#ffe1a7}
 [data-studio] #use{color:#ffe9ba;background:#2c1c1bd9;border-color:#e9b271;padding-inline:18px}
 [data-studio] #use kbd{background:#ffd190}
@@ -468,7 +468,7 @@ body:not([data-film]) #here svg+svg,[data-film] #here svg:first-child,[data-film
 #postcard:has(#studio-links:not([hidden])) img{max-height:calc(100% - 125px)}
 #postcard #studio-links{display:flex;gap:12px}#postcard #studio-links a{color:#ffd790;padding:0 12px}
 @media(pointer:coarse),(hover:none),(max-width:890px){
-  [data-studio] #hud :is(#calling-card,#rise){top:max(80px,calc(env(safe-area-inset-top) + 60px));bottom:auto;font-size:12px;min-height:38px;padding:0 12px}
+  [data-studio] #hud :is(#armchair,#calling-card,#rise){top:max(80px,calc(env(safe-area-inset-top) + 60px));bottom:auto;font-size:12px;min-height:38px;padding:0 12px}
   [data-studio] #hud #calling-card{top:max(127px,calc(env(safe-area-inset-top) + 107px));bottom:auto}
   [data-studio] #hud #studio-note{font-size:12px;max-width:56vw;line-height:1.42;bottom:calc(6vh + 50px);padding:5px 11px}
 }
@@ -503,3 +503,24 @@ body:not([data-film]) #here svg+svg,[data-film] #here svg:first-child,[data-film
 }
 @media (max-height:530px){[data-harbor] #hud #wayfinder,[data-harbor] #rise{top:61px}}
 @media (max-width:580px) and (orientation:portrait){[data-harbor] #hud #wayfinder{top:174px;max-width:88vw}}
+/* The window chair. Let the controls go dark, not the reading lamp. */
+[data-studio] #hud #armchair{bottom:calc(6vh + 104px);color:#ffd698}
+[data-reading] #hud :is(#aim,#swipe,#pad){display:none!important}
+[data-reading] #here small svg{display:none}
+[data-reading][data-mode=play] :is(header,#hud){transition:opacity .26s}
+[data-reading][data-hushed][data-mode=play] :is(header,#hud){opacity:0;transition-duration:1.3s}
+[data-reading][data-hushed][data-mode=play] :is(header,#hud) *{pointer-events:none!important}
+@media(pointer:coarse),(hover:none),(max-width:890px){
+  [data-studio] #hud #armchair{top:max(174px,calc(env(safe-area-inset-top) + 154px));bottom:auto}
+}
+@media(max-height:530px){[data-studio] #hud #armchair{top:149px;bottom:auto}}
+#letter{overflow:auto;align-items:safe center;background:#0a172381;backdrop-filter:blur(8px)}
+#letter>div{position:relative;background:radial-gradient(ellipse at 24% 4%,#fff6dd,#f8dfaf 88%);color:#432721;border-radius:4px;box-shadow:0 32px 80px #1a0d0daa;outline:1px solid #b59158;outline-offset:-10px;padding:clamp(24px,4vw,50px);width:min(540px,97vw)}
+#letter small{display:flex;align-items:center;color:#97502e;letter-spacing:.08em;gap:7px}#letter small svg{fill:currentColor;width:15px}
+#letter h2{font:400 clamp(24px,3.1vw,38px)/1.4 var(--song);margin:20px 0 12px}
+#letter textarea{display:block;width:100%;resize:none;font:17px/32px var(--song);color:#1b4142;user-select:text;-webkit-user-select:text;border:none;background:repeating-linear-gradient(transparent 0 31px,#66402440 31px 32px);padding:0;outline-color:#a96229;max-height:38dvh;border-radius:0}
+#letter p{margin:19px 0 0;font-size:12px;color:#80513b}#letter #letter-error{color:#982c1c}
+#letter footer{pointer-events:auto;position:static;margin-top:28px;color:#814129;font-size:13px;letter-spacing:0;flex-wrap:wrap}
+#letter button{min-height:40px;outline-color:#743429}#letter #seal{background:#9b3625;border:1px solid #7f291b;color:#fff3cd;padding:0 16px;border-radius:40px;box-shadow:inset 0 0 0 3px #ac4929}
+#letter #seal svg{width:15px;fill:#ffda98}
+@media(max-height:550px){#letter>div{padding:21px 30px}#letter h2{margin:6px 0}#letter textarea{max-height:26dvh}#letter p,#letter footer{margin-top:10px}}

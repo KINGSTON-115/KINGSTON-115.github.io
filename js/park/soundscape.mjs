@@ -1,3 +1,4 @@
+import {weatherAt} from './evening.mjs';
 import {aboard} from './tideway.mjs';
 import {survey} from './phenology.mjs';
 import {onFilm} from '../exhibition.mjs';
@@ -75,7 +76,7 @@ function instruments(ctx){
 }
 export function soundscape(){
   let ctx,fx,last=-1,phase,stepAt=0,bellAt=0,failed=false,muted=false;
-  let lastCall,reply,birdAt=0,paw,kick,heard,whale,clicked,blossom,chord,rail;
+  let chimeAt,petAt,lastCall,reply,birdAt=0,paw,kick,heard,whale,clicked,blossom,chord,rail;
   return (state,p,mode,stride,t)=>{
     if(failed)return;
     const audio=state.music?.();
@@ -109,10 +110,11 @@ export function soundscape(){
         whale=v.whale;if(v.age-whale.start<.65)fx.song();
       }
       const wind=state.drone||p.air||v?.count<4 ? .24 : p.realm==='gold' ? .22 : .09;
-      set(fx.wind.gain,outside?gust*wind:0);
+      set(fx.wind.gain,outside?gust*wind*(state.study?.seat ? .18 : 1):0);
       set(fx.wind.filter.frequency,300+gust*190);
       set(fx.wind.pan,.42*Math.sin(now*.42));
-      set(fx.rain.gain,outside&&park ? .16*state.sky.rain : 0);
+      const wet=state.study?weatherAt(state.study,t).rain:park?state.sky.rain:0;
+      set(fx.rain.gain,outside ? .16*wet : 0);set(fx.rain.filter.frequency,state.study?1840:3600);
       if(playing&&state.cat&&t-state.cat.yarn.kick<.2&&kick!==state.cat.yarn.kick){
         kick=state.cat.yarn.kick;fx.bell(523.25,.13);
       }
@@ -136,6 +138,12 @@ export function soundscape(){
       }
       if(playing&&state.study){
         const room=state.study,stamp=Math.max(room.turn,room.run??0,room.flipped,room.change);
+        if(room.seat){
+          const bell=Math.max(room.seat.since,room.changed);
+          if(bell!==chimeAt&&t-bell<.5){chimeAt=bell;fx.bell([392,493.88,659.25][room.weather],-.27);}
+          const pet=Math.max(room.seat.call??-10,room.seat.pet);
+          if(pet!==petAt&&t-pet<.5){petAt=pet;fx.bell(987.77,.29);}
+        }
         if(room.focus&&clicked!==stamp){
           clicked=stamp;fx.bell(room.focus.key==='bench'?392:room.focus.key==='catalog'?523.25:659.25,.16);
         }

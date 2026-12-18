@@ -6,6 +6,7 @@ import { atStop,stationView,departures,legs,depart,advanceTrip,arrive,mist } fro
 import {catStart,moments,prowl,spool,bat,borrow,giveBack,subject,withinReach,poseFor,developMoment} from './park/cat-trail.mjs';
 import { postcard,exposure,ticket,catAlbum } from './park/postcard.mjs';
 import { castOff,launchSite,afloat,busy,advanceVoyage,signal } from './park/navigation.mjs';
+import { byChair,forecasts,nights,settle,standUp,changeNight,beckon,readLetter,sealLetter } from './park/evening.mjs';
 import { doorPose,printPose,facingPrint,spot,station,stations,studyFloor,openStudy,sitDown,revise,reroute,reveal,pinned,pinChart } from './park/study.mjs';
 import { callingCard } from './park/calling-card.mjs';
 import { aboard,dawnRun,bells,quayStart,railTime,rideX,walkPier,nextBell,developingFrame,prompt as harborPrompt,strike } from './park/tideway.mjs';
@@ -54,7 +55,7 @@ const curtain=$('#passage');
 const exposures=new Map();
 const map=mapGuide(player,found,travel,visited,enterRegion,()=>state.seated??player,{
   toWall,negatives:exposures,story:()=>state.cat,returnAfternoon,replayCat,
-  voyage:()=>state.voyage,beginVoyage,leaveBay,study:()=>state.study,visitStudio,walkTo,harbor:()=>state.harbor,nightTrain:()=>departHarbor(true)
+  voyage:()=>state.voyage,beginVoyage,leaveBay,study:()=>state.study,visitStudio,walkTo,takeChair,harbor:()=>state.harbor,nightTrain:()=>departHarbor(true)
 });
 function book(){
   beforeBook=mode;$('#to-park').hidden=!player.realm;show('journeys');
@@ -323,10 +324,10 @@ function visitStudio(fromLink=false){
   const fromHarbor=!!state.harbor,previous=state.voyage?.studio??state.harbor?.studio;
   placeInRegion('studio',doorPose);state.study=previous??openStudy(time);state.clockView=null;
   if(previous){
-    previous.focus=null;
+    previous.focus=previous.seat=null;
     if(!reveal(previous,time)&&!fromHarbor)Object.assign(player,spot(stations[2]));
   }
-  state.study.hanging=state.dawnPrint;
+  state.study.hanging=state.dawnPrint;state.study.envelope=!!readLetter();
   if(framed)Object.assign(player,printPose);
   if(fromLink||mode==='intro')parkPose=arrival(studio);
   $('#toast').hidden=true;
@@ -336,12 +337,39 @@ function visitStudio(fromLink=false){
   }
 }
 function walkTo(s){
-  dissolve();state.study.focus=null;
+  dissolve();state.study.focus=state.study.seat=null;
   if(!s)reveal(state.study,time);
   Object.assign(player,s===printPose?printPose:s?spot(s):doorPose);resume();
 }
+function takeChair(){
+  const room=state.study;
+  if(!room)return;
+  if(mode==='map'){
+    room.focus=null;
+    if(!room.seat)settle(room,player,time);
+    resume();return;
+  }
+  if(mode!=='play'||room.focus||coverUntil)return;
+  if(room.seat)beckon(room.seat,time);
+  else{dissolve();clearInput();settle(room,player,time);}
+  wake();hud();
+}
+function deskLetter(){
+  if(!state.study?.seat){souvenir('card');return;}
+  const page=readLetter(),paper=$('#letter textarea');
+  $('#letter time').textContent=new Date(page?.date??Date.now()).toLocaleDateString(document.documentElement.lang);
+  paper.value=page?.text??'';$('#letter-error').hidden=true;
+  show('letter');paper.focus();
+}
+$('#unseal').onclick=()=>resume();
+$('#seal').onclick=()=>{
+  const paper=$('#letter textarea');
+  if(!sealLetter(paper.value)){$('#letter-error').hidden=false;return;}
+  state.study.envelope=!!paper.value.trim();resume();
+};
 function leaveStudio(){
   const room=state.study;
+  if(room.seat){dissolve();clearInput();standUp(room,player);wake();hud();return;}
   if(!room.focus){dissolve();placeInRegion(null);resume();return;}
   if(room.lit!=null&&room.revealed==null)walkTo();
   else{dissolve();clearInput();room.focus=null;hud();}
@@ -359,6 +387,8 @@ function souvenir(kind){
 }
 function handleDesk(){
   const room=state.study,s=room.focus??station(player);
+  if(room.seat){changeNight(room,time);wake();hud();return;}
+  if(!room.focus&&byChair(player)){takeChair();return;}
   if(!s){
     if(room.hanging&&facingPrint(player))souvenir('dawn');
     else if(atWindow(room))departHarbor(true);
@@ -382,18 +412,23 @@ function atWindow(room){
 function studioHud(room){
   target=null;jump.hidden=way.hidden=true;document.body.removeAttribute('data-transit');
   const focus=room.focus?.key,s=station(player);
-  const action=focus==='bench'?(room.heart?'game.eightTrack':'game.heartTrack'):focus==='catalog'?['home.noteEdit','home.noteDelete','home.noteAdd'][room.page]:
+  const action=room.seat?'game.'+forecasts[room.weather]:!focus&&byChair(player)?'game.armchair':focus==='bench'?(room.heart?'game.eightTrack':'game.heartTrack'):focus==='catalog'?['home.noteEdit','home.noteDelete','home.noteAdd'][room.page]:
     focus==='wallChart'?state.chart?'game.chartView':'game.voyageOut':s?'game.'+s.key:room.hanging&&facingPrint(player)?'game.unfoldDawn':atWindow(room)?'game.daybreakTrip':null;
   const note=focus==='wallChart'?state.chart?'yourChart':'proofChart':focus?focus+'Tip':room.revealed!=null&&time-room.revealed<5.4&&!s&&!action?'studioLit':time-room.since<9&&!s&&!action&&room.seen.size===0?'studioTip':'';
   const write=(q,v)=>{const el=$(q);if(el.textContent!==v)el.textContent=v;};
   document.body.toggleAttribute('data-inspect',!!focus);
-  write('#here span',t('game.'+(focus||'studio')));write('#here b',room.seen.size+' / 3');
+  const seat=room.seat;
+  const label=(q,key)=>{if($(q).dataset.i18n!==key)window.siteI18n.setText($(q),key);};
+  label('#calling-card span','game.'+(seat?room.envelope?'keepsake':'letter':'business'));
+  label('#armchair span','game.'+(seat?seat.call==null?'beckon':'scratchEars':'armchair'));
+  write('#here span',t('game.'+(seat?nights[room.weather]:focus||'studio')));
+  write('#here b',seat?new Date().toTimeString().slice(0,5):room.seen.size+' / 3');
   trigger.hidden=!action;if(action)write('#use span',t(action));
   $('#studio-note').hidden=!note;if(note)write('#studio-note',t('game.'+note));
   map.paint();
 }
 $('#open-studio').onclick=$('#map-studio').onclick=()=>visitStudio();
-$('#calling-card').onclick=()=>souvenir('card');
+$('#calling-card').onclick=deskLetter;$('#armchair').onclick=takeChair;
 function beginVoyage(fromLink=false){
   if(!fromLink)dissolve();
   const room=state.study??state.voyage?.studio;
@@ -610,13 +645,16 @@ function hud() {
   if(!state.voyage)document.body.removeAttribute('data-sailing');
   document.body.toggleAttribute('data-studio',!!state.study);
   $('#calling-card').hidden=!state.study;
+  const reading=!!state.study?.seat;
+  document.body.toggleAttribute('data-reading',reading);
+  $('#armchair').hidden=!state.study||!!state.study.focus;
   if(!state.study){$('#studio-note').hidden=true;document.body.removeAttribute('data-inspect');}
   document.body.toggleAttribute('data-harbor',!!state.harbor);
   $('#rise').hidden=!state.harbor&&!state.study&&!state.voyage&&!state.cat&&(!phase||phase==='listening');
   trigger.classList.toggle('strike',phase==='bite'||phase==='lantern');
   if(trigger.disabled!==(phase==='waiting'))trigger.disabled=phase==='waiting';
   const lake=byLake();
-  document.body.toggleAttribute('data-hushed',lake&&!touch.matches&&!reduced.matches&&time-lastGesture>5);
+  document.body.toggleAttribute('data-hushed',(reading||lake&&!touch.matches)&&!reduced.matches&&time-lastGesture>5);
   document.body.toggleAttribute('data-lake',lake);
   $('#lake-actions').hidden=!lake;
   let rise=lake?'game.stand':'game.rise';
@@ -624,6 +662,7 @@ function hud() {
   if(state.study||state.voyage||state.harbor)rise='game.homePark';
   if(state.harbor?.prints.length===3)rise='game.studioLink';
   if(state.voyage?.studio||state.harbor?.studio)rise='game.returnStudio';
+  if(reading)rise='game.stand';
   if(state.study?.focus)rise=state.study.lit!=null&&state.study.revealed==null?'game.lightWindow':'game.leaveDesk';
   if($('#rise span').dataset.i18n!==rise)window.siteI18n.setText($('#rise span'),rise);
   if(lake){
@@ -691,7 +730,7 @@ function photograph(){
   const id=byLake()?'lakeside':drone?'flight':player.realm||'park',count=drone?Math.min(roll.length+1,3):player.realm?sealCount():found.size;
   const film=onFilm(id);let strip;
   const label=drone?`${clockFace(state.sky.hour)}   /   ${drone.y.toFixed(1)} m`:'';
-  const title=byLake()?t('game.'+verse(state.sky))+'  ·  '+clockFace(state.sky.hour):film?t('photograph.'+film.stem):drone?t('game.aerial')+' · '+label:t('game.'+(player.realm||'name'))+(stride.index===summit?' · '+t('game.dawn'):'');
+  const title=state.study?.seat?t('game.'+nights[state.study.weather]):byLake()?t('game.'+verse(state.sky))+'  ·  '+clockFace(state.sky.hour):film?t('photograph.'+film.stem):drone?t('game.aerial')+' · '+label:t('game.'+(player.realm||'name'))+(stride.index===summit?' · '+t('game.dawn'):'');
   try{
     const src=world.photograph(frame=>{
       if(film){
@@ -729,6 +768,8 @@ function show(next) {
   if(mode==='postcard'){
     currentPhoto=null;$('#studio-links').hidden=true;$('#postcard img').removeAttribute('src');$('#postcard a[download]').removeAttribute('href');
   }
+  if(mode==='letter')$('#letter textarea').value='';
+  $('#letter').hidden=next!=='letter';
   $('#postcard').hidden=next!=='postcard';
   mousePanel.open=false;mode=next;document.body.dataset.mode=mode;clearInput();
   const playing=mode==='play'||mode==='ride';
@@ -953,6 +994,7 @@ canvas.addEventListener('click',event=>{
 for(const el of document.querySelectorAll('[data-race]'))el.onclick=race;
 window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(mode==='letter'){if(e.code==='Escape'&&!e.isComposing&&!e.repeat)resume();return;}
   if(mode==='contest'){matches.keydown(e);return;}
   if(mousePanel.open&&e.code==='Escape'){
     mousePanel.open=false;mousePanel.querySelector('summary').focus();return;
@@ -964,9 +1006,9 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyF'&&!e.repeat&&['intro','play','pause'].includes(mode)){
     if(state.drone){if(mode==='pause')resume();land();}else launch();return;
   }
-  if(e.code==='KeyC'&&!e.repeat&&state.study&&mode==='play'){souvenir('card');return;}
+  if(e.code==='KeyC'&&!e.repeat&&state.study&&mode==='play'){e.preventDefault();deskLetter();return;}
   if(e.code==='KeyC'&&!e.repeat&&byLake()){borrowAfternoon();return;}
-  if(e.code==='KeyR'&&!e.repeat){if(byLake())callCat();else if(onFilm(player.realm))turnFilm();else reframe();return;}
+  if(e.code==='KeyR'&&!e.repeat){if(state.study)takeChair();else if(byLake())callCat();else if(onFilm(player.realm))turnFilm();else reframe();return;}
   if(mode==='card'&&active?.id==='piano'&&/^Digit[1-7]$/.test(e.code)&&!e.repeat)$('#toy').querySelectorAll('button')[+e.code.slice(-1)-1].click();
   if(mode==='photo'&&['ArrowLeft','ArrowRight'].includes(e.code)){photo(photoIndex+(e.code==='ArrowLeft'?-1:1));return;}
   if(e.code==='KeyP'&&!e.repeat){if(mode==='postcard')back();else photograph();return;}
@@ -974,6 +1016,8 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyE'&&!e.repeat){if(mode==='photo')stepThrough();else if(mode==='card')back();else interact();return;}
   if(!['play','ride'].includes(mode))return;
   if(e.code==='KeyQ'&&!e.repeat){if(state.harbor)leaveHarbor();else if(state.study)leaveStudio();else if(state.voyage)leaveBay();else if(state.cat)returnAfternoon();else if(onFilm(player.realm))toWall();else stand();return;}
+  // A short tap can begin and end between frames while the chair is idle.
+  if(state.study?.seat&&!e.repeat&&/^Key[WASD]$/.test(e.code)){e.preventDefault();leaveStudio();return;}
   if(e.code==='Space'){e.preventDefault();if(state.drone||state.voyage)keys.add(e.code);else if(!e.repeat&&canJump())pushOff(stride);return;}
   if(/^(Arrow|Key[WASD]|Shift)/.test(e.code)){e.preventDefault();keys.add(e.code);}
 });
@@ -1049,7 +1093,7 @@ function move(dt) {
   }
   if(state.study){
     if(!dx&&!dy)return 0;
-    if(state.study.focus){leaveStudio();return 0;}
+    if(state.study.focus||state.study.seat){leaveStudio();return 0;}
     const {x,z,angle}=player,k=dt*3.04/Math.max(1,Math.hypot(dx,dy));
     advance(player,k*(dx*Math.cos(angle)+dy*Math.sin(angle)),k*(dx*Math.sin(angle)-dy*Math.cos(angle)),studyFloor);
     const distance=Math.hypot(player.x-x,player.z-z);step+=distance*3;
@@ -1102,10 +1146,12 @@ let previous=0,lastHud=0,frames=0,budget=0;
 function frame(ts) {
   if(mode==='error')return;
   requestAnimationFrame(frame);
-  const still=mode==='contest'?state.contest.phase==='hold':['pause','photo','map','journeys','postcard'].includes(mode);
+  const still=mode==='contest'?state.contest.phase==='hold':['pause','photo','map','journeys','postcard','letter'].includes(mode);
   const playing=mode==='play'||mode==='ride',activeFrame=playing||(mode==='contest'&&state.contest.phase==='play');
   const ms=ts-previous;
-  if(ms<(still?120:activeFrame&&!touch.matches?0:30))return;
+  // A window left open to listen to the rain needn't run at gaming rates.
+  const quiet=state.study?.seat&&time-lastGesture>5;
+  if(ms<(still?120:activeFrame&&!touch.matches&&!quiet?0:30))return;
   previous=ts;
   const dt=Math.min(.084,ms/1000);
   if(!still && (!reduced.matches||mode!=='intro'))time+=dt;
@@ -1178,6 +1224,7 @@ try {
     if(onFilm(player.realm))return player.realm==='lens-harbor'?'summit':'water';
     if(state.voyage)return state.voyage.count===7?'summit':afloat(state.voyage)?'water':'flight';
     if(state.harbor)return aboard(state.harbor)?'paper':state.harbor.finish!=null?'summit':'water';
+    if(state.study?.seat)return 'water';
     if(state.study)return state.study.revealed!=null?'summit':state.study.focus?.key==='bench'?'workshop':'keys';
     if(state.cat)return 'keys';
     if(player.realm==='snow')return 'winter';
@@ -1206,9 +1253,10 @@ try {
     }else if(link==='rouge'){
       if(mode==='contest')matches.close();
       departHarbor(true,true);
-    }else if(link==='studio'){
+    }else if(link==='studio'||link==='evening'){
       if(mode==='contest')matches.close();
       visitStudio(true);
+      if(link==='evening'){settle(state.study,player,time);hud();}
     }else if(link==='voyage'){
       if(mode==='contest')matches.close();
       beginVoyage(true);

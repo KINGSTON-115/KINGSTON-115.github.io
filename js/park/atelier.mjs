@@ -2,6 +2,11 @@ import * as T from 'three';
 import {group,mesh,workshop,sign,lights,paint,basic,print,random,updateSign} from './art.mjs';
 import {oak,ebony,walnut,brass,paper,pine,observatory,wood,fern,bindery} from './joinery.mjs';
 import {nightTrain,signalGarden} from './signal-garden.mjs';
+import {signature} from './postcard.mjs';
+import {photos} from './plan.mjs';
+import {tea,lamp,weatherAt} from './evening.mjs';
+import {parlour,vapour} from './parlour.mjs';
+import {windowWeather} from './window-weather.mjs';
 import {calico} from './lakeside.mjs';
 import {track,morph} from './study.mjs';
 
@@ -81,8 +86,15 @@ function bench(scene){
     mesh(scene,new T.PlaneGeometry(w,d),shadow,x,1.089,z,-Math.PI/2);
   }
   mesh(car,new T.PlaneGeometry(.29,.39),shadow,0,.002,0,-Math.PI/2);
-  const watch=calico(group(scene,2.11,1.09,-2.47,-.64),true);
-  let run,bend,heart;
+  const cat=group(scene,2.11,1.09,-2.47,-.64),watch=calico(cat,true),steam=vapour(scene,1.41,1.396,-2.03,52);
+  const sparks=Array.from({length:84},(_,i)=>{
+    const a=i/84*Math.PI*2;
+    return [.225*Math.sin(a)**3,.94+.014*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)),.103,.114,i%3?'#ff512e':'#ffca6e'];
+  });
+  const love=lights(cat,sparks);
+  const ink=new T.Line(new T.BufferGeometry().setFromPoints(sparks.map(([x,y,z])=>new T.Vector3(x,y,z))),new T.LineBasicMaterial({color:0xffab67}));
+  love.add(ink);
+  let run,bend,heart,resting;
   return (room,time,reduced,translate)=>{
     const age=room.run==null?0:time-room.run,m=morph(room,time);
     if(bend!==m){
@@ -96,10 +108,16 @@ function bench(scene){
         points.needsUpdate=true;
       }
     }
-    if(run!==room.run||heart!==room.heart||translate){
+    if(run!==room.run||heart!==room.heart||translate||resting!==!!room.seat){
+      resting=!!room.seat;cursor.visible=!resting;
       run=room.run;heart=room.heart;
       updateSign(display,(c,w,h)=>{
         c.fillStyle='#0a1d28';c.fillRect(0,0,w,h);
+        if(resting){
+          // The work screen sleeps when its owner does.
+          c.save();c.translate(81,99);c.scale(2.54,2.54);c.lineCap='round';
+          c.shadowColor='#ffae49';c.shadowBlur=24;c.strokeStyle='#ffe493';signature(c);c.restore();return;
+        }
         line(c,word('bench'),39,62,40,'#9ef1d7');line(c,run==null?'○   IDLE':'●   RUN',w-38,62,24,'#f3c572',180,'right');
         const code=['line = center(ccd_l, ccd_r);','error = target - line;','steer(pid(error));'];
         for(let i=0;i<3;i++)line(c,code[i],39,140+i*54,33,i===2?'#f8ae70':'#c3dfec');
@@ -114,7 +132,17 @@ function bench(scene){
     trace.needsUpdate=true;tail.visible=room.run!=null;
     cursor.position.set(-.82+(55+u*660)*1.64/768,1.83+.413-(313-track(u,Number(heart)).x*46)*1.64/768,-3.12);
     car.position.set(p.x,1.097,p.z-2.33);car.rotation.y=p.angle;
-    watch(time,room.run??-10,reduced);
+    const seat=room.seat,ageOfCall=seat?.call==null?-10:time-seat.call;
+    // One cat in the house: from the desk to the tea table in a single bound.
+    const k=ageOfCall<0?0:reduced?1:T.MathUtils.smoothstep(ageOfCall,.14,1.27);
+    const pet=seat?time-seat.pet:10;
+    cat.position.set(2.11+(tea.x-.22-2.11)*k,1.09-.18*k+.87*Math.sin(k*Math.PI),-2.47+(tea.z+2.32)*k);
+    cat.rotation.y=-.64+k*.57;cat.scale.setScalar(1-.23*k);
+    cat.rotation.z=reduced?0:pet<1.2?.16*Math.sin(pet*Math.PI/1.2):0;
+    love.visible=pet<2.25;love.position.y=reduced?.21:.11+pet*.182;
+    const drawn=reduced?84:Math.min(84,Math.floor(pet*140));
+    ink.geometry.setDrawRange(0,drawn);love.geometry.setDrawRange(0,drawn);
+    steam(reduced?0:time);watch(time,seat?.call!=null?Math.max(seat.call,seat.pet):room.run??-10,reduced,k===1);
   };
 }
 function westWall(scene){
@@ -132,8 +160,17 @@ function westWall(scene){
   b.add('box',pine,0,1.63,.49,2.66,1.93,.34);
   b.add('box',brass,0,1.63,.67,2.56,1.81,.064);b.finish();
   const card=sign(root,0,1.63,.717,2.484,1.746,()=>{});
+  // The cabinet becomes a lightbox after hours. Keep only three small prints.
+  const slides=[];
   let shown;
   return (room,time,reduced,translate)=>{
+    card.visible=!room.seat;
+    if(room.seat&&!slides[room.weather]){
+      const photo=photos[[2,7,8][room.weather]],map=print(photo.thumbnail,512);
+      map.repeat.y=(photo.width/photo.height)*1.746/2.484;map.offset.y=(1-map.repeat.y)*.5;
+      slides[room.weather]=mesh(root,card.geometry,basic(map),0,1.63,.717);
+    }
+    slides.forEach((slide,i)=>{slide.visible=!!room.seat&&room.weather===i;});
     if(room.page!==shown||translate){
       shown=room.page;
       updateSign(card,(c,w,h)=>{
@@ -181,7 +218,8 @@ function overDoor(scene,photo){
 export function atelier(scene){
   scene.background=new T.Color('#0e2040');
   const train=nightTrain(scene),clock=observatory(scene),grow=signalGarden(scene);
-  const desk=bench(scene),shelf=westWall(scene);
+  const desk=bench(scene),shelf=westWall(scene),corner=parlour(scene),weather=windowWeather(scene);
+  const readingLamp=new T.PointLight(0xffa345,3.6,4.6);readingLamp.position.set(lamp.x,1.56,lamp.z);scene.add(readingLamp);
   scene.add(new T.HemisphereLight(0xffd7c8,0xb98995,1.26));
   const moon=new T.DirectionalLight(0x88cfff,1.81);moon.position.set(-1,6,-5);scene.add(moon);
   for(const [x,y,z,power] of [[-1.36,1.77,-2.14,3.24],[-2.86,3,1.2,19],[2.38,4,-.47,24],[.2,4.4,3.37,15]]){
@@ -199,15 +237,21 @@ export function atelier(scene){
     for(const update of [desk,shelf,east])update(room,time,reduced,translate);
     const t=reduced?0:time-room.since;
     const age=room.revealed==null?-1:reduced?10:time-room.revealed;
+    const {rain,snow}=weatherAt(room,time,reduced);
+    corner(t,dt,room,!reduced&&!!state.music?.());weather(t,rain,snow);
+    moon.intensity=1.81-rain*.85+snow*.82;
+    readingLamp.intensity=3.6+1.41*rain+.8*snow;
     clock(t);train(t);grow(age);wash.intensity=42*T.MathUtils.smoothstep(age,1,5.6);
     const view=room.focus?.view,blend=view?(reduced?1:T.MathUtils.smoothstep(time-room.turn,0,.89)):0;
     const mix=k=>T.MathUtils.lerp(p[k],view?.[k]??p[k],blend);
-    const entry=reduced||room.seen.size||room.hanging?0:1-T.MathUtils.smoothstep(t,0,2.42);
-    cam.position.set(mix('x'),1.62+bob+(room.focus?.key==='bench'?.67*blend:0),mix('z')+entry*.62);
+    const entry=reduced||room.seat||room.seen.size||room.hanging?0:1-T.MathUtils.smoothstep(t,0,2.42);
+    cam.position.set(mix('x'),room.seat?1.26:1.62+bob+(room.focus?.key==='bench'?.67*blend:0),mix('z')+entry*.62);
     const turn=(view?.angle??p.angle)-p.angle;
-    cam.rotation.set(mix('pitch')+.096*entry,-p.angle-blend*Math.atan2(Math.sin(turn),Math.cos(turn)),0,'YXZ');
+    // Keep the cat inside the narrow portrait frame without changing input angles.
+    const crop=room.seat ? .22*(1-T.MathUtils.smoothstep(cam.aspect,.57,1.22)):0;
+    cam.rotation.set(mix('pitch')+.096*entry,-p.angle-crop-blend*Math.atan2(Math.sin(turn),Math.cos(turn)),0,'YXZ');
     const focusZoom=Math.min(1.02,Math.tan(cam.fov*Math.PI/360)*1.42);
-    const zoom=T.MathUtils.lerp(cam.aspect<1?.92:Math.min(1.36,cam.fov/49),Math.min(focusZoom,cam.aspect*.99),blend);
+    const zoom=room.seat?(cam.aspect<1?.82:1.06):T.MathUtils.lerp(cam.aspect<1?.92:Math.min(1.36,cam.fov/49),Math.min(focusZoom,cam.aspect*.99),blend);
     if(cam.zoom!==zoom){cam.zoom=zoom;cam.updateProjectionMatrix();}
     renderer.render(scene,cam);return true;
   };

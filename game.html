@@ -14,9 +14,9 @@
   <meta property="og:description" content="在莫比乌斯环上竞速，走进九幅画境，漫游 Charles 的十座作品岛、水上摄影馆与灯塔工作室。" data-i18n-content="game.description">
   <meta property="og:image" content="https://kingston-115.github.io/assets/overture-valley.webp">
   <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/park.css?v=72ee07b8bffd">
-  <script src="js/i18n.min.js?v=d2fe2cee1d36"></script>
-  <script defer src="js/park.min.js?v=461f6b3868bf"></script>
+  <link rel="stylesheet" href="css/park.css?v=2fe2acb816e0">
+  <script src="js/i18n.min.js?v=353f95529d48"></script>
+  <script defer src="js/park.min.js?v=724a09ab0e2b"></script>
 </head>
 <body data-mode="intro">
   <canvas id="world" aria-label="第一人称三维主题乐园" data-i18n-aria-label="game.canvas"></canvas>
@@ -70,6 +70,7 @@
     <button id="jump" type="button" class="round touch" aria-label="跳跃" data-i18n-aria-label="game.jump" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L12 3L20 11M12 4V17M5 21H19"/></svg></button>
     <div class="touch" id="swipe">‹　<span data-i18n="game.swipe">滑动转向</span>　›</div>
     <button id="rise" class="glass" hidden><kbd>Q</kbd><span data-i18n="game.rise">回到岸上</span></button>
+    <button id="armchair" class="glass" hidden><kbd>R</kbd><span data-i18n="game.armchair">窗边坐坐</span></button>
     <button id="calling-card" class="glass" hidden><kbd>C</kbd><span data-i18n="game.business">我的名片</span></button>
     <p id="studio-note" hidden></p>
     <div id="lake-actions" hidden>
@@ -136,6 +137,15 @@
   <section id="viewer" class="overlay" hidden><button id="photo-close" class="round" type="button" aria-label="关闭" data-i18n-aria-label="game.close" title="关闭" data-i18n-title="game.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
     <img alt=""><div><button id="prev" class="round" type="button" aria-label="上一张" data-i18n-aria-label="game.prev" title="上一张" data-i18n-title="game.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12L11 19"/></svg></button><span class="caption"></span><button id="next" class="round" type="button" aria-label="下一张" data-i18n-aria-label="game.next" title="下一张" data-i18n-title="game.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div>
     <div><button id="through" class="glass" hidden><kbd>E</kbd><span data-i18n="game.through">走进照片</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><a data-i18n="game.original" target="_blank" rel="noopener">查看原图</a></div>
+  </section>
+  <section id="letter" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dear-self">
+    <div>
+      <small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg> XI　 /　 LUMEN　·　<time></time></small>
+      <h2 id="dear-self" data-i18n="game.dearSelf">致下次回来的我</h2>
+      <textarea maxlength="360" aria-labelledby="dear-self" rows="6" spellcheck="false" autocomplete="off"></textarea>
+      <p data-i18n="game.letterLocal">只保存在这个浏览器里。清空后再封存即可删除。</p><p id="letter-error" role="alert" hidden data-i18n="game.letterError">浏览器未能保存。请先复制信的内容。</p>
+      <footer><button id="unseal"><span data-i18n="game.foldLetter">不保存，合上</span></button><button id="seal"><span data-i18n="game.sealLetter">收进信封</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg></button></footer>
+    </div>
   </section>
   <section id="error" class="overlay" hidden><p data-i18n="game.error">无法启动三维场景。请开启 WebGL 2 或使用下方入口。</p><a href="game.html" data-i18n="game.retry">重新载入</a><a href="index.html" data-i18n="common.home">返回首页</a><a href="gallery.html" data-i18n="common.gallery">摄影集</a></section>
   <noscript><style>#welcome,#hints,header{display:none}</style><div class="overlay"><a href="index.html">返回作品集</a>　<a href="gallery.html">浏览摄影作品</a></div></noscript>

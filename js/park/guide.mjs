@@ -3,6 +3,7 @@ import { chart,chartScale,logbook } from './logbook.mjs';
 import { moments,benchZ,trees,centre } from './cat-trail.mjs';
 import { deck } from './pier.mjs';
 import { bells,quay,aboard } from './tideway.mjs';
+import { chair } from './evening.mjs';
 import { stations,printPose } from './study.mjs';
 import { studio,projects,plaza,entrance,gallery,wheel,lakeside,destinations,spokes,polar } from './plan.mjs';
 import { marks,stampKey,doors,channel,crossings,buildings,width,wheatPath } from './regions.mjs';
@@ -15,7 +16,7 @@ const tau=Math.PI*2,roomScale=5.28;
 const markers=[...projects,plaza,wheel,entrance,gallery,lakeside,studio];
 const symbols=new Map([[studio,'XI'],[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥'],[lakeside,'☼']]);
 export const name=site=>t(site.index==null?'game.'+site.id:'photograph.'+site.id);
-export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives,story,returnAfternoon,replayCat,voyage,beginVoyage,leaveBay,study,visitStudio,walkTo,harbor,nightTrain}) {
+export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives,story,returnAfternoon,replayCat,voyage,beginVoyage,leaveBay,study,visitStudio,walkTo,takeChair,harbor,nightTrain}) {
   const canvas=$('#plan'),mini=$('#compass canvas');
   const positions=markers.map(s=>s===gallery?{x:0,z:-34}:s);
   const show=(el,large)=>{
@@ -50,6 +51,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
         const x=s.x*factor,z=s.z*factor,col=study().seen.has(s.key)?'#bdffb4':'#ffca78';
         ring(x,z,large?4.55:3,col);if(large){c.fillStyle='#1c202e';c.textAlign='center';c.font='bold 5px monospace';c.fillText(i+1,x,z+1.73);}
       }
+      ring(chair.x*factor,chair.z*factor,large?3.8:2.8,'#52bba1','#ffe2a1');
       if(study().hanging){
         c.fillStyle='#ffedc0';c.fillRect(-7,26,14,6);
         for(const x of [-6,-1.8,2.4]){c.fillStyle='#c56e38';c.fillRect(x,27,3.7,3.7);}
@@ -122,6 +124,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
     const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*90/b.width-45,z=(e.clientY-b.top)*90/b.height-45;
     if(study()){
       if(study().hanging&&Math.abs(x)<8&&Math.abs(z-29)<4){walkTo(printPose);return;}
+      if(Math.hypot(x-chair.x*roomScale,z-chair.z*roomScale)<5.4){takeChair();return;}
       const s=stations.find(q=>Math.hypot(x-q.x*roomScale,z-q.z*roomScale)<5.4);
       if(s)walkTo(s);return;
     }
@@ -155,6 +158,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
       window.siteI18n.setText($('.map-copy p'),'game.studioHelp');canvas.style.cursor='pointer';
       function row(label,cb){const btn=document.createElement('button');btn.textContent=label;btn.onclick=cb;list.append(btn);}
       for(const [i,s] of stations.entries())row((study().seen.has(s.key)?'✦':i+1)+'　'+t('game.'+s.key),()=>walkTo(s));
+      row('☾　'+t('game.armchair'),takeChair);
       if(study().hanging)row('IX　'+t('game.dawnAlbum'),()=>walkTo(printPose));
       row(t('game.studioDoor'),()=>walkTo());row(t('game.daybreakTrip')+' ↗',nightTrain);row(t('game.voyageOut')+' ↗',()=>beginVoyage());row(t('game.homePark')+' ↗',()=>enter(null));
       return;

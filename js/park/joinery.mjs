@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {clockHands} from './evening.mjs';
 import {mesh,paint,basic,random,tau,workshop,group,lights} from './art.mjs';
 
 export const oak='#904127',ebony='#351e27',walnut='#562529',brass='#e89a4b',paper='#ffdd91',pine='#143739';
@@ -92,11 +93,11 @@ function portico(scene,b){
     const a=i*tau/12;b.add('box','!#ffde86',.75*Math.sin(a),y+.75*Math.cos(a),z+.21,.041,.124,.045,0,0,-a);
   }
   b.bulb(0,y,z+.29,.093,1.23);
-  b.rod(brass,.033,[0,y,z+.24],[-.44,y+.26,z+.24]);
-  b.rod(brass,.024,[0,y,z+.24],[.56,y+.38,z+.24]);
-  const hand=group(scene,0,y,z+.251);
-  mesh(hand,new T.BoxGeometry(.018,.72,.02),new T.MeshBasicMaterial({color:0xffaa37}),0,.36);
-  return hand;
+  return [.47,.66,.749].map((length,i)=>{
+    const pivot=group(scene,0,y,z+.24+.023*i);
+    mesh(pivot,new T.BoxGeometry([.064,.044,.017][i],length,.022),new T.MeshBasicMaterial({color:i===2?0xff8841:0xffd277}),0,length/2);
+    return pivot;
+  });
 }
 export function observatory(scene){
   const b=workshop(scene),rng=random(187),hand=portico(scene,b);
@@ -107,6 +108,7 @@ export function observatory(scene){
   for(const x of [-2.34,0,2.34])shadow(x,.014,-2.66,4.5,4.44);
   for(const s of [-1,1]){
     for(const z of [-4.18,4.14]){
+      if(s<0&&z>0)continue; // The record cabinet occupies this corner now.
       fern(b,s*4.93,.03,z,1.48);shadow(s*4.93,.014,z,2.76,2.42);
     }
     b.add('box',pine,6.1*s,4.4,0,.22,8.86,11.43);
@@ -156,5 +158,7 @@ export function observatory(scene){
   b.add('box',pine,0,4.44,5.74,12.2,9,.22);b.add('box',ebony,0,8.95,0,12.2,.28,11.42);
   b.finish();
   const dust=lights(scene,Array.from({length:490},()=>[rng()*11-5.5,rng()*7.6,rng()*10-5,.014+rng()*.09,'#ffb956']));
-  return t=>{hand.rotation.z=-t*tau/60;dust.position.y=Math.sin(t*.28)*.22;dust.rotation.y=.095*Math.cos(t*.18);};
+  return t=>{
+    const d=clockHands(new Date());hand.forEach((m,i)=>m.rotation.z=-tau*d[i]);
+    dust.position.y=Math.sin(t*.28)*.22;dust.rotation.y=.095*Math.cos(t*.18);};
 }

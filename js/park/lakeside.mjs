@@ -101,7 +101,7 @@ export function calico(root,onGrass=false){
   });
   mesh(body,new T.PlaneGeometry(.83,.83),basic(shadow,{transparent:true,depthWrite:false}),0,.002,0,-Math.PI/2);
   const gleam=lights(head,Array.from({length:18},(_,i)=>[.14*Math.cos(i),.2+Math.sin(i*31)*.12,.11,.18,i%3?'#ffeaa9':'#ff7458']));
-  return (t,call,reduced)=>{
+  return (t,call,reduced,nearby=false)=>{
     const age=t-call;if(reduced)t=5.4;
     const listen=reduced?Number(age<5):age<5?T.MathUtils.smoothstep(age,0,.54)*(1-T.MathUtils.smoothstep(age,3.4,5)):0;
     const own=T.MathUtils.smoothstep(Math.cos(t*.44-.64),-.03,.86);
@@ -112,6 +112,10 @@ export function calico(root,onGrass=false){
     head.rotation.x=.062*Math.sin(t*1.08)-.074*look-.26*turn*(1-look);
     eyes.scale.y=1-.95*T.MathUtils.smoothstep(Math.cos(1.82*t+1.2),.976,.999);
     tail.rotation.y=.29*Math.sin(2.4*t)-.18;tail.rotation.z=.24*Math.sin(1.84*t+.75);
+    if(nearby){
+      head.rotation.y=.29*Math.sin(t*.86)*(1-listen);
+      head.rotation.z+=.39*listen;eyes.scale.y*=1-.87*listen;
+    }
     body.scale.y=1+.019*Math.sin(t*2.3);
     gleam.visible=!reduced&&age<1.75;
     if(gleam.visible){gleam.position.y=age*.49;gleam.scale.setScalar(Math.sin(age*Math.PI/1.75)*1.6);gleam.rotation.y=age*2;}

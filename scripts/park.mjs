@@ -81,6 +81,7 @@ export function parkPage(){return `<!DOCTYPE html>
     <button id="jump" type="button" class="round touch" aria-label="" data-i18n-aria-label="game.jump" hidden>${icon('jump')}</button>
     <div class="touch" id="swipe">‹　${text('swipe')}　›</div>
     <button id="rise" class="glass" hidden><kbd>Q</kbd>${text('rise')}</button>
+    <button id="armchair" class="glass" hidden><kbd>R</kbd>${text('armchair')}</button>
     <button id="calling-card" class="glass" hidden><kbd>C</kbd>${text('business')}</button>
     <p id="studio-note" hidden></p>
     <div id="lake-actions" hidden>
@@ -144,6 +145,15 @@ export function parkPage(){return `<!DOCTYPE html>
   <section id="viewer" class="overlay" hidden>${button('close','photo-close','close')}
     <img alt=""><div>${button('prev','prev','left')}<span class="caption"></span>${button('next','next','right')}</div>
     <div><button id="through" class="glass" hidden><kbd>E</kbd>${text('through')}${icon('right')}</button><a data-i18n="game.original" target="_blank" rel="noopener"></a></div>
+  </section>
+  <section id="letter" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dear-self">
+    <div>
+      <small>${icon('star')} XI　 /　 LUMEN　·　<time></time></small>
+      <h2 id="dear-self" data-i18n="game.dearSelf"></h2>
+      <textarea maxlength="360" aria-labelledby="dear-self" rows="6" spellcheck="false" autocomplete="off"></textarea>
+      <p data-i18n="game.letterLocal"></p><p id="letter-error" role="alert" hidden data-i18n="game.letterError"></p>
+      <footer><button id="unseal">${text('foldLetter')}</button><button id="seal">${text('sealLetter')}${icon('star')}</button></footer>
+    </div>
   </section>
   <section id="error" class="overlay" hidden><p data-i18n="game.error"></p><a href="game.html" data-i18n="game.retry"></a><a href="index.html" data-i18n="common.home"></a><a href="gallery.html" data-i18n="common.gallery"></a></section>
   <noscript><style>#welcome,#hints,header{display:none}</style><div class="overlay"><a href="index.html">返回作品集</a>　<a href="gallery.html">浏览摄影作品</a></div></noscript>
