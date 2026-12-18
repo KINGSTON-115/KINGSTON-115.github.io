@@ -1,5 +1,16 @@
 // Names on the map, brass signs, and the field guide share one key.
 export const parkWords = {
+  'game.cat':['被猫借走的下午','An afternoon on loan to a cat'],
+  'game.followCat':['跟它走','Follow the cat'],'game.catBack':['回长椅','Bench'],
+  'game.catHelp':['跟着金蝶走近落花、风铃和相机，伸爪触碰它们。也可以钻长椅、跳木箱，追那团红毛线。','Follow the gold butterfly to a flower, wind chimes and a camera. Tap each with a paw. Climb the crates, sneak under the bench or chase the red yarn.'],
+  'game.chase':['跟着金蝶走','Follow the butterfly'],'game.tapWater':['碰一碰水里的花','Touch the flower'],
+  'game.ringWind':['拨响风铃','Ring the chimes'],'game.lookBack':['对着镜头眨眨眼','Blink at the camera'],
+  'game.waitAlbum':['原片还没洗好，请稍后重试。','The prints are not ready yet. Please try again shortly.'],
+  'game.catAlbum':['猫的相册','Cat album'],'game.openAlbum':['翻开猫的相册','Open the cat album'],
+  'game.keepAlbum':['保存相册','Save album'],'game.catAgain':['再借一个下午','Another afternoon'],
+  'game.waterLine':['我碰了一下天，天就皱了。','I touched the sky. It rippled.'],
+  'game.windLine':['风从我的爪尖跑了出去。','The wind slipped through my paws.'],
+  'game.catLine':['原来，你也在看我。','You were watching me, too.'],
   'game.lakeside':['湖畔长椅','Lake bench'],'game.lakeLink':['借一天给湖','A day by the lake'],
   'game.lakeSit':['坐下，看湖上的一天','Sit for a day by the lake'],
   'game.lakeStill':['留住此刻','Hold the light'],'game.lakeContinue':['让时间走','Let time run'],

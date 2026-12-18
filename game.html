@@ -14,9 +14,9 @@
   <meta property="og:description" content="在莫比乌斯环上竞速，走进八幅画境，漫游 Charles 的十座作品岛与水上摄影馆。" data-i18n-content="game.description">
   <meta property="og:image" content="https://kingston-115.github.io/assets/overture-valley.webp">
   <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/park.css?v=d9b0971577f3">
-  <script src="js/i18n.min.js?v=62c243f1c1f6"></script>
-  <script defer src="js/park.min.js?v=767a73cad65f"></script>
+  <link rel="stylesheet" href="css/park.css?v=0b78949b6e6f">
+  <script src="js/i18n.min.js?v=874d9def1f13"></script>
+  <script defer src="js/park.min.js?v=3f3d55614c7b"></script>
 </head>
 <body data-mode="intro">
   <canvas id="world" aria-label="第一人称三维主题乐园" data-i18n-aria-label="game.canvas"></canvas>
@@ -62,7 +62,9 @@
     <div id="lake-actions" hidden>
       <button class="glass" id="hold-day"><kbd>E</kbd><span></span></button>
       <button class="glass" id="call-cat"><kbd>R</kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L4 4L10 8Q12 7 14 8L20 4V11Q25 21 12 21Q-1 21 4 11ZM8 14H9M15 14H16M11 17H13"/></svg><span data-i18n="game.lakeCat">唤猫</span></button>
+      <button class="glass" id="follow-cat"><kbd>C</kbd><span data-i18n="game.followCat">跟它走</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
     </div>
+    <figure id="memory" hidden aria-live="polite"><img alt=""><figcaption></figcaption></figure>
     <div id="film-dock" hidden>
       <button id="to-wall" class="glass"><kbd>Q</kbd><span data-i18n="game.toWall">回到画框</span></button>
       <button id="turn-film" class="glass"><kbd>R</kbd><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>

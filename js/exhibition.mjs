@@ -43,3 +43,6 @@ export const coastRoll = [
 ];
 export const onFilm = id => coastRoll.find(frame=>frame.id===id);
 export const negative = stem => coastRoll.find(frame=>frame.stem===stem);
+// A walk through a picture need not belong to the three coastal negatives.
+export const catDoor={stem:'1000040321',id:'cat-print',label:'game.followCat'};
+export const printDoor=stem=>stem===catDoor.stem?catDoor:negative(stem);

@@ -1,4 +1,4 @@
-import { negative } from './exhibition.mjs';
+import { printDoor } from './exhibition.mjs';
 
 const clamp = t => Math.max(0, Math.min(1,t));
 const ease = v => clamp(v)**2 * (3-2*clamp(v));
@@ -144,10 +144,12 @@ export function setupMuseum({ motion, onModal = ()=>{} }) {
     window.siteI18n.setAttribute(image,'alt',photo.dataset.i18nAlt);
     const title=card.querySelector('.plaque span').dataset.i18n;
     window.siteI18n.setText(viewer.querySelector('#photo-title'),title);
-    const film=negative(title.split('.').pop()),door=viewer.querySelector('.walk-print');
+    const film=printDoor(title.split('.').pop()),door=viewer.querySelector('.walk-print');
     door.hidden=!film;
-    if(film)door.href=`game.html?lang=${window.siteI18n.language}#${film.id}`;
-    else door.removeAttribute('href');
+    if(film){
+      window.siteI18n.setText(door.querySelector('span'),film.label??'game.through');
+      door.href=`game.html?lang=${window.siteI18n.language}#${film.id}`;
+    }else door.removeAttribute('href');
     viewer.querySelector('.original').href=card.href;
     if (!viewer.open) {
       viewer.showModal();

@@ -62,9 +62,9 @@ function wharf(root){
   b.finish();
 }
 
-function calico(root){
+export function calico(root,onGrass=false){
   const orange='#e08330',milk='#ffebc5',coal='#382a32',rose='#ea7268';
-  const body=group(root,-1.21,.578,-2.48,1.17),cat=workshop(body);
+  const body=onGrass?group(root):group(root,-1.21,.578,-2.48,1.17),cat=workshop(body);
   const head=group(body,0,.582,.085),face=workshop(head);
   const eyes=group(head,0,.016,.205),gaze=workshop(eyes);
   const tail=group(body,-.06,.114,-.18),brush=workshop(tail);
@@ -90,6 +90,7 @@ function calico(root){
   let prev=[0,0,0];
   for(let i=1;i<=16;i++){
     const a=i*.135,next=[-.43*Math.sin(a),.062*Math.sin(a*2)-.41*Math.max(0,a-1),-.34+.34*Math.cos(a)];
+    if(onGrass)next[1]=-.04+.06*Math.sin(a*2);
     const ink=i>12?milk:i%6<3?coal:orange;
     brush.rod(ink,.055,prev,next);brush.add('orb',ink,...next,.062,.062,.062);prev=next;
   }

@@ -73,7 +73,9 @@ export function parkPage(){return `<!DOCTYPE html>
     <div id="lake-actions" hidden>
       <button class="glass" id="hold-day"><kbd>E</kbd><span></span></button>
       <button class="glass" id="call-cat"><kbd>R</kbd>${icon('cat')}${text('lakeCat')}</button>
+      <button class="glass" id="follow-cat"><kbd>C</kbd>${text('followCat')}${icon('right')}</button>
     </div>
+    <figure id="memory" hidden aria-live="polite"><img alt=""><figcaption></figcaption></figure>
     <div id="film-dock" hidden>
       <button id="to-wall" class="glass"><kbd>Q</kbd>${text('toWall')}</button>
       <button id="turn-film" class="glass"><kbd>R</kbd><span></span>${icon('right')}</button>

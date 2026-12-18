@@ -44,6 +44,10 @@
 
 [![湖畔长椅实景：早班列车穿过晨雾，三花猫看着一只金蝶在北斗监测船上方画出爱心。](docs/readme/park-lakeside.webp)](https://kingston-115.github.io/game.html?lang=zh#lakeside)
 
+**[被猫借走的下午](https://kingston-115.github.io/game.html?lang=zh#cat)**　长椅下还有一条路。按 `C` 跟三花猫走，草叶一下子长过了头顶。碰一碰水里的花，听风从爪尖溜走。等你来到那台老相机前，记得看一眼镜头里先眨眼的是谁。
+
+[![三花猫的视角：一只金蝶飞过倒映着夕阳的水洼，长椅下的小路通往风铃，脚边还有一团红毛线。](docs/readme/park-cat.webp)](https://kingston-115.github.io/game.html?lang=zh#cat)
+
 **[浮光三景](https://kingston-115.github.io/game.html?lang=zh#flight)**　从 05 号岛借一架无人机。正午，垂直看下去，整座乐园像一枚表盘。按 `T` 把指针拨到傍晚，按 `R` 换个机位，等太阳落进摩天轮的辐条之间。第三次按下 `P`，三张照片就会排在一起，印上拍摄时刻、飞行高度和我的签名。
 
 [![在乐园里拍下的三联照：正午的环湖步道、暮色里的摩天轮和星夜下的十座岛。](docs/readme/park-film.webp)](https://kingston-115.github.io/game.html?lang=zh#flight)

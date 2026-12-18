@@ -1,4 +1,5 @@
 import { onFilm,coastRoll } from '../exhibition.mjs';
+import { moments,benchZ,trees,centre } from './cat-trail.mjs';
 import { deck } from './pier.mjs';
 import { projects,plaza,entrance,gallery,wheel,lakeside,destinations,spokes,polar } from './plan.mjs';
 import { marks,stampKey,doors,channel,crossings,buildings,width,wheatPath } from './regions.mjs';
@@ -11,7 +12,7 @@ const tau=Math.PI*2;
 const markers=[...projects,plaza,wheel,entrance,gallery,lakeside];
 const symbols=new Map([[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥'],[lakeside,'☼']]);
 export const name=site=>t(site.index==null?'game.'+site.id:'photograph.'+site.id);
-export function mapGuide(player,found,travel,visited,enter,eye,toWall,negatives) {
+export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives,story,returnAfternoon,replayCat}) {
   const canvas=$('#plan'),mini=$('#compass canvas');
   const positions=markers.map(s=>s===gallery?{x:0,z:-34}:s);
   const show=(el,large)=>{
@@ -28,8 +29,14 @@ export function mapGuide(player,found,travel,visited,enter,eye,toWall,negatives)
       c.save();c.rotate(i*tau/48);c.fillStyle='#f1d39c';c.fillRect(-.14,-44,.28,i%4?1.1:2.1);c.restore();
     }
     const id=player.realm;
-    const film=onFilm(id),climbing=id==='fuji',factor=film?1.2:climbing?mapScale:id==='arles'?1.05:.45,offset=climbing?36:film?-6:0;
-    if(film){
+    const film=onFilm(id),climbing=id==='fuji',factor=story()?2:film?1.2:climbing?mapScale:id==='arles'?1.05:.45,offset=climbing?36:film?-6:0;
+    if(story()){
+      c.strokeStyle='#bd9552';c.lineWidth=3.2;
+      c.beginPath();for(let z=-17;z<=17;z++)c.lineTo(centre(z)*factor,z*factor);c.stroke();
+      for(const [x,z,r] of trees)ring(x*factor,z*factor,r*4,'#35605a');
+      c.fillStyle='#c98a60';c.fillRect(-8,benchZ*factor-2,16,4);
+      moments.forEach(({x,z},i)=>ring(x*factor,z*factor,3.3,i<story().prints.length?'#d1ff54':'#ffbb69','#fff6af'));
+    }else if(film){
       c.fillStyle='#ffda8e88';
       for(const [x,z,w,h] of deck)c.fillRect(x*factor,z*factor+offset,w*factor,h*factor);
       for(const x of [-25,25])ring(x*factor,-15*factor+offset,2,'#ffb554');
@@ -95,6 +102,18 @@ export function mapGuide(player,found,travel,visited,enter,eye,toWall,negatives)
     show(canvas,true);const list=$('#stops');list.replaceChildren();
     const id=player.realm;
     const film=onFilm(id);
+    if(story()){
+      window.siteI18n.setText($('.map-copy h2'),'game.cat');
+      window.siteI18n.setText($('.map-copy p'),'game.catHelp');canvas.style.cursor='default';
+      for(const [i,m] of moments.entries()){
+        const row=document.createElement('div'),hit=i<story().prints.length;
+        row.className='seal'+(hit?' found':'');row.textContent=`${hit?'✦':i+1}　${t('photograph.'+m.stem)}`;list.append(row);
+      }
+      for(const [key,cb] of [['catAgain',replayCat],[story().wall?'toWall':'catBack',returnAfternoon]]){
+        const btn=document.createElement('button');btn.textContent=t('game.'+key)+' ↗';btn.onclick=cb;list.append(btn);
+      }
+      return;
+    }
     if(film){
       window.siteI18n.setText($('.map-copy h2'),'game.afterlight');
       window.siteI18n.setText($('.map-copy p'),'game.filmHelp');

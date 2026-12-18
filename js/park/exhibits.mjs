@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {negative} from '../exhibition.mjs';
+import {printDoor} from '../exhibition.mjs';
 import { group,mesh,workshop,paint,basic,print,sign,updateSign,tau } from './art.mjs';
 import { exhibits,plaza,distance,photos,photoGrid,backWall,bays } from './plan.mjs';
 import { createModel } from '../spatial-models.js';
@@ -203,8 +203,8 @@ export function museum(scene,t) {
     }
     const image=mesh(g,tile,sheet,0,0,.065);
     const detail=group(g);
-    if(negative(item.id)){
-      // The brass corners and a lit diamond distinguish the three portals.
+    if(printDoor(item.id)){
+      // The brass corners and a lit diamond distinguish the walkable prints.
       const brass=workshop(g);
       for(const side of [-1,1])for(const edge of [-1,1]){
         brass.add('box','!#ffd375',side*(w/2+.01),edge*(h/2+.13),.103,.34,.037,.02);

@@ -1,8 +1,10 @@
 import {coastRoll,onFilm} from '../exhibition.mjs';
+import { moments } from './cat-trail.mjs';
 import { regions } from './regions.mjs';
 
 // Small line engravings for the postmarks, in a 120-unit circle.
 const plates={
+  cat:'M-31 -5L-30 -31L-10 -18Q0 -22 10 -18L30 -31L31 -5C44 36 -44 36 -31 -5ZM-15 0Q-10 -6 -6 0M6 0Q10 -6 15 0M-3 6L0 9L3 6ZM-21 5L-39 2M-21 10L-39 14M21 5L39 2M21 10L39 14',
   lakeside:'M-40 13Q-32 7 -19 13T3 13T26 13T40 13M-27 23Q-18 17 -5 23T24 23M-19 4A19 19 0 1 1 19 4M0 -38V-30M-31 -30L-25 -23M31 -30L25 -23M-40 -9H-30M30 -9H40M-12 32H11',
   'lens-dusk':'M-41 9Q-22 1 -1 9T40 9M-30 19Q-14 13 0 19T29 19M-18 -4A18 18 0 0 1 18 -4M-34 -26Q-26 -33 -17 -20Q-13 -31 -2 -32M15 -35Q24 -36 27 -29Q32 -35 38 -32',
   'lens-blue':'M-37 12H36L24 23H-24ZM-4 -36V7H-31ZM3 -23V7H24ZM-31 31Q-19 24 -3 31T31 31',
@@ -38,7 +40,7 @@ export function postcard(frame,id,title,count){
   c.fillText(title,57,y+99,940);
   const date=new Date(),two=n=>String(n).padStart(2,'0');
   c.fillStyle='#846644';c.font='26px "JetBrains Mono", monospace';
-  const serial=onFilm(id)?`F0${coastRoll.indexOf(onFilm(id))+1}`:id==='flight'?'AIR':id==='lakeside'?'LAKE':two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
+  const serial=onFilm(id)?`F0${coastRoll.indexOf(onFilm(id))+1}`:id==='cat'?'PAW':id==='flight'?'AIR':id==='lakeside'?'LAKE':two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
   c.fillText(`L U M E N   P A R K    /    ${serial}    ·    ${stamp}`,60,y+153,910);
   const total=id==='park'||id==='lakeside'?10:3;
   c.translate(1190,y+106);c.strokeStyle='#a58351';c.lineWidth=2;
@@ -103,4 +105,34 @@ export function ticket(frames,t,film=false){
   text(film?'C O N T A C T    P R I N T':'R O U N D    T R I P',809,923,21,'#87603d');
   c.translate(1640,799);c.scale(1.59,1.59);c.strokeStyle=ink;c.lineCap='round';signature(c);
   return paper.toDataURL('image/jpeg',.94);
+}
+// A hand-bound proof with the player's view opposite the photographer's.
+// Fit each negative at its own aspect ratio, including the vertical lawn.
+export function catAlbum(story,t){
+  const paper=document.createElement('canvas');paper.width=2100;paper.height=1570;
+  const c=paper.getContext('2d'),cream='#fff2d5',ink='#173d3b',red='#bd4928';
+  function text(str,x,y,size,color=ink,max=1800){
+    c.fillStyle=color;c.font=`${size}px Georgia, "Songti SC", SimSun, serif`;c.fillText(str,x,y,max);
+  }
+  c.fillStyle='#efdfbf';c.fillRect(0,0,2100,1570);
+  c.fillStyle=ink;c.fillRect(36,36,2028,865);
+  c.strokeStyle='#ca9c61';c.lineWidth=2;c.strokeRect(52,52,1996,1466);
+  text(t('game.cat'),99,158,78,cream,1130);text('C H A R L E S     /     L U M E N    P A R K',1370,141,28,'#ffd282');
+  story.prints.forEach((frame,i)=>{
+    const x=108+640*i,img=story.originals[i];
+    c.fillStyle=cream;c.fillRect(x-7,220,618,467);c.drawImage(frame,x,227,604,428);
+    text(`0${i+1}`,x+5,763,36,'#f5ab64');text(t('game.'+moments[i].line),x+79,762,34,cream,532);
+    c.save();c.translate(x+302,1085);c.rotate([-.043,.041,-.032][i]);
+    if(img.naturalWidth){
+      const k=Math.min(552/img.naturalWidth,419/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;
+      c.shadowColor='#27130777';c.shadowBlur=20;c.shadowOffsetY=12;c.fillStyle=cream;c.fillRect(-w/2-15,-h/2-15,w+30,h+36);
+      c.shadowColor='transparent';c.drawImage(img,-w/2,-h/2,w,h);
+      c.fillStyle='#e4be76cc';c.fillRect(-66,-h/2-34,132,48);
+    }
+    c.restore();c.textAlign='center';text(t('photograph.'+moments[i].stem),x+302,1392,40,ink,560);c.textAlign='left';
+  });
+  text('F I E L D    N O T E S     /     0 2',112,1484,23,red);
+  c.save();c.translate(1460,1412);c.scale(1.25,1.25);c.strokeStyle=ink;c.lineCap='round';signature(c);c.restore();
+  c.translate(1860,1435);postmark(c,'cat');
+  return paper.toDataURL('image/jpeg',.95);
 }

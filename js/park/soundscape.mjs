@@ -50,7 +50,7 @@ function instruments(ctx){
 }
 export function soundscape(){
   let ctx,fx,last=-1,phase,stepAt=0,bellAt=0,failed=false,muted=false;
-  let lastCall,reply,birdAt=0;
+  let lastCall,reply,birdAt=0,paw,kick;
   return (state,p,mode,stride,t)=>{
     if(failed)return;
     const audio=state.music?.();
@@ -80,6 +80,17 @@ export function soundscape(){
       set(fx.wind.filter.frequency,300+gust*190);
       set(fx.wind.pan,.42*Math.sin(now*.42));
       set(fx.rain.gain,outside&&park ? .16*state.sky.rain : 0);
+      if(playing&&state.cat&&t-state.cat.yarn.kick<.2&&kick!==state.cat.yarn.kick){
+        kick=state.cat.yarn.kick;fx.bell(523.25,.13);
+      }
+      if(playing&&state.cat&&paw!==state.cat.shot){
+        paw=state.cat.shot;
+        if(paw){
+          fx.bell([659.25,987.77,783.99][paw.index],[-.32,.26,-.12][paw.index]);
+          if(paw.index===1)fx.warble(-.4);
+          if(paw.index===2)fx.step(true);
+        }
+      }
       const bench=phase==='lake'&&playing;
       if(bench){
         if(eye.call!==lastCall){
