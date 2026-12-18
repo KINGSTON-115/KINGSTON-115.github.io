@@ -40,6 +40,10 @@
 
 [![浮光乐园：星夜下，栈桥通往花树环抱的莫比乌斯广场，右侧升起一座金色摩天轮。](docs/readme/park.webp)](https://kingston-115.github.io/game.html?lang=zh)
 
+**[浮光三景](https://kingston-115.github.io/game.html?lang=zh#flight)**　从 05 号岛借一架无人机。正午，垂直看下去，整座乐园像一枚表盘。按 `T` 把指针拨到傍晚，按 `R` 换个机位，等太阳落进摩天轮的辐条之间。第三次按下 `P`，三张照片就会排在一起，印上拍摄时刻、飞行高度和我的签名。
+
+[![在乐园里拍下的三联照：正午的环湖步道、暮色里的摩天轮和星夜下的十座岛。](docs/readme/park-film.webp)](https://kingston-115.github.io/game.html?lang=zh#flight)
+
 **入画漫游**　04 号岛的时钟通向星夜，05 号岛的无人机飞向富士山，07 号岛的监测船驶入青绿山水，08 号岛的织锦展开成汴河灯市。再往前，09 号岛的琴键浮成一池睡莲，10 号岛的纸飞机落在金色麦田。也可以在入口直接选画。画里各有三枚金色画印，找到它们，再拍一张明信片，看看落款旁边多了什么。
 
 [![从画里寄回的三张明信片：星夜之上、千山行舟、汴河灯市。](docs/readme/park-atlas.webp)](https://kingston-115.github.io/game.html?lang=zh)
@@ -55,6 +59,8 @@
 ### 05　画里还有一局
 
 [![三款挑战的实景：星环上追逐的两辆车，桥下的四色睡莲，掠过麦田的纸飞机。](docs/readme/park-games.webp)](https://kingston-115.github.io/game.html?lang=zh)
+
+**[电路城 · 智能车实验场](https://kingston-115.github.io/game.html?lang=zh#lab)**　还记得首页那条 PID 曲线吗？现在你坐在小车后面。先选「振荡」，看看它怎样冲过金线，再在第一个弯里切到「平稳」把它救回来。试着自己调三个滑杆，能跑过 750 分吗？
 
 **[莫比乌斯竞速](https://kingston-115.github.io/game.html?lang=zh#orbit)**　第一次冲过方格旗时，太阳换到了另一边。还要再跑一圈，才能回到真正的起点。下一个弯，你会跟着橙车，还是切到外侧去拿那颗金晶？
 

@@ -2,6 +2,7 @@ import { regions } from './regions.mjs';
 
 // Small line engravings for the postmarks, in a 120-unit circle.
 const plates={
+  flight:'M-24 -22L24 22M-24 22L24 -22M-12 0A12 12 0 1 0 12 0A12 12 0 1 0 -12 0M-36 -22H-12M12 -22H36M-36 22H-12M12 22H36M-24 15V29M-24 -15V-29M24 15V29M24 -15V-29',
   garden:'M0 21Q-37 21 -39 -8Q-10 -7 0 21Q15 -7 39 -8Q37 21 0 21M0 18Q-22 -4 0 -34Q22 -6 0 18M-13 4L-23 -22L-10 -15M13 4L23 -22L10 -15M-31 28H26M-17 35H9',
   gold:'M-39 -13L38 -30L9 21L-4 6L-15 23L-17 0ZM-17 0L38 -30L-4 6M-39 26Q-18 16 6 30T37 22M-36 12L-25 9',
   fuji:'M-41 12Q-18 3 -5 -23H7Q19 2 41 12M-16 -6L-6 -11L-4 -7L0 -13L6 -8L8 -11L14 -7M-38 18Q-28 12 -19 18T0 18T19 18T38 18M-27 26H24M-33 -17A7 7 0 1 0 -19 -17A7 7 0 1 0 -33 -17',
@@ -30,7 +31,7 @@ export function postcard(frame,id,title,count){
   c.fillText(title,57,y+99,940);
   const date=new Date(),two=n=>String(n).padStart(2,'0');
   c.fillStyle='#846644';c.font='26px "JetBrains Mono", monospace';
-  const serial=two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
+  const serial=id==='flight'?'AIR':two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
   c.fillText(`L U M E N   P A R K    /    ${serial}    ·    ${stamp}`,60,y+153,910);
   const total=id==='park'?10:3;
   c.translate(1190,y+106);c.strokeStyle='#a58351';c.lineWidth=2;
@@ -59,7 +60,7 @@ export function exposure(source){
   strip.getContext('2d').drawImage(source,(source.width-w)/2,(source.height-h)/2,w,h,0,0,strip.width,strip.height);
   return strip;
 }
-export function ticket(frames,t){
+export function ticket(frames,t,film=false){
   const paper=document.createElement('canvas');paper.width=2160;paper.height=1000;
   const c=paper.getContext('2d'),gold='#e8bb77',navy='#112e37',ink='#244246';
   const text=(s,x,y,size,color,serif=false,max=1600)=>{
@@ -75,23 +76,23 @@ export function ticket(frames,t){
     c.strokeStyle='#d9b67d36';c.stroke();
   }
   c.restore();
-  text(t('game.express'),92,149,78,'#fff2ce',true,730);
-  text('L U M E N    P A R K    /    T H R O U G H    T I C K E T',940,119,24,gold);
-  text('Nº  0 1',1824,126,40,'#ffda90',true);
-  const route=['train','river','ascent'];
+  text(t(film?'game.triptych':'game.express'),92,149,78,'#fff2ce',true,730);
+  text(film?'L U M E N    P A R K    /    A E R I A L    F I L M':'L U M E N    P A R K    /    T H R O U G H    T I C K E T',940,119,24,gold);
+  text(film?'Nº  0 5':'Nº  0 1',1824,126,40,'#ffda90',true);
+  const route=film?[0,1,2]:['train','river','ascent'];
   for(const [i,leg] of route.entries()){
     const x=95+i*675;
-    c.strokeStyle=gold;c.strokeRect(x-7,204,634,454);c.drawImage(frames[leg],x,211);
+    c.strokeStyle=gold;c.strokeRect(x-7,204,634,454);c.drawImage(film?frames[i].print:frames[leg],x,211);
     c.fillStyle=navy;c.fillRect(x+17,227,79,49);text(`0${i+1}`,x+35,264,31,gold);
-    c.save();c.translate(x+54,704);c.fillStyle='#f6efd9';c.beginPath();c.arc(0,0,75,0,Math.PI*2);c.fill();postmark(c,regions[i]);c.restore();
-    text(t('game.'+['rideTrain','rideRiver','rideAscent'][i]),x+153,710,32,'#ffe6b4',true,460);
+    c.save();c.translate(x+54,704);c.fillStyle='#f6efd9';c.beginPath();c.arc(0,0,75,0,Math.PI*2);c.fill();postmark(c,film?'flight':regions[i]);c.restore();
+    text(film?frames[i].label:t('game.'+['rideTrain','rideRiver','rideAscent'][i]),x+153,710,32,'#ffe6b4',true,460);
     if(i<2){c.setLineDash([6,12]);c.strokeStyle='#c39a6880';c.beginPath();c.moveTo(x+648,190);c.lineTo(x+648,938);c.stroke();c.setLineDash([]);}
   }
   const now=new Date(),two=n=>String(n).padStart(2,'0');
   text(`${now.getFullYear()} . ${two(now.getMonth()+1)} . ${two(now.getDate())}`,93,868,39,ink);
-  text('D A T E    /    L P – 0 1',96,923,21,'#87603d');
-  text(t('game.itinerary'),808,874,34,ink,true,590);
-  text('R O U N D    T R I P',809,923,21,'#87603d');
+  text(film?'D A T E    /    L P – 0 5':'D A T E    /    L P – 0 1',96,923,21,'#87603d');
+  text(t(film?'game.flightLink':'game.itinerary'),808,874,34,ink,true,590);
+  text(film?'C O N T A C T    P R I N T':'R O U N D    T R I P',809,923,21,'#87603d');
   c.translate(1640,799);c.scale(1.59,1.59);c.strokeStyle=ink;c.lineCap='round';signature(c);
   return paper.toDataURL('image/jpeg',.94);
 }

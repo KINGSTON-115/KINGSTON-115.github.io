@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { group,mesh,workshop,lights,paint,basic,random,tau } from './art.mjs';
+import { aerostats } from './aerial.mjs';
 import { polar,spokes,projects,pierAngle,turn,wheel } from './plan.mjs';
 
 const gold='#dfa567',metal='#234657',light='!#ffce77';
@@ -88,28 +89,69 @@ function bridge(scene,b,tex,angle,from,to,width,lamps=true) {
     }
   }
 }
+// A chain of hamlets runs along the forest edge. The windows share a
+// single points buffer and disappear in daylight; the houses stay put.
+function lakeshore(scene,b){
+  const r=random(64091),windows=[];
+  for(let j=0;j<15;j++){
+    const a=(j+.5)*tau/15;
+    if(Math.cos(a)>.95)continue;
+    for(let i=-3;i<=3;i++){
+      const angle=a+i*.046,rad=51+r()*3.7;
+      const {x,z}=polar(angle,rad),h=1.45+2.3*r(),w=1.3+.66*r();
+      b.add('leaf','#143e46',x,-.89,z,4,1.7,3.6);
+      b.add('box',i%3?'#315563':'#754c4c',x,h*.5,z,w,h,1.98,-angle);
+      b.add('cone',i%2?'#112b40':'#9f4c32',x,h+.63,z,1.63,1.55,1.63);
+      for(let k=0;k<2;k++){
+        const lamp=polar(angle+(k-.5)*.015,rad-1.05);
+        windows.push([lamp.x,h-.5,lamp.z,1.68,'#ffb258']);
+        b.add('box','!#ffda89',lamp.x,h-.5,lamp.z,.27,.49,.09,-angle);
+      }
+      if(!i){
+        b.add('post','#ce9565',x,h+2,z,.6,4,.6);
+        b.add('cone','#823c24',x,h+5.55,z,.98,3.2,.98);
+        windows.push([x,h+7.17,z,3.8,'#ffdb91']);
+      }
+    }
+  }
+  return lights(scene,windows,114);
+}
 export function landscape(scene) {
   const b=workshop(scene),rng=random(76001),deck=basic(brassDeck()),wood=planks();
   // The lake meets a continuous cut-paper ridge, even from the wheel's summit.
-  const ridge=[],triangles=[],noise=random(1315);
+  const ridge=[],inks=[],triangles=[],noise=random(1315);
   for(let i=0;i<=192;i++) {
     const a=i*tau/192,p=polar(a,81+3*Math.cos(6*a));
     // Leave space behind the long gallery, but no open seam in the skyline
     // when the visitor descends towards the wheel from the south.
     if(p.z<0&&Math.abs(p.x)<25)p.z-=32*(1-Math.abs(p.x)/25);
     const y=9+2.4*Math.sin(11*a)+2*Math.cos(17*a)+noise()*3;
-    ridge.push(p.x,-2,p.z,p.x,y,p.z);
+    // Fold the paper back into a slope; a vertical wall gives away the
+    // illusion when seen from the drone. Dark ink gathers at the foot.
+    const q=polar(a,59+4*Math.cos(8*a));
+    if(q.z<0&&Math.abs(q.x)<24)q.z-=51*(1-Math.abs(q.x)/24);
+    ridge.push(q.x,-1,q.z,p.x,y,p.z);
+    const stroke=.86+.14*Math.cos(87*a);
+    inks.push(.008,.039,.051,.08*stroke,.19*stroke,.27*stroke);
     if(i) {
       const j=2*i;triangles.push(j-2,j-1,j,j,j-1,j+1);
     }
   }
   const paper=new T.BufferGeometry();
   paper.setAttribute('position',new T.Float32BufferAttribute(ridge,3));paper.setIndex(triangles);
-  mesh(scene,paper,new T.MeshBasicMaterial({color:0x263c54,side:T.DoubleSide}));
+  paper.setAttribute('color',new T.Float32BufferAttribute(inks,3));
+  mesh(scene,paper,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
   for(let i=0;i<96;i++) {
     const a=i*tau/96,r=68+rng()*36, p=polar(a,r),h=6+rng()**2*22;
     // The glass gallery continues north through the belt of islands.
-    if (p.z<0 && Math.abs(Math.sin(a))<.4) continue;
+    if(p.z<0 && Math.abs(Math.sin(a))<.4){
+      for(const side of [-1,1]){
+        const z=-46-i%10*6.2,offset=side*(14+noise()*7);
+        b.add('leaf','#193e4a',offset,-1,z,8,2+noise()*4,9);
+        for(let k=-2;k<=2;k++)b.add('cone','#16383c',offset+k,3,z+noise()*3,1.2,5+noise()*7,1.2);
+      }
+      continue;
+    }
     b.add('cone',i%2?'#324762':'#245466',p.x,h*.39,p.z,6+rng()*12,h,10,a);
     const x=polar(a,54+rng()*9);
     b.add('leaf','#143544',x.x,-.8,x.z,9,2+rng()*2,6,a);
@@ -168,9 +210,11 @@ export function landscape(scene) {
       b.bulb(x,y-.064,z,.064,.91);last=next;
     }
   }
-  b.finish();
+  const village=lakeshore(scene,b);
+  const leaves=[];
+  b.finish((kind,m)=>{if(kind==='leaf')leaves.push(m);});
   const flies=lights(scene,Array.from({length:440},()=>[rng()*66-33,rng()*6,rng()*63-31,.14+rng()*.29,'#ffdc6f']));
-  const balloons=[[-30,12,-19,2.6],[-18,16,-32,1.8],[17,11,31,2.1],[33,17,4,1.45],[4,16,-33,1.2]].map(([x,y,z,r],i)=>{
+  const balloons=aerostats.map(([x,y,z,r],i)=>{
     const g=group(scene,x,y,z);g.scale.setScalar(r);
     const lathe=new T.LatheGeometry([[.14,-1.14],[.21,-.91],[.52,-.6],[.88,-.04],[1,.43],[.91,.91],[.59,1.23],[0,1.35]].map(([a,b])=>new T.Vector2(a,b)),24);
     const cloth=paint(512,256,(c,w,h)=>{
@@ -181,7 +225,31 @@ export function landscape(scene) {
     mesh(g,new T.BoxGeometry(.32,.23,.3),new T.MeshLambertMaterial({color:0xbb7342}),0,-1.36);
     lights(g,[[0,-1.14,0,2,'#ff9e2e']]);return {g,y};
   });
-  return t=>{flies.rotation.y=t*.016;flies.position.y=.32*Math.sin(t*.7);
+  // The canopies are instanced: colour the original blossom ink once per
+  // season change without allocating another set of trees.
+  const colors=[0xf5faff,0xffbb25,0xf15116].map(c=>new T.Color(c));
+  const trees=leaves.flatMap(m=>{
+    const list=[];
+    for(let i=0;i<m.count;i++){
+      const color=new T.Color();m.getColorAt(i,color);
+      if(color.r>color.g*1.5&&color.r>.28)list.push({i,m,color});
+    }
+    return list;
+  });
+  let last='';const tint=new T.Color();
+  return (t,s)=>{
+    const season=s.weather+Math.round(10*s.opacity);
+    if(season!==last){
+      last=season;
+      for(const {i,m,color} of trees){
+        const winter=s.weather==='snow',fall=s.weather==='amber';
+        tint.copy(color);
+        if(winter||fall)tint.lerp(colors[winter?0:i%2?1:2],s.opacity*(.64+i%4*.075));
+        m.setColorAt(i,tint);
+      }
+      for(const m of leaves)m.instanceColor.needsUpdate=true;
+    }
+    village.visible=s.day<.7;flies.visible=s.day<.7;flies.rotation.y=t*.016;flies.position.y=.32*Math.sin(t*.7);
     balloons.forEach(({g,y},i)=>{g.position.y=y+Math.sin(t*.25+i)*.88;g.rotation.y=t*.06;});};
 }
 
@@ -222,7 +290,9 @@ export function ferris(scene) {
     if(i%3===1)cabin.bulb(x,-.95,z,.049,.49);
   }
   cabin.finish();let rider=null;
-  return (t,ride)=>{
+  const bulbs=[];axle.traverse(m=>{if(m.isPoints)bulbs.push(m);});
+  return (t,ride,day)=>{
+    for(const m of bulbs)m.visible=day<.65;
     const spin=ride===null?t*.083:ride*tau;
     axle.rotation.z=spin;cars.forEach(g=>{g.rotation.z=-spin;});
     basket.visible=ride!==null;

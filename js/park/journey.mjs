@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { group,workshop,mesh,random,lights } from './art.mjs';
 import { impression } from './impressions.mjs';
+import { circuit } from './circuit.mjs';
 import { orbit } from './orbit.mjs';
 import { fuji } from './fuji.mjs';
 import { railway } from './railway.mjs';
@@ -77,6 +78,7 @@ function release(scene){
 }
 export function journey(id){
   const scene=new T.Scene(),jade=id==='jade',night=id==='night';
+  if(id==='lab')return {id,scene,dispose:()=>release(scene),draw:circuit(scene)};
   if(id==='orbit'){
     const draw=orbit(scene);
     return {id,scene,dispose:()=>release(scene),draw:(r,c,p,state,time,dt,bob,reduced)=>draw(r,c,state,reduced)};

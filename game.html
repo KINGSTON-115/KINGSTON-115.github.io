@@ -14,9 +14,9 @@
   <meta property="og:description" content="在莫比乌斯环上竞速，走进六幅画境，漫游 Charles 的十座作品岛与水上摄影馆。" data-i18n-content="game.description">
   <meta property="og:image" content="https://kingston-115.github.io/assets/overture-valley.webp">
   <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/park.css?v=ba6d121825e9">
-  <script src="js/i18n.min.js?v=5df819c6cd9d"></script>
-  <script defer src="js/park.min.js?v=e25be9678b92"></script>
+  <link rel="stylesheet" href="css/park.css?v=2270b987b2aa">
+  <script src="js/i18n.min.js?v=5bbb190bd39d"></script>
+  <script defer src="js/park.min.js?v=d5d1340684fc"></script>
 </head>
 <body data-mode="intro">
   <canvas id="world" aria-label="第一人称三维主题乐园" data-i18n-aria-label="game.canvas"></canvas>
@@ -27,7 +27,7 @@
   <path pathLength="1" d="M36 71Q104 50 237 53"/>
 </svg></a>
     <div id="here" hidden><span></span><small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><b></b></small></div>
-    <nav><div class="language-picker " data-language-picker role="group" aria-label="选择语言" data-i18n-aria-label="language.label" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" lang="en" aria-pressed="false">EN</button></div><button type="button" class="music-toggle" data-music hidden aria-pressed="false" aria-label="背景音乐《纸上潮汐》" data-i18n-aria-label="common.musicLabel" title="播放原创配乐《纸上潮汐》" data-i18n-title="common.musicPlay">
+    <nav><div class="language-picker " data-language-picker role="group" aria-label="选择语言" data-i18n-aria-label="language.label" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" lang="en" aria-pressed="false">EN</button></div><button id="clockwork" class="round" type="button" aria-label="光阴与四季" data-i18n-aria-label="game.clockwork" title="光阴与四季" data-i18n-title="game.clockwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V4 M12 20V22 M2 12H4 M20 12H22 M5 5L6.5 6.5 M17.5 17.5L19 19 M5 19L6.5 17.5 M17.5 6.5L19 5 M12 6A6 6 0 1 0 12 18A6 6 0 1 0 12 6 M12 9V12L14.5 13.5"/></svg></button><button type="button" class="music-toggle" data-music hidden aria-pressed="false" aria-label="背景音乐《纸上潮汐》" data-i18n-aria-label="common.musicLabel" title="播放原创配乐《纸上潮汐》" data-i18n-title="common.musicPlay">
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 18V5L21 2V15M7 8L21 5M7 18a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0M21 15a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0"/></svg>
   <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
 </button><button id="shutter" class="round" type="button" aria-label="拍明信片 (P)" data-i18n-aria-label="game.shutter" title="拍明信片 (P)" data-i18n-title="game.shutter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H7L9 4H15L17 7H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z"/></svg></button><button id="full" class="round" type="button" aria-label="切换全屏" data-i18n-aria-label="game.full" title="切换全屏" data-i18n-title="game.full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button><button id="pause" class="round" type="button" aria-label="暂停" data-i18n-aria-label="game.pause" title="暂停" data-i18n-title="game.pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V19M16 5V19"/></svg></button></nav>
@@ -39,13 +39,20 @@
     <div class="actions"><button class="primary" id="enter" disabled><span data-i18n="game.loading">正在布展…</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
     <button class="glass" id="open-map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17"/></svg><span data-i18n="game.map">导览图</span></button></div>
     <div class="excursions"><button class="journey-link" id="open-journeys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><span data-i18n="game.journeys">入画漫游</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
-      <button class="journey-link" data-race><b>∞</b><span data-i18n="game.orbit">莫比乌斯竞速</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div>
+      <button class="journey-link" data-race><b>∞</b><span data-i18n="game.orbit">莫比乌斯竞速</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
+      <button class="journey-link" data-lab><b>⌁</b><span data-i18n="game.labLink">智能车实验场</span></button></div>
   </main>
-  <footer id="hints"><div class="desktop"><kbd>W A S D</kbd><span data-i18n="game.keys">移动</span><kbd data-i18n="game.mouse">鼠标</kbd><span data-i18n="game.look">转向</span><kbd>Space</kbd><span data-i18n="game.jump">跳跃</span><kbd>Shift</kbd><span data-i18n="game.run">奔跑</span><kbd>E</kbd><span data-i18n="game.use">互动</span><kbd>M</kbd><span data-i18n="game.map">导览图</span><kbd>Esc</kbd><span data-i18n="game.pause">暂停</span></div>
+  <footer id="hints"><div class="desktop"><kbd>W A S D</kbd><span data-i18n="game.keys">移动</span><kbd data-i18n="game.mouse">鼠标</kbd><span data-i18n="game.look">转向</span><kbd>Space</kbd><span data-i18n="game.jump">跳跃</span><kbd>Shift</kbd><span data-i18n="game.run">奔跑</span><kbd>E</kbd><span data-i18n="game.use">互动</span><kbd>M</kbd><span data-i18n="game.map">导览图</span><kbd>F</kbd><span data-i18n="game.aerial">航拍</span><kbd>T</kbd><span data-i18n="game.clockwork">光阴与四季</span><kbd>Esc</kbd><span data-i18n="game.pause">暂停</span></div>
     <span class="touch" data-i18n="game.touch">建议横屏 · 左摇杆移动，右滑转向，右下跳跃</span><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12L11 19"/></svg><span data-i18n="common.home">返回首页</span></a></footer>
   <div id="hud" hidden>
     <button id="compass" aria-label="导览图" data-i18n-aria-label="game.map"><canvas width="256" height="256"></canvas><span><span data-i18n="game.map">导览图</span><kbd>M</kbd></span></button>
     <i id="aim"></i>
+    <div id="finder" hidden>
+      <i></i><i></i><i></i><i></i><output></output>
+      <div class="touch"><button id="higher" class="round" type="button" aria-label="上升" data-i18n-aria-label="game.climbAir" title="上升" data-i18n-title="game.climbAir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L12 3L20 11M12 4V17M5 21H19"/></svg></button><button id="lower" class="round" type="button" aria-label="下降" data-i18n-aria-label="game.sinkAir" title="下降" data-i18n-title="game.sinkAir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L12 3L20 11M12 4V17M5 21H19"/></svg></button></div>
+      <button class="glass" id="reframe"><kbd>R</kbd><span data-i18n="game.reframe">换机位</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4L20 20M4 20L20 4M1 6V2H7M17 2H23V6M1 18V22H7M17 22H23V18M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z"/></svg></button>
+      <small class="desktop"><span data-i18n="game.flightKeys">空格升 · Shift 降　/　T 调光阴　/　P 拍摄</span></small>
+    </div>
     <div id="wayfinder" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></i><span></span><small></small></div>
     <div id="pad" class="touch" role="group" aria-label="移动摇杆" data-i18n-aria-label="game.stick"><i></i></div>
     <button id="jump" type="button" class="round touch" aria-label="跳跃" data-i18n-aria-label="game.jump" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L12 3L20 11M12 4V17M5 21H19"/></svg></button>
@@ -53,6 +60,11 @@
     <button id="use" class="glass" hidden><kbd>E</kbd><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
   </div>
   <section id="challenge" hidden>
+    <div id="bench" hidden>
+      <div class="presets"><button data-pid="gentle"><span data-i18n="game.gentle">迟缓</span></button><button data-pid="hunt"><span data-i18n="game.hunt">振荡</span></button><button data-pid="balanced"><span data-i18n="game.balanced">平稳</span></button></div>
+      <label>Kp<input type="range" aria-label="Kp" min="0" max="26" step="0.05"><output></output></label><label>Ki<input type="range" aria-label="Ki" min="0" max="8" step="0.05"><output></output></label><label>Kd<input type="range" aria-label="Kd" min="0" max="9" step="0.05"><output></output></label>
+      <canvas width="480" height="108" aria-label="横向偏差曲线" data-i18n-aria-label="game.scope"></canvas>
+    </div>
     <div class="scorebar"><b></b><span></span><em></em><i></i></div>
     <div class="match-actions"><button type="button" class="music-toggle" data-music hidden aria-pressed="false" aria-label="背景音乐《纸上潮汐》" data-i18n-aria-label="common.musicLabel" title="播放原创配乐《纸上潮汐》" data-i18n-title="common.musicPlay">
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 18V5L21 2V15M7 8L21 5M7 18a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0M21 15a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0"/></svg>
@@ -63,9 +75,17 @@
     <div id="brief"><small></small><h2></h2><p></p><strong></strong><button class="primary" id="go"></button></div>
   </section>
   <div id="toast" role="status" hidden></div>
+  <section id="almanac" hidden>
+    <button id="clock-close" class="round" type="button" aria-label="关闭" data-i18n-aria-label="game.close" title="关闭" data-i18n-title="game.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+    <small>NEXUS　 /　 04</small><h2 data-i18n="game.clockwork">光阴与四季</h2>
+    <div class="dial"><i aria-hidden="true"></i><output for="hours"></output><button id="cycle"></button></div>
+    <input id="hours" type="range" min="0" max="1439" aria-label="当地时刻" data-i18n-aria-label="game.time">
+    <div class="hours"><button data-hour="6"><span data-i18n="game.sunrise">晨雾</span></button><button data-hour="12"><span data-i18n="game.midday">正午</span></button><button data-hour="18"><span data-i18n="game.evening">暮色</span></button><button data-hour="22"><span data-i18n="game.nightfall">星夜</span></button></div>
+    <div class="weather"><button data-sky="auto"><i aria-hidden="true">◎</i><span data-i18n="game.autoSky">随时间</span></button><button data-sky="clear"><i aria-hidden="true">☼</i><span data-i18n="game.clearSky">晴空</span></button><button data-sky="bloom"><i aria-hidden="true">✿</i><span data-i18n="game.bloomSky">花吹雪</span></button><button data-sky="rain"><i aria-hidden="true">╱</i><span data-i18n="game.rainSky">骤雨</span></button><button data-sky="amber"><i aria-hidden="true">❧</i><span data-i18n="game.amberSky">秋叶</span></button><button data-sky="snow"><i aria-hidden="true">❄</i><span data-i18n="game.snowSky">初雪</span></button><button data-sky="meteors"><i aria-hidden="true">✦</i><span data-i18n="game.meteorsSky">流星</span></button></div>
+  </section>
   <section id="atlas" class="overlay" hidden>
     <div class="map-frame"><div class="map-sheet">
-      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map">导览图</h2><button class="journey-link" id="map-journeys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><span data-i18n="game.journeys">入画漫游</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div><p data-i18n="game.help">选择地点即可抵达，探索展品可收集星印。</p></div>
+      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map">导览图</h2><button class="journey-link" id="map-journeys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><span data-i18n="game.journeys">入画漫游</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button class="journey-link" id="map-flight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4L20 20M4 20L20 4M1 6V2H7M17 2H23V6M1 18V22H7M17 22H23V18M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z"/></svg><span data-i18n="game.flightLink">无人机航拍</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div><p data-i18n="game.help">选择地点即可抵达，探索展品可收集星印。</p></div>
       <canvas id="plan" width="820" height="820" aria-label="导览图" data-i18n-aria-label="game.map"></canvas>
       <div id="stops"></div></div><button id="map-close" class="round" type="button" aria-label="关闭" data-i18n-aria-label="game.close" title="关闭" data-i18n-title="game.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
     </div>

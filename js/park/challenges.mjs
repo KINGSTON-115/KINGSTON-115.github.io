@@ -1,5 +1,6 @@
 // Simulation only. Distances are measured along the ribbon and the flight line,
 // so a slow frame cannot skip a gate. Both faces of the ribbon make one run.
+import {resetCar,drive} from './control-loop.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export const lap=640, finish=lap*2, rings=24, rounds=6;
 export const rivalTime=51.5;
@@ -18,13 +19,15 @@ export function flightFrame(d){
 export const hoops=Array.from({length:rings},(_,i)=>({at:20*i+16,
   x:5*Math.sin(i*1.04), y:10+3.2*Math.sin(i*1.41),
 }));
-export function contest(id,random=Math.random){
+export function contest(id,random=Math.random,gains){
   const notes=[];
   if(id==='garden')for(let i=0;i<rounds+2;i++){
     const n=Math.floor(random()*4);notes.push(n===notes[i-1]?(n+1)%4:n);
   }
-  return {id,phase:'ready',time:0,d:0,x:0,y:10,bank:0,score:0,chain:0,hits:0,next:0,
+  const c={id,phase:'ready',time:0,d:0,x:0,y:10,bank:0,score:0,chain:0,hits:0,next:0,
     speed:19,boost:0,energy:1,slow:0,flash:0,notes,round:0,hearts:3,cursor:0,beat:0,key:-1};
+  if(id==='lab')resetCar(c,gains);
+  return c;
 }
 function display(c,key){c.key=key;c.flash=.39;}
 export function inputNote(c,key){
@@ -45,6 +48,7 @@ export function turbo(c){
 }
 export function tick(c,dt,dx=0,dy=0){
   if(c.phase!=='play')return;
+  if(c.id==='lab')return drive(c,dt);
   c.time+=dt;c.flash=Math.max(0,c.flash-dt);
   if(c.id==='garden'){
     if(c.listen)return;

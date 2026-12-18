@@ -61,10 +61,10 @@ export function workshop(parent,lightRange) {
   function bulb(x,y,z,r=.08,halo=r*10,color='#ffcd74') {
     add('orb','!#fff5ca',x,y,z,r,r,r);glow.push([x,y,z,halo,color]);
   }
-  function finish() {
+  function finish(onBatch) {
     for(const {kind,items,lit} of buckets.values()) {
       const m=new T.InstancedMesh(shapes[kind],lit?light:matt,items.length);
-      items.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color);});parent.add(m);
+      items.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color);});parent.add(m);onBatch?.(kind,m);
     }
     if(glow.length) lights(parent,glow,lightRange);
   }
@@ -90,40 +90,67 @@ export function lights(parent,points,range=1000) {
 export function horizon(scene) {
   const texture=print('assets/overture-valley.webp',2048);texture.colorSpace=T.NoColorSpace;
 
-  const dusk={value:0},time={value:0};
+  const dusk={value:0},time={value:0},day={value:0},rain={value:0},bow={value:0},sunDir={value:vec(.48,.42,-1)};
+  const air={time,dusk,day,rain,bow,sunDir};
   const sky=mesh(scene,new T.SphereGeometry(180,48,24),new T.ShaderMaterial({
-    side:T.BackSide,depthWrite:false,uniforms:{engraving:{value:texture},dusk},
+    side:T.BackSide,depthWrite:false,uniforms:{engraving:{value:texture},...air},
     vertexShader:`varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`uniform sampler2D engraving;uniform float dusk;varying vec3 pos;
-    void main(){vec3 v=normalize(pos);float a=atan(v.x,-v.z);float h=asin(v.y);
+    fragmentShader:`uniform sampler2D engraving;uniform float dusk,day,rain,bow;uniform vec3 sunDir;varying vec3 pos;
+    void main(){vec3 v=normalize(pos);float a=atan(v.x,-v.z);
+      float altitude=smoothstep(3.,44.,cameraPosition.y);
+      float h=asin(clamp(v.y,-1.,1.))+.24*altitude*(1.-abs(v.y));
       // Fold mirrored UVs before sampling, keeping derivatives continuous at +/- pi.
       float u=.568+a*1.5/3.14159265+.5*sign(a)*smoothstep(2.35,3.14159265,abs(a));
       vec3 ink=texture2D(engraving,vec2(1.-abs(mod(u,2.)-1.),.338+h*.93)).rgb;
       vec3 sky=mix(vec3(.095,.24,.36),vec3(.018,.038,.105),smoothstep(.0,.88,h));
       vec3 col=mix(sky,ink,1.-smoothstep(.38,.72,h));
       col+=vec3(.08,.03,.12)*smoothstep(.0,.55,h);
-      col=mix(col,vec3(.94,.55,.35)*exp(-1.8*h)+col*.54,dusk*.83);
-      col=mix(vec3(.16,.27,.36),col,smoothstep(-.5,-.11,h));
-      float r=length(v-normalize(vec3(.48,.42,-1.)));
+      // The same whorls become clouds and amber brushstrokes as time passes.
+      float stroke=smoothstep(.14,.69,dot(ink,vec3(.26,.61,.13)))*(1.-smoothstep(.35,.7,h));
+      vec3 blue=mix(vec3(.95,.92,.74),vec3(.13,.56,.83),smoothstep(-.08,.53,h));
+      blue=mix(blue,vec3(1.,.98,.85),stroke*.83);
+      col=mix(col,blue,day*.89);
+      vec3 amber=mix(vec3(1.,.53,.19),vec3(.28,.2,.48),smoothstep(.04,.67,h));
+      col=mix(col,amber+vec3(.5,.31,.15)*stroke,dusk*.86);
+      col=mix(col,vec3(.23,.32,.46)+vec3(.61,.66,.73)*stroke*.48+day*.09,rain*.74);
+      vec3 haze=mix(vec3(.18,.31,.41),vec3(.66,.8,.84),day);
+      haze=mix(haze,vec3(.89,.57,.39),dusk);
+      col=mix(haze,col,smoothstep(-.23,.01,h));
+      float arc=length(v.xy-vec2(-.087,-.125));
+      vec3 spectrum=.56+.41*cos(arc*86.+vec3(0.,2.,4.));
+      col+=spectrum*bow*max(0.,-v.z)*.42*smoothstep(.015,.18,h)*(1.-smoothstep(.012,.051,abs(arc-.67)));
+      float r=length(v-normalize(sunDir));
       col+=vec3(1.,.56,.19)*(.36*exp(-r*5.)+.22*exp(-r*13.));
       col=mix(col,vec3(1.,.93+v.y*.15,.50+v.y*.84),1.-smoothstep(.081,.083,r));
       float line=pow(max(0.,cos((r-.09)*710.)),5.)*(1.-smoothstep(.09,.16,r))*step(.086,r);
-      col+=line*vec3(.36,.24,.12);gl_FragColor=vec4(col,1.);}`
+      col+=line*vec3(.36,.24,.12);col*=1.-rain*.18;gl_FragColor=vec4(col,1.);}`
   }));sky.renderOrder=-10;
-  mesh(scene,new T.CircleGeometry(109,144),new T.ShaderMaterial({uniforms:{time,dusk},
+  mesh(scene,new T.CircleGeometry(163,144),new T.ShaderMaterial({uniforms:air,
     vertexShader:`varying vec3 pos;void main(){vec4 p=modelMatrix*vec4(position,1.);pos=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-    fragmentShader:`varying vec3 pos;uniform float time;uniform float dusk;
+    fragmentShader:`varying vec3 pos;uniform float time,day,dusk,rain;uniform vec3 sunDir;
     float hash(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
     void main(){vec2 v=pos.xz-cameraPosition.xz;float d=length(v);vec2 p=pos.xz;
       float a=sin(p.x*1.7+p.y*5.+time*.9)+sin(p.x*.9-p.y*9.+time*1.2);
       float n=hash(floor(p*vec2(1.6,12.)+a*.38));float rip=smoothstep(.52,1.,n);
-      float light=pow(max(0.,dot(normalize(v),normalize(vec2(.48,-1.)))),28.);
+      float light=pow(max(0.,dot(normalize(v),normalize(sunDir.xz))),28.);
       vec3 col=mix(vec3(.025,.117,.166),vec3(.14,.41,.47),smoothstep(-2.,26.,d));
       col+=vec3(.03,.09,.1)*(rip+.38*a)+vec3(.3,.65,.64)*smoothstep(1.78,2.,a)*(.2+rip);
+      col=mix(col,vec3(.07,.39,.49)+vec3(.16,.32,.28)*(rip+.19*a),day*.71);
       col+=vec3(.99,.55,.23)*(light+.32*dusk)*(.15+1.2*rip);
+      // Broken reflections from the twelve strings of brass lamps.
+      float lamp=pow(max(0.,cos(atan(p.x,p.y)*12.+3.14+a*.22)),16.);
+      col+=vec3(1.,.55,.16)*lamp*(.12+.91*rip)*(1.-smoothstep(.1,5.5,abs(length(p)-20.)))*(1.-day*.89);
+      if(rain>.001){
+        vec2 cell=p*1.55;float age=fract(time*1.76+hash(floor(cell)));
+        float ripple=abs(length(fract(cell)-.5)-.46*age);
+        col=mix(col,col*.56+vec3(.08,.15,.22),rain);
+        col+=vec3(.52,.78,.87)*rain*(1.-age)*(1.-smoothstep(.0,.034,ripple))*(1.-smoothstep(6.,26.,d));
+      }
       // Soften subpixel glints and the remote horizon from a high gondola.
       col=mix(col,vec3(.127,.296,.362),.52*smoothstep(18.,72.,d));
-      col=mix(col,vec3(.15,.22,.32),smoothstep(62.,138.,d));
+      vec3 haze=mix(vec3(.18,.31,.41),vec3(.66,.8,.84),day);
+      haze=mix(haze,vec3(.89,.57,.39),dusk);
+      col=mix(col,haze,smoothstep(52.,99.,length(p)));
       gl_FragColor=vec4(col,1.);}`
   }),0,-.54,0,-Math.PI/2);
   const rng=random(671), stars=[];
@@ -131,6 +158,10 @@ export function horizon(scene) {
     const a=tau*rng(),b=rng()*1.42+.1,r=106*Math.cos(b);
     stars.push([Math.cos(a)*r,Math.sin(b)*106,Math.sin(a)*r,.45+rng()**5*1.4,'#ffefc2']);
   }
-  lights(sky,stars);
-  return (camera,t,sunset)=>{sky.position.copy(camera.position);time.value=t;dusk.value=sunset;};
+  const field=lights(sky,stars);
+  return (camera,t,s)=>{
+    sky.position.copy(camera.position);time.value=t;dusk.value=s.dusk;day.value=s.day;rain.value=s.rain;
+    bow.value=Math.min(1,s.bow*3)*(1-s.rain);field.visible=s.day<.65;
+    sunDir.value.set(.48+.69*s.day*Math.sin((s.hour-12)*.31),.42+s.day*.38-s.dusk*.21,-1);
+  };
 }

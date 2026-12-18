@@ -1,9 +1,11 @@
+import { skies } from '../js/park/almanac.mjs';
 import { signature } from './charles-mark.mjs';
 import { musicButton } from './music-markup.mjs';
 import { languagePicker } from './i18n-markup.mjs';
 import { assetUrl } from './asset-url.mjs';
 
-const paths={jump:'M4 11L12 3L20 11M12 4V17M5 21H19',shutter:'M2 7H7L9 4H15L17 7H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z',
+const paths={aerial:'M4 4L20 20M4 20L20 4M1 6V2H7M17 2H23V6M1 18V22H7M17 22H23V18M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z',clockwork:'M12 2V4 M12 20V22 M2 12H4 M20 12H22 M5 5L6.5 6.5 M17.5 17.5L19 19 M5 19L6.5 17.5 M17.5 6.5L19 5 M12 6A6 6 0 1 0 12 18A6 6 0 1 0 12 6 M12 9V12L14.5 13.5',
+  jump:'M4 11L12 3L20 11M12 4V17M5 21H19',shutter:'M2 7H7L9 4H15L17 7H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z',
   map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17',
   full:'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',pause:'M8 5V19M16 5V19',close:'M5 5L19 19M19 5L5 19',
   right:'M4 12H20M13 5L20 12L13 19',left:'M20 12H4M11 5L4 12L11 19',star:'M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z'};
@@ -36,7 +38,7 @@ export function parkPage(){return `<!DOCTYPE html>
   <header>
     <a href="index.html" class="wordmark" aria-label="" data-i18n-aria-label="common.home">${signature}</a>
     <div id="here" hidden><span></span><small>${icon('star')}<b></b></small></div>
-    <nav>${languagePicker()}${musicButton}${button('shutter')}${button('full')}${button('pause')}</nav>
+    <nav>${languagePicker()}${button('clockwork')}${musicButton}${button('shutter')}${button('full')}${button('pause')}</nav>
   </header>
   <main id="welcome">
     <div class="kicker">${icon('star')}<i></i> CHARLES &nbsp; / &nbsp; LUMEN PARK</div>
@@ -45,13 +47,20 @@ export function parkPage(){return `<!DOCTYPE html>
     <div class="actions"><button class="primary" id="enter" disabled>${text('loading')}${icon('right')}</button>
     <button class="glass" id="open-map">${icon('map')}${text('map')}</button></div>
     <div class="excursions"><button class="journey-link" id="open-journeys">${icon('star')}${text('journeys')}${icon('right')}</button>
-      <button class="journey-link" data-race><b>∞</b>${text('orbit')}${icon('right')}</button></div>
+      <button class="journey-link" data-race><b>∞</b>${text('orbit')}${icon('right')}</button>
+      <button class="journey-link" data-lab><b>⌁</b>${text('labLink')}</button></div>
   </main>
-  <footer id="hints"><div class="desktop"><kbd>W A S D</kbd>${text('keys')}<kbd data-i18n="game.mouse"></kbd>${text('look')}<kbd>Space</kbd>${text('jump')}<kbd>Shift</kbd>${text('run')}<kbd>E</kbd>${text('use')}<kbd>M</kbd>${text('map')}<kbd>Esc</kbd>${text('pause')}</div>
+  <footer id="hints"><div class="desktop"><kbd>W A S D</kbd>${text('keys')}<kbd data-i18n="game.mouse"></kbd>${text('look')}<kbd>Space</kbd>${text('jump')}<kbd>Shift</kbd>${text('run')}<kbd>E</kbd>${text('use')}<kbd>M</kbd>${text('map')}<kbd>F</kbd>${text('aerial')}<kbd>T</kbd>${text('clockwork')}<kbd>Esc</kbd>${text('pause')}</div>
     <span class="touch" data-i18n="game.touch"></span><a href="index.html">${icon('left')}<span data-i18n="common.home"></span></a></footer>
   <div id="hud" hidden>
     <button id="compass" aria-label="" data-i18n-aria-label="game.map"><canvas width="256" height="256"></canvas><span>${text('map')}<kbd>M</kbd></span></button>
     <i id="aim"></i>
+    <div id="finder" hidden>
+      <i></i><i></i><i></i><i></i><output></output>
+      <div class="touch">${button('climbAir','higher','jump')}${button('sinkAir','lower','jump')}</div>
+      <button class="glass" id="reframe"><kbd>R</kbd>${text('reframe')}${icon('aerial')}</button>
+      <small class="desktop">${text('flightKeys')}</small>
+    </div>
     <div id="wayfinder" hidden><i>${icon('right')}</i><span></span><small></small></div>
     <div id="pad" class="touch" role="group" aria-label="" data-i18n-aria-label="game.stick"><i></i></div>
     <button id="jump" type="button" class="round touch" aria-label="" data-i18n-aria-label="game.jump" hidden>${icon('jump')}</button>
@@ -59,6 +68,11 @@ export function parkPage(){return `<!DOCTYPE html>
     <button id="use" class="glass" hidden><kbd>E</kbd><span></span>${icon('right')}</button>
   </div>
   <section id="challenge" hidden>
+    <div id="bench" hidden>
+      <div class="presets">${['gentle','hunt','balanced'].map(key=>`<button data-pid="${key}">${text(key)}</button>`).join('')}</div>
+      ${['Kp','Ki','Kd'].map((key,i)=>`<label>${key}<input type="range" aria-label="${key}" min="0" max="${[26,8,9][i]}" step="0.05"><output></output></label>`).join('')}
+      <canvas width="480" height="108" aria-label="" data-i18n-aria-label="game.scope"></canvas>
+    </div>
     <div class="scorebar"><b></b><span></span><em></em><i></i></div>
     <div class="match-actions">${musicButton}${button('pause','hold','pause')}${button('quit','leave','close')}</div>
     <div id="notes">${[1,2,3,4].map(n=>`<button type="button">${n}</button>`).join('')}</div>
@@ -66,9 +80,17 @@ export function parkPage(){return `<!DOCTYPE html>
     <div id="brief"><small></small><h2></h2><p></p><strong></strong><button class="primary" id="go"></button></div>
   </section>
   <div id="toast" role="status" hidden></div>
+  <section id="almanac" hidden>
+    ${button('close','clock-close','close')}
+    <small>NEXUS　 /　 04</small><h2 data-i18n="game.clockwork"></h2>
+    <div class="dial"><i aria-hidden="true"></i><output for="hours"></output><button id="cycle"></button></div>
+    <input id="hours" type="range" min="0" max="1439" aria-label="" data-i18n-aria-label="game.time">
+    <div class="hours">${[6,12,18,22].map((h,i)=>`<button data-hour="${h}">${text(['sunrise','midday','evening','nightfall'][i])}</button>`).join('')}</div>
+    <div class="weather">${skies.map((id,i)=>`<button data-sky="${id}"><i aria-hidden="true">${['◎','☼','✿','╱','❧','❄','✦'][i]}</i>${text(id+'Sky')}</button>`).join('')}</div>
+  </section>
   <section id="atlas" class="overlay" hidden>
     <div class="map-frame"><div class="map-sheet">
-      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map"></h2><button class="journey-link" id="map-journeys">${icon('star')}${text('journeys')}${icon('right')}</button></div><p data-i18n="game.help"></p></div>
+      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map"></h2><button class="journey-link" id="map-journeys">${icon('star')}${text('journeys')}${icon('right')}</button><button class="journey-link" id="map-flight">${icon('aerial')}${text('flightLink')}${icon('right')}</button></div><p data-i18n="game.help"></p></div>
       <canvas id="plan" width="820" height="820" aria-label="" data-i18n-aria-label="game.map"></canvas>
       <div id="stops"></div></div>${button('close','map-close','close')}
     </div>

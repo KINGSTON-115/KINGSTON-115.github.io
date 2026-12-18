@@ -122,8 +122,8 @@ function play(i,state){
   buttons.forEach((b,j)=>b.classList.toggle('on',j===i));
   release=setTimeout(()=>{state.key=null;buttons[i]?.classList.remove('on');},260);
 }
-const toggles={hero:['race','race','fold'],pcb:['spread','spread','join'],clock:['dusk','dusk','nightfall'],drone:['fly','launch','land'],laser:['fast','scan','slow']};
-export function guideCard(site,state,now,enter,race) {
+const toggles={hero:['race','race','fold'],pcb:['spread','spread','join'],drone:['fly','launch','land'],laser:['fast','scan','slow']};
+export function guideCard(site,state,now,enter,{challenge,adjustSky,launch}) {
   const toy=$('#toy');toy.replaceChildren();
   $('#card small').textContent=site.number?`✦  ${site.number}  /  10  ·  ${t('game.stars')}`:'∞  /  LUMEN PARK';
   $('#card h2').textContent=name(site);$('#card p').textContent=t(site.summary??'game.heroText');
@@ -158,6 +158,9 @@ export function guideCard(site,state,now,enter,race) {
     add('label',t('game.pianoPlay'));
     Array.from('CDEFGAB',(letter,i)=>button(letter,()=>play(i,state),'ivory'));
   }
-  if(id==='hero')button('∞　'+t('game.orbit')+' ↗',race,'journey-link');
+  if(id==='clock')button(t('game.clockwork')+' ↗',adjustSky);
+  if(id==='signal'||id==='pcb')button(t('game.labLink')+' ↗',()=>challenge('lab'),'journey-link');
+  if(id==='hero')button('∞　'+t('game.orbit')+' ↗',()=>challenge('orbit'),'journey-link');
+  if(id==='drone')button(t('game.flightLink')+' ↗',()=>launch(),'journey-link');
   if(doors[id])button(`${t('game.enterPainting')} · ${t('game.'+doors[id])} ↗`,()=>enter(doors[id]),'journey-link');
 }

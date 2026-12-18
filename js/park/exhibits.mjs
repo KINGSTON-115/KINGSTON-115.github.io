@@ -87,7 +87,7 @@ export function showgrounds(scene,state,t) {
       if(portrait){
         portrait.visible=!stand.visible;
         if(g.visible&&portrait.visible){
-          portrait.rotation.y=site.angle+Math.atan2(p.x-site.x,p.z-site.z);
+          portrait.rotation.set(-Math.atan2(p.y-y,d),site.angle+Math.atan2(p.x-site.x,p.z-site.z),0,'YXZ');
           if(id==='drone')portrait.position.y=y+(state.fly?1.08:0);
         }
       }
@@ -205,7 +205,7 @@ export function museum(scene,t) {
     plaque(detail,-1.82,.07,2.48,.37,()=>`${item.number}     ${t('photograph.'+item.id)}`,'#ffe6ba',labels);
     let requested=false;
     return p=>{
-      const d=distance(item,p);detail.visible=d<22;
+      const d=Math.hypot(distance(item,p),p.y-2.34);detail.visible=d<22;
       if(d<18&&!requested){
         requested=true;
         const map=print(item.thumbnail,640,()=>{
@@ -216,5 +216,5 @@ export function museum(scene,t) {
   });
   b.finish();
   window.addEventListener('site:languagechange',()=>labels.forEach(draw=>draw()));
-  return p=>{hall.visible=p.z<25;frames.forEach(update=>update(p));};
+  return p=>{hall.visible=p.z<25||p.y>=10;if(hall.visible)frames.forEach(update=>update(p));};
 }

@@ -1,4 +1,6 @@
 import {contest,tick,inputNote,turbo,lap,finish,rivalAt,rivalTime,rings,rounds} from './challenges.mjs';
+import {length} from './control-loop.mjs';
+import {instruments} from './instruments.mjs';
 import {chime} from './guide.mjs';
 const $=q=>document.querySelector(q),t=key=>window.siteI18n.t('game.'+key);
 const set=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
@@ -11,7 +13,7 @@ const clock=s=>{
 // completion and remove the handful of elements on replay or departure.
 function flourish(panel,id){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const inks={garden:['#fba9c7','#ffe7cd','#ceb5ff'],gold:['#ffac3c','#ffed85','#fffde7'],orbit:['#5efef9','#ffcc6a','#fffbe4']}[id];
+  const inks={lab:['#fff9b1','#ff8359','#69fff6'],garden:['#fba9c7','#ffe7cd','#ceb5ff'],gold:['#ffac3c','#ffed85','#fffde7'],orbit:['#5efef9','#ffcc6a','#fffbe4']}[id];
   for(let i=0;i<46;i++){
     const fleck=document.createElement('i'),angle=i*2.4;
     fleck.className='fleck';fleck.style.color=inks[i%3];panel.prepend(fleck);
@@ -28,6 +30,7 @@ export function scoreboard(state,keys,axis,touch,clear,exit){
   const panel=$('#challenge'),brief=$('#brief'),go=$('#go'),pad=$('#pad');
   const row=$('#notes'),notes=[...row.children],boost=$('#boost'),hold=$('#hold');
   const [title,info,stats,progress]=$('.scorebar').children;
+  const bench=instruments(state);
   let best=0;
   function sound(i){
     const context=state.music?.();
@@ -44,7 +47,7 @@ export function scoreboard(state,keys,axis,touch,clear,exit){
   }
   function start(){
     let c=state.contest;
-    if(c.phase==='done'){resetEffects();c=state.contest=contest(c.id);}
+    if(c.phase==='done'){resetEffects();c=state.contest=contest(c.id,Math.random,c.gains);}
     if(c.phase==='play')return;
     clear();c.phase='play';go.blur();render();
   }
@@ -59,17 +62,22 @@ export function scoreboard(state,keys,axis,touch,clear,exit){
     const c=state.contest;
     if(c.phase!=='done'){drawScore(c);return;}
     const race=c.id==='orbit',value=race?c.time:c.score;
-    if(!best||(race?value<best:value>best)){
+    if((c.id!=='lab'||c.d===length)&&(!best||(race?value<best:value>best))){
       best=value;try{localStorage.setItem('lumen-record-'+c.id,String(best));}catch{}
     }
     clear();render();go.focus({preventScroll:true});
-    if(c.id==='garden'?c.hearts>0:race?c.time<rivalTime:c.hits>0)flourish(panel,c.id);
+    const win={lab:c.d===length,garden:c.hearts>0,orbit:c.time<rivalTime,gold:c.hits>0};
+    if(win[c.id])flourish(panel,c.id);
   }
   function drawScore(c){
     const race=c.id==='orbit',garden=c.id==='garden';
     const result=race?clock(c.time):`${c.score} ${t('points')}`;
     let center,detail,ratio;
-    if(race){
+    if(c.id==='lab'){
+      center=`${Math.floor(c.d)} / ${length} m  ·  ${clock(c.time)}`;
+      detail=`${t('deviation')} ${c.error.toFixed(2)} m  ·  ${result}`;
+      ratio=c.d/length;bench.plot(c);
+    }else if(race){
       const gap=Math.round(c.d-rivalAt(c.time));
       center=`${t('lap')} ${c.d<lap?1:2}/2  ·  ${result}`;
       detail=`${Math.round(c.speed*3.6)} km/h  ${'◆'.repeat(c.energy)}${'◇'.repeat(3-c.energy)}  ${t(gap>=0?'ahead':'behind')} ${Math.abs(gap)}\u00a0m`;
@@ -92,18 +100,20 @@ export function scoreboard(state,keys,axis,touch,clear,exit){
   }
   function render(){
     const c=state.contest,{id,phase}=c,race=id==='orbit',garden=id==='garden',running=phase==='play';
+    const lab=id==='lab';bench.show(lab);
     set(title,t(id));
     const result=drawScore(c);
-    pad.hidden=!running||garden;row.hidden=!running||!garden;
+    pad.hidden=!running||garden||lab;row.hidden=!running||!garden;
     hold.hidden=!running;boost.hidden=!running||!race;brief.hidden=running;
     if(running)return;
     const done=phase==='done';
-    const tag=best?`${t('record')}  ·  ${race?clock(best):best}`:'LUMEN PARK   /   '+({garden:'NOCTURNE',gold:'AIR MAIL',orbit:'GRAND PRIX'})[id];
-    const end=garden?(c.round===rounds?'perfect':'ended'):race?(c.time<rivalTime?'champion':'finish'):(c.hits===rings?'flawless':'delivered');
+    const tag=best?`${t('record')}  ·  ${race?clock(best):best}`:'LUMEN PARK   /   '+({lab:'PID  /  120 Hz',garden:'NOCTURNE',gold:'AIR MAIL',orbit:'GRAND PRIX'})[id];
+    const end=lab?(c.d<length?'loopOff':c.score>=750?'labBest':'loopWon'):garden?(c.round===rounds?'perfect':'ended'):race?(c.time<rivalTime?'champion':'finish'):(c.hits===rings?'flawless':'delivered');
     set(brief.querySelector('small'),tag);
     set(brief.querySelector('h2'),t(done?end:phase==='hold'?'hold':id));
-    set(brief.querySelector('p'),done?`${result}   ·   ${race?'VS  '+clock(rivalTime):garden?c.round+' / '+rounds:'◎ '+c.hits+' / '+rings}`:t(id+'Rules'));
-    set(brief.querySelector('strong'),done?'':t(id+(touch.matches?'Touch':'Keys')));
+    const summary=lab?`${clock(c.time)}  ·  RMS ${c.rms.toFixed(2)} m`:race?'VS  '+clock(rivalTime):garden?c.round+' / '+rounds:'◎ '+c.hits+' / '+rings;
+    set(brief.querySelector('p'),done?`${result}   ·   ${summary}`:t(id+'Rules'));
+    set(brief.querySelector('strong'),done?(lab&&c.d<length?t('labHint'):''):t(id+(touch.matches?'Touch':'Keys')));
     set(go,t(done?'again':phase==='hold'?'continue':'go')+'　→');
   }
   function advance(dt){
@@ -117,6 +127,7 @@ export function scoreboard(state,keys,axis,touch,clear,exit){
     const c=state.contest;
     if(e.code==='Escape'){if(!e.repeat)c.phase==='play'?pause():close();return;}
     if(c.phase!=='play')return;
+    if(c.id==='lab'){if(e.code==='KeyP'&&!e.repeat)pause();return;}
     if(/^(Arrow|Key[WASD])/.test(e.code)){e.preventDefault();keys.add(e.code);}
     if(e.code==='Space'){e.preventDefault();if(!e.repeat)turbo(c);}
     if(e.repeat)return;

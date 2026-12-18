@@ -1,0 +1,75 @@
+// Procedural Foley. Use the already unlocked soundtrack context; no samples,
+// no extra clock, and no sound while the score is muted or the page is hidden.
+function instruments(ctx){
+  const bus=ctx.createGain();bus.gain.value=.38;bus.connect(ctx.destination);
+  const noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*3.7),ctx.sampleRate);
+  const data=noise.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  function pipe(freq,pan=0){
+    const filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+    filter.type='bandpass';filter.frequency.value=freq;filter.Q.value=.65;
+    gain.gain.value=0;filter.connect(gain);
+    const panner=ctx.createStereoPanner?.();
+    if(panner){panner.pan.value=pan;gain.connect(panner).connect(bus);}else gain.connect(bus);
+    return {filter,gain:gain.gain,pan:panner?.pan};
+  }
+  const wind=pipe(330),rain=pipe(3600),water=pipe(1200),motor=pipe(198);
+  const source=ctx.createBufferSource();source.buffer=noise;source.loop=true;
+  for(const v of [wind,rain,water])source.connect(v.filter);source.start();
+  const engine=ctx.createOscillator();engine.type='triangle';engine.connect(motor.filter);engine.start();
+  function step(hard){
+    const now=ctx.currentTime,foot=pipe(hard?420:220,Math.random()*.3-.15);
+    const src=ctx.createBufferSource();src.buffer=noise;src.connect(foot.filter);
+    foot.gain.setValueAtTime(hard ? .38 : .23,now);foot.gain.exponentialRampToValueAtTime(.0001,now+.145);
+    src.start(now,Math.random()*2);src.stop(now+.16);
+  }
+  function bell(hz,pan){
+    const at=ctx.currentTime;
+    for(const [multiplier,volume] of [[1,.063],[2.01,.024],[3.96,.009]]){
+      const note=ctx.createOscillator(),tone=pipe(hz*multiplier,pan);
+      note.frequency.value=hz*multiplier;note.connect(tone.filter);
+      tone.gain.linearRampToValueAtTime(volume,at+.018);tone.gain.exponentialRampToValueAtTime(.0001,at+2.8);
+      note.start(at);note.stop(at+3);
+    }
+  }
+  return {wind,rain,water,motor,engine,step,bell,master:bus.gain};
+}
+export function soundscape(){
+  let ctx,fx,last=-1,stepAt=0,bellAt=0,failed=false,muted=false;
+  return (state,p,mode,stride)=>{
+    if(failed)return;
+    const audio=state.music?.();
+    if(!audio){
+      if(fx&&!muted){fx.master.setTargetAtTime(0,ctx.currentTime,.02);muted=true;}
+      return;
+    }
+    try{
+      if(ctx!==audio){ctx=audio;fx=instruments(ctx);last=-1;}
+      const now=ctx.currentTime;
+      if(muted){fx.master.setTargetAtTime(.38,now,.12);muted=false;}
+      if(now-last<.078)return;last=now;
+      const race=state.contest?.id==='orbit',lab=state.contest?.id==='lab';
+      const playing=mode==='play'||mode==='ride',drive=(race||lab)&&state.contest.phase==='play';
+      const eye=state.drone??p;
+      const park=!p.realm&&!race&&!lab,indoor=park&&p.z< -31&&Math.abs(p.x)<7&&!state.drone;
+      const outside=!indoor&&!race&&!lab&&(playing||mode==='clock'||mode==='intro'||mode==='card');
+      const set=(param,v)=>param?.setTargetAtTime(v,now,.14);
+      const gust=.82+.17*Math.sin(now*.67)+.1*Math.sin(now*1.02);
+      const wind=state.drone||p.air ? .24 : p.realm==='gold' ? .22 : .09;
+      set(fx.wind.gain,outside?gust*wind:0);
+      set(fx.wind.filter.frequency,300+gust*190);
+      set(fx.wind.pan,.42*Math.sin(now*.42));
+      set(fx.rain.gain,outside&&park ? .16*state.sky.rain : 0);
+      const waves=outside&&(park||['jade','bian','garden','fuji'].includes(p.realm));
+      const angle=Math.atan2(-eye.x,eye.z)-eye.angle;
+      set(fx.water.gain,waves?(.047+.021*Math.cos(now*1.42))*(p.sailing ? 2 : state.drone ? .18 : 1):0);
+      set(fx.water.pan,Math.sin(angle)*.65);
+      set(fx.motor.gain,drive ? .059 : playing&&state.drone ? .021 : 0);
+      set(fx.engine.frequency,drive?57+4*state.contest.speed:149);
+      if(playing&&!p.air&&!p.sailing&&!state.drone&&stride>stepAt+1.65){fx.step(!p.realm);stepAt=stride;}
+      if(playing&&!indoor&&park&&now>bellAt&&Math.hypot(eye.x-28,eye.z+28)<19){
+        fx.bell(587.33,Math.sin(Math.atan2(28-eye.x,eye.z+28)-eye.angle));bellAt=now+13;
+      }
+    }catch(error){failed=true;if(fx)fx.master.value=0;console.warn('Park ambience unavailable',error);}
+  };
+}

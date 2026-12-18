@@ -258,3 +258,58 @@ h2{font:400 32px/1.25 var(--song);margin-top:5px}
 @media(max-width:410px){.scorebar em{white-space:pre-line;text-wrap:balance}.scorebar{padding:5px 7px}}
 @media(max-height:530px){.scorebar,.match-actions{top:max(8px,env(safe-area-inset-top))}#brief{bottom:4vh;padding:14px 19px;width:min(320px,52vw);max-height:calc(96dvh - 62px);overflow:auto}#brief h2{font-size:22px;margin:4px 0 6px}#brief p,#brief strong{font-size:12px;line-height:1.5}#brief small{font-size:10px}#go{min-height:40px;margin-top:11px}#boost{width:68px;height:68px}}
 @media(prefers-reduced-motion:reduce){#notes button{transition:none}#notes button.lit{transform:none}}
+/* A brass instrument, with the scene itself as the preview. */
+#almanac{position:fixed;top:50%;right:var(--safe);transform:translateY(-50%);width:min(356px,100vw - 2 * var(--safe));padding:24px;border-radius:18px;color:var(--paper);border:1px solid #ebcc8d73;background:linear-gradient(130deg,#132f3cec,#0a1c26df);backdrop-filter:blur(22px);box-shadow:0 24px 80px #00151e70;max-height:94dvh;overflow:auto}
+#almanac h2{font:26px var(--song);margin:5px 0 18px}
+#clock-close{position:absolute;top:14px;right:14px}
+.dial,.hours,.weather,.dial i{display:flex;align-items:center;justify-content:space-between}
+.dial{gap:14px}.dial output{font:35px/1 var(--song);font-variant-numeric:tabular-nums;color:#ffdfa5}
+.dial i{position:relative;width:54px;height:54px;border-radius:100%;border:1px solid #e8c28a9c;background:repeating-conic-gradient(#fbcb86 0 1.7deg,transparent 2deg 15deg);transform:rotate(var(--clock))}
+.dial i:before,.dial i:after{content:'';position:absolute;border-radius:50%}.dial i:before{inset:4px;background:#173340}.dial i:after{bottom:3px;left:calc(50% - 4px);width:8px;height:8px;box-shadow:0 0 12px #ffe196;background:#ffe196}
+#cycle{margin-left:auto;font-size:12px;color:#9deddf;border:1px solid #9deddf61;border-radius:20px;padding:8px 10px}
+#hours{display:block;width:100%;height:32px;accent-color:var(--gold);cursor:ew-resize;touch-action:none;margin:8px 0 0}
+.hours button{color:#ffdea3;font-size:13px;height:34px}
+.weather{border-top:1px solid #ffdb8a42;margin-top:12px;padding-top:15px;flex-wrap:wrap;justify-content:flex-start;gap:7px}
+.weather button{border:1px solid #ebd29b40;font-size:13px;padding:6px 10px;gap:6px;border-radius:8px;min-height:40px}.weather i{font:18px Georgia}
+.weather [aria-pressed=true]{background:var(--gold);color:var(--ink)}
+@media(max-height:490px){#almanac{padding:14px 18px}#almanac h2{font-size:21px;margin:3px 0 9px}.dial i{width:40px;height:40px}.dial output{font-size:29px}.weather{margin-top:6px;padding-top:8px}.weather button{padding:4px 8px;min-height:36px}}
+@media(max-width:530px) and (orientation:portrait){#almanac{bottom:var(--safe);top:auto;transform:none;padding:18px;width:auto;left:var(--safe)}nav{gap:4px}nav .round,nav .music-toggle{width:37px;height:37px}.weather button{padding:4px 7px}.wordmark svg{width:65px}}
+@media(max-width:365px){nav #full{display:none}.weather button{font-size:12px}#almanac{padding:15px}.dial{gap:7px}}
+.excursions [data-lab]{margin-top:14px;color:#ffda97}.excursions{flex-wrap:wrap}
+[data-lab] b{font:26px Georgia;line-height:1}
+#bench{position:absolute;pointer-events:auto;bottom:6vh;right:var(--safe);width:276px;border:1px solid #ffce8d66;background:linear-gradient(140deg,#173340ee,#071925eb);backdrop-filter:blur(16px);border-radius:12px;padding:14px 17px;box-shadow:0 8px 32px #020d1daa}
+#bench canvas{display:block;width:100%;margin-top:8px;background:#03161c;border-radius:4px}
+.presets{display:flex;gap:6px;margin-bottom:6px}.presets button{min-height:34px;background:#ffffff10;border-radius:7px;font-size:12px;flex:1}
+.presets [aria-pressed=true]{color:#133643;background:#84fbe6}
+#bench label{display:grid;grid-template-columns:21px 1fr 44px;align-items:center;font:13px var(--mono);gap:7px}
+#bench input{width:100%;min-width:0;accent-color:#f7c27d;touch-action:none;height:34px;cursor:ew-resize}
+#bench output{color:#a7fff1;text-align:right}
+@media(max-width:760px),(max-height:530px){.excursions [data-lab]{margin-top:3px}.excursions{column-gap:13px;row-gap:0}.excursions button{min-height:34px}}
+@media(max-width:760px) and (orientation:landscape),(max-height:530px) and (orientation:landscape){#bench{width:min(238px,41vw);padding:9px 12px;bottom:4vh}#bench input{height:29px}.presets button{font-size:11px}#challenge[data-id=lab] #brief{left:var(--safe);width:min(44vw,317px)}#bench label{gap:4px;font-size:12px}.excursions [data-lab]{margin-top:2px}}
+@media(max-width:760px) and (orientation:portrait){#bench{left:var(--safe);bottom:max(3vh,env(safe-area-inset-bottom));width:auto;padding:10px 15px}#bench input{height:31px}#bench canvas{max-height:48px}#challenge[data-id=lab] #brief{top:92px;bottom:auto;max-height:calc(95dvh - 311px);overflow:auto;width:auto;right:var(--safe);left:var(--safe);padding:12px 17px}#challenge[data-id=lab] #go{margin-top:9px;min-height:38px}#challenge[data-id=lab] #brief h2{font-size:21px;margin:3px 0}#challenge[data-id=lab] #brief p{line-height:1.45}.excursions button{gap:4px}}
+/* Aerial viewfinder. The print itself comes from the unadorned canvas. */
+[data-flight] #hud :is(#aim,#compass,#swipe){display:none!important}
+#hud #finder{pointer-events:none;position:absolute;inset:0;--edge:clamp(20px,4vw,74px);--brass:1.5px solid #ffefb7b8}
+#finder button{pointer-events:auto}
+#finder>i{position:absolute;top:19%;left:var(--edge);width:clamp(24px,4vw,68px);aspect-ratio:1;border-left:var(--brass);border-top:var(--brass);filter:drop-shadow(1px 1px 3px #03242d)}
+#finder>i:nth-child(even){left:auto;right:var(--edge);scale:-1 1}
+#finder>i:nth-child(n+3){top:auto;bottom:19%;transform:scaleY(-1)}
+#finder output,#finder small{position:absolute;left:50%;transform:translateX(-50%);background:#071b28a1;backdrop-filter:blur(9px);border-radius:24px;white-space:pre;color:#ffe6a7;font:13px/1.6 var(--mono);padding:4px 14px}
+#finder output{top:max(32px,calc(env(safe-area-inset-top) + 6px))}#finder small{bottom:1.5%;font-size:12px;color:var(--paper)}
+#reframe{position:absolute;right:var(--edge);bottom:7vh;min-height:46px;font-size:14px}
+#finder .touch{position:absolute;right:var(--edge);bottom:max(8vh,env(safe-area-inset-bottom));flex-direction:column;gap:10px}
+#finder .touch button{height:clamp(50px,12vmin,76px);width:auto;aspect-ratio:1;touch-action:none;-webkit-touch-callout:none}
+#finder .touch button:active{background:#a9793dbe}#lower svg{rotate:180deg}
+[data-flight] #toast{top:24%}
+@media(pointer:coarse),(hover:none){
+  #finder>i:nth-child(n+3){display:none}#finder output{top:max(14px,calc(env(safe-area-inset-top) + 6px))}
+  #reframe,[data-flight] #hud #use{bottom:max(6vh,env(safe-area-inset-bottom));font-size:12px;min-height:42px;padding:0 14px;gap:5px}
+  #reframe{right:calc(50% + 4px)}[data-flight] #hud #use{left:calc(50% + 4px);transform:none}
+}
+@media(max-width:730px){#finder output{top:20%;font-size:11px}#map-flight{font-size:12px;gap:4px}}
+@media(max-width:580px){#finder output{top:15%}#reframe,[data-flight] #hud #use{bottom:calc(11vh + 112px)}}
+@media(max-width:1190px){#hints .desktop{flex-wrap:wrap;row-gap:6px}#hints .desktop kbd{margin:0 5px 0 11px;padding:4px}#hints a{white-space:nowrap}}
+@media(max-width:1000px){#hints .desktop{font-size:11px}#hints .desktop kbd{font-size:10px}}
+@media(max-height:360px){#challenge[data-id=lab] #brief{padding:10px 13px}#challenge[data-id=lab] #brief strong{margin-top:6px}#go{margin-top:6px}}
+@media(orientation:landscape) and (min-height:531px) and (max-width:920px){#challenge[data-id=lab] #brief{width:36vw;padding:20px 22px;max-height:78dvh;overflow:auto}}
+@media(max-width:540px){#postcard div :is(a,button){font-size:11px;padding:0 8px}#postcard div{max-width:100%;flex-wrap:wrap;justify-content:center}}
