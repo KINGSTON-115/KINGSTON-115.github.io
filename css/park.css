@@ -21,7 +21,20 @@ header>*:not(#here),footer a{pointer-events:auto}
 .wordmark svg {width:clamp(104px,10vw,160px);height:auto;color:var(--acid);stroke-width:3.6;filter:drop-shadow(0 1px 7px #101610)}
 .wordmark path+path {stroke-width:2}
 nav,.actions,.desktop,footer a,.kicker,#viewer div,#here small{display:flex;align-items:center}
-nav{gap:12px}
+nav{gap:12px;position:relative}
+#mouse-settings{display:none}
+@media(pointer:fine) and (hover:hover){
+  :is([data-mode=intro],[data-mode=pause]) #mouse-settings{display:block}
+  #mouse-settings summary{display:grid;place-items:center;cursor:pointer;list-style:none}
+  #mouse-settings summary::-webkit-details-marker{display:none}
+  #mouse-settings[open] summary,#mouse-settings summary:hover{color:var(--gold);border-color:currentColor}
+  #mouse-settings .glass{position:absolute;right:0;top:calc(100% + 12px);width:min(268px,85vw);padding:18px 20px;border-radius:19px;background:#0b191fee;font-size:14px;font-weight:400;line-height:1.55}
+  #mouse-settings label{display:flex;align-items:center;gap:9px;cursor:pointer}
+  #mouse-settings output{margin-left:auto;font:13px var(--mono);color:var(--gold)}
+  #mouse-settings input{cursor:pointer;accent-color:var(--gold);margin:0}
+  #mouse-settings #mouse-speed{display:block;width:100%;margin:10px 0 17px}
+  #mouse-settings .glass>span{display:block;margin-top:6px;font-size:12px;color:#e5e2d7c9}
+}
 .round,.glass,.music-toggle,.language-picker,#here,.map-sheet,#card,#toast{background:linear-gradient(125deg,#152830c9,#0b1319b0);border:1px solid #ffedbc59;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 6px 30px #05112324}
 .round,.music-toggle{border-radius:50%;width:44px;height:44px}
 #shutter,#pause{display:none}

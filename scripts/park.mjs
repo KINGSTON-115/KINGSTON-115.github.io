@@ -5,7 +5,7 @@ import { musicButton } from './music-markup.mjs';
 import { languagePicker } from './i18n-markup.mjs';
 import { assetUrl } from './asset-url.mjs';
 
-const paths={voyage:'M2 19L12 8L20 12M10 8L10 3L19 5L20 12L10 8M2 22Q6 20 10 22T18 22',lake:'M2 14H22M4 18Q8 16 12 18T20 18M8 21H16M6 14A6 6 0 0 1 18 14M12 3V5M3 6L5 8M21 6L19 8',
+const paths={mouse:'M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0ZM12 6v4',voyage:'M2 19L12 8L20 12M10 8L10 3L19 5L20 12L10 8M2 22Q6 20 10 22T18 22',lake:'M2 14H22M4 18Q8 16 12 18T20 18M8 21H16M6 14A6 6 0 0 1 18 14M12 3V5M3 6L5 8M21 6L19 8',
   cat:'M4 11L4 4L10 8Q12 7 14 8L20 4V11Q25 21 12 21Q-1 21 4 11ZM8 14H9M15 14H16M11 17H13',
   aerial:'M4 4L20 20M4 20L20 4M1 6V2H7M17 2H23V6M1 18V22H7M17 22H23V18M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z',clockwork:'M12 2V4 M12 20V22 M2 12H4 M20 12H22 M5 5L6.5 6.5 M17.5 17.5L19 19 M5 19L6.5 17.5 M17.5 6.5L19 5 M12 6A6 6 0 1 0 12 18A6 6 0 1 0 12 6 M12 9V12L14.5 13.5',
   jump:'M4 11L12 3L20 11M12 4V17M5 21H19',shutter:'M2 7H7L9 4H15L17 7H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z',
@@ -41,7 +41,17 @@ export function parkPage(){return `<!DOCTYPE html>
   <header>
     <a href="index.html" class="wordmark" aria-label="" data-i18n-aria-label="common.home">${signature}</a>
     <div id="here" hidden><span></span><small>${icon('star')}${icon('shutter')}<b></b></small></div>
-    <nav>${languagePicker()}${button('clockwork')}${musicButton}${button('shutter')}${button('full')}${button('pause')}</nav>
+    <nav>${languagePicker()}
+      <details id="mouse-settings">
+        <summary class="round" title="" aria-label="" data-i18n-title="game.mouseSettings" data-i18n-aria-label="game.mouseSettings">${icon('mouse')}</summary>
+        <div class="glass">
+          <label for="mouse-speed">${text('sensitivity')}<output for="mouse-speed">100%</output></label>
+          <input id="mouse-speed" type="range" min="20" max="180" step="5" value="100">
+          <label><input id="drag-only" type="checkbox">${text('dragOnly')}</label>
+          ${text('dragHelp')}
+        </div>
+      </details>
+      ${button('clockwork')}${musicButton}${button('shutter')}${button('full')}${button('pause')}</nav>
   </header>
   <main id="welcome">
     <div class="kicker">${icon('star')}<i></i> CHARLES &nbsp; / &nbsp; LUMEN PARK</div>

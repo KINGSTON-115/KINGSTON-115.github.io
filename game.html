@@ -14,9 +14,9 @@
   <meta property="og:description" content="在莫比乌斯环上竞速，走进九幅画境，漫游 Charles 的十座作品岛、水上摄影馆与灯塔工作室。" data-i18n-content="game.description">
   <meta property="og:image" content="https://kingston-115.github.io/assets/overture-valley.webp">
   <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/park.css?v=de7d80bb02fe">
-  <script src="js/i18n.min.js?v=576cf1a68a52"></script>
-  <script defer src="js/park.min.js?v=83d4140ca011"></script>
+  <link rel="stylesheet" href="css/park.css?v=72ee07b8bffd">
+  <script src="js/i18n.min.js?v=d2fe2cee1d36"></script>
+  <script defer src="js/park.min.js?v=461f6b3868bf"></script>
 </head>
 <body data-mode="intro">
   <canvas id="world" aria-label="第一人称三维主题乐园" data-i18n-aria-label="game.canvas"></canvas>
@@ -27,7 +27,17 @@
   <path pathLength="1" d="M36 71Q104 50 237 53"/>
 </svg></a>
     <div id="here" hidden><span></span><small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H7L9 4H15L17 7H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z"/></svg><b></b></small></div>
-    <nav><div class="language-picker " data-language-picker role="group" aria-label="选择语言" data-i18n-aria-label="language.label" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" lang="en" aria-pressed="false">EN</button></div><button id="clockwork" class="round" type="button" aria-label="光阴与四季" data-i18n-aria-label="game.clockwork" title="光阴与四季" data-i18n-title="game.clockwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V4 M12 20V22 M2 12H4 M20 12H22 M5 5L6.5 6.5 M17.5 17.5L19 19 M5 19L6.5 17.5 M17.5 6.5L19 5 M12 6A6 6 0 1 0 12 18A6 6 0 1 0 12 6 M12 9V12L14.5 13.5"/></svg></button><button type="button" class="music-toggle" data-music hidden aria-pressed="false" aria-label="背景音乐《纸上潮汐》" data-i18n-aria-label="common.musicLabel" title="播放原创配乐《纸上潮汐》" data-i18n-title="common.musicPlay">
+    <nav><div class="language-picker " data-language-picker role="group" aria-label="选择语言" data-i18n-aria-label="language.label" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" lang="en" aria-pressed="false">EN</button></div>
+      <details id="mouse-settings">
+        <summary class="round" title="鼠标设置" aria-label="鼠标设置" data-i18n-title="game.mouseSettings" data-i18n-aria-label="game.mouseSettings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0ZM12 6v4"/></svg></summary>
+        <div class="glass">
+          <label for="mouse-speed"><span data-i18n="game.sensitivity">鼠标灵敏度</span><output for="mouse-speed">100%</output></label>
+          <input id="mouse-speed" type="range" min="20" max="180" step="5" value="100">
+          <label><input id="drag-only" type="checkbox"><span data-i18n="game.dragOnly">按住左键拖动转向</span></label>
+          <span data-i18n="game.dragHelp">视角跳动时，勾选此项关闭鼠标锁定。</span>
+        </div>
+      </details>
+      <button id="clockwork" class="round" type="button" aria-label="光阴与四季" data-i18n-aria-label="game.clockwork" title="光阴与四季" data-i18n-title="game.clockwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V4 M12 20V22 M2 12H4 M20 12H22 M5 5L6.5 6.5 M17.5 17.5L19 19 M5 19L6.5 17.5 M17.5 6.5L19 5 M12 6A6 6 0 1 0 12 18A6 6 0 1 0 12 6 M12 9V12L14.5 13.5"/></svg></button><button type="button" class="music-toggle" data-music hidden aria-pressed="false" aria-label="背景音乐《纸上潮汐》" data-i18n-aria-label="common.musicLabel" title="播放原创配乐《纸上潮汐》" data-i18n-title="common.musicPlay">
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 18V5L21 2V15M7 8L21 5M7 18a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0M21 15a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0"/></svg>
   <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
 </button><button id="shutter" class="round" type="button" aria-label="拍明信片 (P)" data-i18n-aria-label="game.shutter" title="拍明信片 (P)" data-i18n-title="game.shutter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H7L9 4H15L17 7H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z"/></svg></button><button id="full" class="round" type="button" aria-label="切换全屏" data-i18n-aria-label="game.full" title="切换全屏" data-i18n-title="game.full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button><button id="pause" class="round" type="button" aria-label="暂停" data-i18n-aria-label="game.pause" title="暂停" data-i18n-title="game.pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V19M16 5V19"/></svg></button></nav>

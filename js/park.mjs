@@ -17,7 +17,7 @@ import { takeSeat,stepDay,dayAction,turnDay,restoreSky,verse } from './park/phen
 import { soundscape } from './park/soundscape.mjs';
 import { scoreboard } from './park/scoreboard.mjs';
 import { setupSoundtrack } from './soundtrack.mjs';
-import { mouseLook } from './park/mouse-look.mjs';
+import { bindMouseSettings,mouseLook,requestMouseLock } from './park/mouse-look.mjs';
 import { buildWorld } from './park/motion.mjs';
 import { advance,arrival,entrance,plaza,gallery,wheel,studio,lakeside,projects,photos,nearby,inGallery } from './park/plan.mjs';
 import { sit,seatAction,pull,advanceSeat } from './park/interludes.mjs';
@@ -40,6 +40,7 @@ try{const list=JSON.parse(localStorage.getItem(key));if(Array.isArray(list))foun
 let mode='intro',beforeMap='intro',ride=null,active,target,photoIndex=0,time=0,step=0;
 let world,look,stick,toastTimer,returnPose,dragNotice=false;
 const mouse=mouseLook(),keys=new Set(),axis={x:0,y:0};
+const mousePanel=$('#mouse-settings'),preferences=bindMouseSettings(mousePanel);
 const sealKey='charles-painting-seals-v1';
 const visited=state.visited=new Set();
 try{
@@ -578,10 +579,12 @@ function center() {
 function clearInput(){mouse.reset();vertical.clear();keys.clear();look=null;center();jumpId=null;stride.buffer=0;releaseJump(stride);}
 function unlock(){if(document.pointerLockElement===canvas)document.exitPointerLock();}
 function fallback(){if(!dragNotice&&!touch.matches&&mode==='play'){toast(t('game.drag'));dragNotice=true;}}
-function lock() {
-  if(touch.matches || document.pointerLockElement===canvas)return;
+let locking=false,hasPointerStream=false;
+async function lock() {
+  if(touch.matches||preferences.drag||locking||document.pointerLockElement===canvas)return;
   if(!canvas.requestPointerLock){fallback();return;}
-  try{canvas.requestPointerLock()?.catch(fallback);}catch{fallback();}
+  locking=true;
+  try{await requestMouseLock(canvas);}catch{fallback();}finally{locking=false;}
 }
 async function fullscreen() {
   try {
@@ -727,7 +730,7 @@ function show(next) {
     currentPhoto=null;$('#studio-links').hidden=true;$('#postcard img').removeAttribute('src');$('#postcard a[download]').removeAttribute('href');
   }
   $('#postcard').hidden=next!=='postcard';
-  mode=next;document.body.dataset.mode=mode;clearInput();
+  mousePanel.open=false;mode=next;document.body.dataset.mode=mode;clearInput();
   const playing=mode==='play'||mode==='ride';
   if(!playing)unlock();
   const welcome=mode==='intro'||mode==='pause';
@@ -827,6 +830,13 @@ canvas.addEventListener('pointerdown',event=>{
   if(dragging)lock();
 });
 canvas.addEventListener('pointermove',event=>{
+  if(document.pointerLockElement===canvas&&event.pointerType==='mouse'){
+    if(mode==='play'||mode==='ride'){
+      hasPointerStream=true;
+      mouse.locked(event);
+    }
+    return;
+  }
   if(!look||look.id!==event.pointerId||document.pointerLockElement)return;
   const dx=event.clientX-look.x,dy=event.clientY-look.y,scale=2.72/Math.max(400,innerHeight);
   // Rebase even on a rejected packet, or the next drag repeats the same jump.
@@ -839,16 +849,17 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addE
   if(look?.id===event.pointerId)look=null;
 });
 document.addEventListener('mousemove',e=>{
-  if(document.pointerLockElement===canvas&&['play','ride'].includes(mode))mouse.add(e.movementX,e.movementY,.00235,e.timeStamp);
+  // Some browsers only emit mousemove while locked. Never count both streams.
+  if(!hasPointerStream&&document.pointerLockElement===canvas&&(mode==='play'||mode==='ride'))mouse.locked(e);
 });
 function resetMouse(){mouse.reset();if(look?.dragging)look=null;}
 window.addEventListener('resize',resetMouse);
 document.addEventListener('fullscreenchange',resetMouse);
 document.addEventListener('pointerlockchange',()=>{
-  resetMouse();
+  resetMouse();hasPointerStream=false;
   if(!document.pointerLockElement)pause();else if(!['play','ride'].includes(mode))unlock();
 });
-document.addEventListener('pointerlockerror',fallback);
+document.addEventListener('pointerlockerror',()=>{if(!locking&&!document.pointerLockElement)fallback();});
 function steer(e) {
   if(stick!==e.pointerId)return;
   const rect=pad.getBoundingClientRect(),r=rect.width*.32;
@@ -943,6 +954,9 @@ for(const el of document.querySelectorAll('[data-race]'))el.onclick=race;
 window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey)return;
   if(mode==='contest'){matches.keydown(e);return;}
+  if(mousePanel.open&&e.code==='Escape'){
+    mousePanel.open=false;mousePanel.querySelector('summary').focus();return;
+  }
   if(e.code==='Escape') {if(!e.repeat)back();return;}
   if(e.target instanceof HTMLInputElement && e.target.type!=='range')return;
   if(e.code==='KeyT'&&!e.repeat){if(mode==='clock')back();else adjustSky();return;}
@@ -1104,7 +1118,7 @@ function frame(ts) {
   if(!still&&!(viewing&&(state.seated.hold||reduced.matches)))advanceSky(state.sky,dt,playing||mode==='clock',reduced.matches);
   if(mode==='clock')syncSky();
   if(mode==='contest')matches.advance(dt);
-  if(playing&&!coverUntil)mouse.apply(dt,rotate);else mouse.reset();
+  if(playing&&!coverUntil)mouse.apply(dt,rotate,preferences.gain);else mouse.reset();
   const bob=playing&&!coverUntil?move(dt):0;
   if(playing&&ts-lastHud>100){hud();lastHud=ts;}
   if(activeFrame){budget+=ms;if(++frames===40){if(budget/frames>49)world.lowerQuality();frames=budget=0;}}
