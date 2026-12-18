@@ -1,6 +1,7 @@
 import { overture, cloudMap } from './overture-markup.mjs';
 import { museum, lightbox } from './museum.mjs';
 import { assetUrl } from './asset-url.mjs';
+import { parkPass } from './park-pass.mjs';
 import { musicButton, musicCredit } from './music-markup.mjs';
 import { signature } from './charles-mark.mjs';
 import { irisPlate } from './iris-plate.mjs';
@@ -93,9 +94,9 @@ const html = `<!DOCTYPE html>
     <a class="wordmark" href="#about" aria-label="Charles 首页">
       ${signature}
     </a>
-    <nav class="desktop-nav" aria-label="主导航"><a href="#projects">作品 <span aria-hidden="true">01</span></a><a href="#awards"><l10n-text data-i18n="home.navAwards">荣誉</l10n-text> <span aria-hidden="true">02</span></a><a href="#gallery">影像 <span aria-hidden="true">03</span></a><a href="articles.html">文字 <span aria-hidden="true">04</span></a></nav>
+    <nav class="desktop-nav" aria-label="主导航"><a href="#projects">作品 <span aria-hidden="true">01</span></a><a href="#awards"><l10n-text data-i18n="home.navAwards">荣誉</l10n-text> <span aria-hidden="true">02</span></a><a href="#gallery">影像 <span aria-hidden="true">03</span></a><a href="articles.html">文字 <span aria-hidden="true">04</span></a><a class="nav-park" href="game.html"><l10n-text data-i18n="home.navPark"></l10n-text> <span aria-hidden="true">05</span></a></nav>
     <div class="nav-actions">${musicButton}${languagePicker()}<button class="motion-toggle" type="button" aria-pressed="false" aria-label="暂停装饰动效" title="暂停装饰动效"><span aria-hidden="true">Ⅱ</span></button><a class="nav-contact" href="#contact">LET’S TALK ${arrow}</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开导航菜单"><span></span><span></span></button></div>
-    <nav id="mobile-menu" class="mobile-menu" aria-label="手机导航" hidden><a href="#projects">01 / 项目作品 ${arrow}</a><a href="#awards">02 / 荣誉记录 ${arrow}</a><a href="#gallery">03 / 摄影作品 ${arrow}</a><a href="articles.html">04 / 思考记录 ${arrow}</a><a href="#contact">05 / 联系我 ${arrow}</a></nav>
+    <nav id="mobile-menu" class="mobile-menu" data-lenis-prevent aria-label="手机导航" hidden><a href="#projects">01 / 项目作品 ${arrow}</a><a href="#awards">02 / 荣誉记录 ${arrow}</a><a href="#gallery">03 / 摄影作品 ${arrow}</a><a href="articles.html">04 / 思考记录 ${arrow}</a><a class="nav-park" href="game.html"><l10n-text data-i18n="home.mobilePark"></l10n-text>${arrow}</a><a href="#contact">06 / 联系我 ${arrow}</a></nav>
   </header>
   <main id="main">
     <section class="hero page-gutter" id="about" aria-labelledby="hero-title">
@@ -104,7 +105,7 @@ const html = `<!DOCTYPE html>
           <p class="hero-intro"><l10n-text data-i18n="home.greeting">你好，我是</l10n-text> <strong>Charles</strong></p>
           <h1 id="hero-title"><span class="title-line"><span>IDEAS</span></span><span class="title-line"><span>INTO <em>REALITY.</em></span></span></h1>
           <div class="hero-description"><p><span data-i18n="home.bio1">我写软件，也喜欢折腾嵌入式和 AI 应用。</span><br><span data-i18n="home.bio2">从小车过弯到自动调参，每件作品都从问题开始。</span></p></div>
-          <div class="hero-actions"><a class="primary-button" href="#projects">探索我的作品 <span aria-hidden="true">↘</span></a><a class="text-link" href="#smartcar-story"><l10n-text data-i18n="home.driveCue">向下试车</l10n-text> <span aria-hidden="true">↓</span></a></div>
+          <div class="hero-actions"><a class="primary-button" href="#projects">探索我的作品 <span aria-hidden="true">↘</span></a><a class="text-link" href="#smartcar-story"><l10n-text data-i18n="home.driveCue">向下试车</l10n-text> <span aria-hidden="true">↓</span></a>${parkPass}</div>
         </div>
         <div class="hero-art-column"><div class="hero-art" data-kb-entry role="img" data-i18n-aria-label="home.artLabel" aria-label="荧光绿边缘的横向无穷形莫比乌斯带">
           ${overture()}
@@ -226,13 +227,23 @@ const html = `<!DOCTYPE html>
     <div class="atlas-head page-gutter">
       ${illustration('aurora')}
       <div class="atlas-copy"><span class="eyebrow section-label">HAVE AN IDEA? / 有个想法？</span>
-        <a class="contact-title" href="mailto:liangchengchao16@gmail.com"><span>LET’S<br>BUILD.</span><span class="contact-arrow" aria-hidden="true">↗</span></a>
+        <a class="contact-title" href="mailto:charlesleon115@gmail.com"><span>LET’S<br>BUILD.</span><span class="contact-arrow" aria-hidden="true">↗</span></a>
         ${signature}
       </div>
     </div>
-    <div class="page-gutter"><div class="contact-bottom"><p>聊聊技术、项目，或任何有趣的事。<a href="mailto:liangchengchao16@gmail.com">liangchengchao16@gmail.com</a></p><div class="social-links"><a href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GITHUB ${arrow}</a><a href="https://space.bilibili.com/26031666" target="_blank" rel="noopener noreferrer">BILIBILI ${arrow}</a><a href="https://x.com/kingsto55984264" target="_blank" rel="noopener noreferrer">X ${arrow}</a><button type="button" data-copy="c877616326">微信 <span>c877616326</span></button><button type="button" data-copy="2877616326">QQ <span>2877616326</span></button></div></div>
+    <div class="page-gutter"><div class="contact-bottom">
+        <p>聊聊技术、项目，或任何有趣的事。
+          <a href="mailto:charlesleon115@gmail.com">charlesleon115@gmail.com</a>
+          <a href="https://t.me/charlesleon115" target="_blank" rel="noopener noreferrer">Telegram: @charlesleon115 ${arrow}</a>
+        </p>
+        <div class="social-links">
+          <a href="https://github.com/KINGSTON-115" target="_blank" rel="noopener noreferrer">GITHUB ${arrow}</a>
+          <a href="https://space.bilibili.com/26031666" target="_blank" rel="noopener noreferrer">BILIBILI ${arrow}</a>
+          <a href="https://x.com/kingsto55984264" target="_blank" rel="noopener noreferrer">X ${arrow}</a>
+        </div>
+      </div>
       ${musicCredit}
-      <div class="footer-colophon eyebrow"><span data-i18n="home.credit" data-i18n-vars='{"year":${new Date().getFullYear()}}'>© ${new Date().getFullYear()} CHARLES / BUILT WITH CURIOSITY</span><div><a href="game.html">EXPLORE LUMEN PARK ↗</a><a href="https://sbti.fancc.de5.net/" target="_blank" rel="noopener noreferrer">MBTI ↗</a><span class="visitor-stats">VIEWS <span id="busuanzi_value_site_pv">—</span></span><a href="#about">BACK TO TOP ↑</a></div></div></div>
+      <div class="footer-colophon eyebrow"><span data-i18n="home.credit" data-i18n-vars='{"year":${new Date().getFullYear()}}'>© ${new Date().getFullYear()} CHARLES / BUILT WITH CURIOSITY</span><div><a href="game.html">PROJECT PLAZA · LUMEN PARK ↗</a><a href="https://sbti.fancc.de5.net/" target="_blank" rel="noopener noreferrer">MBTI ↗</a><span class="visitor-stats">VIEWS <span id="busuanzi_value_site_pv">—</span></span><a href="#about">BACK TO TOP ↑</a></div></div></div>
   </footer>
   ${lightbox}
   <dialog id="project-dialog" aria-labelledby="dialog-title"><div class="dialog-shell"><div class="dialog-top"><span class="eyebrow">PROJECT / FIELD NOTES</span>${languagePicker()}${musicButton}<button class="dialog-close" type="button" aria-label="关闭项目详情">✕</button></div><h2 id="dialog-title"></h2><div class="dialog-tags"></div><div class="detail-body dialog-body"></div><div class="dialog-bottom eyebrow">CHARLES / ENGINEERING & EXPLORATION</div></div></dialog>

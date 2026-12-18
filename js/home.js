@@ -242,17 +242,13 @@ addEventListener('resize', queueScrollUI, { passive: true });
 updateScrollUI();
 
 let toastTimeout;
-function toast(key, vars) {
+function toast(key) {
   const element = document.querySelector('#toast');
   clearTimeout(toastTimeout);
-  i18n.setText(element, key, vars);
+  i18n.setText(element, key);
   element.classList.add('visible');
   toastTimeout = setTimeout(() => element.classList.remove('visible'), 2600);
 }
-document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(button.dataset.copy); toast('home.copied'); }
-  catch { toast('common.copyManual', { value: button.dataset.copy }); }
-}));
 
 function applyStars(number) {
   latestStars = number;

@@ -76,10 +76,9 @@ html[lang="zh-CN"] .contact-title { font-size: clamp(72px,7.3vw,135px); letter-s
 .contact-bottom p > a { display: block; font: 13px/2.2 'JetBrains Mono',monospace; border-bottom: 1px solid #687748; }
 .social-links,.footer-colophon,.footer-colophon > div { display: flex; gap: 18px; flex-wrap: wrap; }
 .social-links { max-width: 48%; justify-content: flex-end; font: 11px 'JetBrains Mono',monospace; }
-.social-links a,.social-links button { padding-block: 10px; border-bottom: 1px solid #51594b; }
-.social-links button { display: inline-flex; gap: 10px; }
+.social-links a { padding-block: 10px; border-bottom: 1px solid #51594b; }
 .footer-colophon { border-top: 1px solid var(--line); color: #b9bcae; padding-block: 24px; justify-content: space-between; font-size: 9px; }
-.contact-bottom :is(a,button):hover,.footer-colophon a:hover { color: var(--acid); }
+.contact-bottom a:hover,.footer-colophon a:hover { color: var(--acid); }
 @media (max-width: 980px) {
   .atlas-frame:not(.book)::after { background: linear-gradient(90deg,var(--ink),#10110fc4 28%,transparent 59%),linear-gradient(var(--ink),transparent 17%,transparent 68%,var(--ink)); }
   .social-links { gap: 9px 14px; }

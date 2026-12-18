@@ -36,6 +36,36 @@ test('the home link displays the full handwritten signature, not the previous bl
   assert.equal(all(all(home,has('hero-intro'))[0],has('signature')).length,0);
 });
 
+test('the park ticket and both navigation menus lead directly to the game without loading it on the homepage', () => {
+  const tickets = all(home,has('park-ticket'));
+  assert.equal(tickets.length,1);
+  assert.equal(all(all(home,has('hero-actions'))[0],has('park-ticket'))[0],tickets[0]);
+  for (const section of ['desktop-nav','mobile-menu','hero-actions']) {
+    const links = all(all(home,has(section))[0],tag('a')).filter(link=>attr(link,'href')==='game.html');
+    assert.equal(links.length,1,section);
+  }
+  for (const key of ['home.parkName','home.parkBadge','home.parkTeaser','home.parkEnter']) {
+    const [label] = all(tickets[0],node=>attr(node,'data-i18n')===key);
+    assert.equal(label.childNodes[0].value,messages[key][0]);
+  }
+  assert.doesNotMatch(html,/src="js\/park\.min\.js/);
+});
+
+test('home and notebook publish the same direct email and Telegram links', async () => {
+  for (const page of [home,parse(await read('articles.html'))]) {
+    const [footer] = all(page,tag('footer'));
+    const links = all(footer,tag('a'));
+    const email = 'charlesleon115@gmail.com';
+    const mail = links.filter(a=>attr(a,'href')?.startsWith('mailto:'));
+    assert.ok(mail.some(a=>a.childNodes[0].value===email));
+    assert.ok(mail.every(a=>attr(a,'href')===`mailto:${email}`));
+    const telegram = links.filter(a=>attr(a,'href')==='https://t.me/charlesleon115');
+    assert.equal(telegram.length,1);
+    assert.match(telegram[0].childNodes[0].value,/@charlesleon115/);
+    assert.equal(all(footer,n=>attr(n,'data-copy') || attr(n,'onclick')).length,0);
+  }
+});
+
 test('all four tabs use the handwritten initial and provide both PNG sizes', async () => {
   const [brand] = all(home,has('wordmark'));
   const [pen] = all(brand,tag('path'));

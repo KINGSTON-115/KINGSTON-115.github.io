@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { eighth, phrase, score, notes, scenes, takeoff } from '../js/tides.mjs';
+import { setupSoundtrack } from '../js/soundtrack.mjs';
 import { assetUrl } from '../scripts/asset-url.mjs';
 
 test('Tides on Paper loops after 64 bars without scheduling a note outside its phrase', () => {
@@ -46,4 +47,56 @@ test('the music controls start hidden, share versioned resources and do not load
       assert.match(html,/<footer[^]*data-i18n="common.scoreCredit">[^<]*纯代码/);
     }
   }
+});
+
+test('autoplay waits for real audio, respects mute across pages and resumes only on request', t => {
+  let saved, contexts=0, phrases=0;
+  class Context {
+    state='suspended';
+    currentTime=0;
+    constructor() { contexts++; }
+    async resume() { this.state='running'; this.onstatechange(); }
+    async suspend() { this.state='suspended'; this.onstatechange(); }
+  }
+  const band = { output:{setTargetAtTime(){}}, playPhrase(){ phrases++; }, arrange(){} };
+  const buttons = [0,1].map(()=>Object.assign(new EventTarget(),{
+    querySelectorAll:()=>[], setAttribute(key,value){ this[key]=value; },
+  }));
+  const page = Object.assign(new EventTarget(),{
+    AudioContext:Context, navigator:{}, siteI18n:{setAttribute(){}},
+    localStorage:{getItem:()=>saved, setItem:(_,value)=>{ saved=value; }},
+  });
+  const doc = Object.assign(new EventTarget(),{querySelectorAll:()=>buttons});
+  Object.assign(globalThis,{window:page,document:doc,matchMedia:()=>({matches:true})});
+  t.after(()=>{
+    doc.hidden=true;
+    page.dispatchEvent(new Event('pagehide'));
+    delete globalThis.window;
+    delete globalThis.document;
+    delete globalThis.matchMedia;
+  });
+  const pressed = value=>assert.ok(buttons.every(button=>button['aria-pressed']===String(value)));
+  const interact = ()=>doc.dispatchEvent(new Event('keydown'));
+  const visibility = hidden=>{ doc.hidden=hidden; doc.dispatchEvent(new Event('visibilitychange')); };
+  setupSoundtrack(()=>'opening',()=>band);
+  assert.equal(contexts,1);
+  pressed(false);
+  assert.equal(phrases,0);
+  interact();
+  pressed(true);
+  visibility(true);
+  pressed(false);
+  visibility(false);
+  pressed(true);
+  buttons[0].dispatchEvent(new Event('click'));
+  assert.equal(saved,'true');
+  visibility(true);
+  visibility(false);
+  interact();
+  pressed(false);
+  buttons[1].dispatchEvent(new Event('click'));
+  pressed(true);
+  assert.equal(saved,'false');
+  assert.equal(phrases,1);
+  assert.equal(contexts,1);
 });

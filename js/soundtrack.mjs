@@ -25,7 +25,7 @@ function readingPosition() {
   };
 }
 
-export function setupSoundtrack(getScene) {
+export function setupSoundtrack(getScene, createBand=ensemble) {
   const Audio = window.AudioContext || window.webkitAudioContext;
   const buttons = [...document.querySelectorAll('[data-music]')];
   if (!Audio || !buttons.length) return;
@@ -33,9 +33,12 @@ export function setupSoundtrack(getScene) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const meters = buttons.map(button=>button.querySelectorAll('i'));
   let context, band, timer, fadeTimer, scene;
-  let enabled = false, index=0, next=0, lastLift=-Infinity;
+  const muteKey = 'charles-music-muted';
+  let wanted=true, index=0, next=0, lastLift=-Infinity;
 
   function sync() {
+    // A browser waiting for a gesture is not yet playing.
+    const enabled = Boolean(timer);
     for (const button of buttons) {
       button.hidden = false;
       button.setAttribute('aria-pressed',String(enabled));
@@ -68,8 +71,14 @@ export function setupSoundtrack(getScene) {
     scene = cue;
   }
 
-  function stop(immediate) {
+  function stopClock() {
     clearInterval(timer);
+    timer = undefined;
+    sync();
+  }
+
+  function stop(immediate) {
+    stopClock();
     clearTimeout(fadeTimer);
     if (!context || context.state==='closed') return;
     band?.output.setTargetAtTime(0,context.currentTime,.024);
@@ -79,47 +88,74 @@ export function setupSoundtrack(getScene) {
   }
 
   function failed() {
-    enabled = false;
+    wanted = false;
     stop(true);
-    sync();
     for (const button of buttons) window.siteI18n.setAttribute(button,'title','common.musicRetry');
   }
 
-  function start() {
-    clearTimeout(fadeTimer);
-    clearInterval(timer);
+  function stateChanged() {
+    if (!wanted || document.hidden) return;
+    if (context.state!=='running') {
+      return stopClock();
+    }
+    if (timer) return;
     try {
-      // Create and unlock only from the explicit music control, including iOS.
+      band ??= createBand(context);
+      queue();
+      band.output.setTargetAtTime(.64,context.currentTime,.22);
+      timer=setInterval(queue,125);
+      sync();
+    } catch { failed(); }
+  }
+
+  function start(gesture=false) {
+    if (!wanted || document.hidden || timer) return;
+    clearTimeout(fadeTimer);
+    try {
       if (!context || context.state==='closed') {
+        if (!gesture && window.navigator.getAutoplayPolicy?.('audiocontext')==='disallowed') return;
         context = new Audio();
+        context.onstatechange = stateChanged;
         band = undefined;
         next = 0;
         scene = undefined;
       }
-      band ??= ensemble(context);
-      context.resume().then(()=>{
-        if (!enabled || document.hidden) return;
-        clearInterval(timer);
-        queue();
-        band.output.setTargetAtTime(.64,context.currentTime,.08);
-        timer=setInterval(queue,125);
-      }).catch(failed);
+      // An allowed context starts on its own. Don't wait on a blocked resume
+      // promise: the next gesture must be able to retry synchronously on iOS.
+      if (context.state==='running') stateChanged();
+      else if (gesture || band) context.resume().catch(error=>{
+        if (error.name!=='NotAllowedError' && wanted && !document.hidden && !timer) failed();
+      });
     } catch { failed(); }
   }
 
+  function unlock(event) {
+    if (!wanted || timer || event.target.closest?.('[data-music]')) return;
+    if (event.type==='pointerdown' && event.pointerType!=='mouse') return;
+    if (event.type==='pointerup' && event.pointerType==='mouse') return;
+    if (event.type==='keydown' && (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.key==='Escape')) return;
+    start(true);
+  }
+  for (const type of ['pointerdown','pointerup','keydown']) document.addEventListener(type,unlock,true);
   for (const button of buttons) button.addEventListener('click',()=>{
-    enabled = !enabled;
-    sync();
-    if (enabled) start();
+    wanted = !timer;
+    try { window.localStorage.setItem(muteKey,wanted?'false':'true'); } catch { /* Keep the in-page choice. */ }
+    if (wanted) start(true);
     else stop(false);
   });
+
+  function restore() {
+    try { wanted = window.localStorage.getItem(muteKey)!=='true'; } catch { /* Storage is optional. */ }
+    if (wanted) start();
+    else stop(true);
+  }
   document.addEventListener('visibilitychange',()=>{
     if (document.hidden) stop(true);
-    else if (enabled) start();
+    else restore();
   });
   window.addEventListener('pagehide',()=>stop(true));
-  window.addEventListener('pageshow',event=>{
-    if (event.persisted && enabled && !document.hidden) start();
-  });
+  window.addEventListener('pageshow',event=>{ if (event.persisted) restore(); });
+  window.addEventListener('storage',event=>{ if (event.key===muteKey || event.key===null) restore(); });
   sync();
+  restore();
 }
