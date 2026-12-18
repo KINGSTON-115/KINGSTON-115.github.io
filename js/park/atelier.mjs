@@ -1,3 +1,7 @@
+import {cabinet} from './library.mjs';
+import {ocular} from './ocular.mjs';
+import {garret} from './garret.mjs';
+import {stair} from './spiral.mjs';
 import * as T from 'three';
 import {group,mesh,workshop,sign,lights,paint,basic,print,random,updateSign} from './art.mjs';
 import {oak,ebony,walnut,brass,paper,pine,observatory,wood,fern,bindery} from './joinery.mjs';
@@ -216,6 +220,7 @@ function overDoor(scene,photo){
   b.add('box',brass,0,1.3,.53,3.52,.14,.14);b.finish();
 }
 export function atelier(scene){
+  const attic=garret(scene);let lens;
   scene.background=new T.Color('#0e2040');
   const train=nightTrain(scene),clock=observatory(scene),grow=signalGarden(scene);
   const desk=bench(scene),shelf=westWall(scene),corner=parlour(scene),weather=windowWeather(scene);
@@ -226,7 +231,7 @@ export function atelier(scene){
     const lamp=new T.PointLight(0xffab57,power,8);lamp.position.set(x,y,z);scene.add(lamp);
   }
   const wash=new T.PointLight(0x46e2ff,0,11);wash.position.set(0,2.8,-5.27);scene.add(wash);
-  let east,lang;
+  let east,lang,showCabinet;
   return (renderer,cam,p,state,time,dt,bob,reduced)=>{
     const room=state.study,translate=lang!==document.documentElement.lang;
     lang=document.documentElement.lang;
@@ -238,21 +243,27 @@ export function atelier(scene){
     const t=reduced?0:time-room.since;
     const age=room.revealed==null?-1:reduced?10:time-room.revealed;
     const {rain,snow}=weatherAt(room,time,reduced);
+    attic(room,t);
+    if(room.up||room.climb)showCabinet??=cabinet(scene,state.journal.kept);
+    showCabinet?.(p,room,t);
     corner(t,dt,room,!reduced&&!!state.music?.());weather(t,rain,snow);
     moon.intensity=1.81-rain*.85+snow*.82;
     readingLamp.intensity=3.6+1.41*rain+.8*snow;
     clock(t);train(t);grow(age);wash.intensity=42*T.MathUtils.smoothstep(age,1,5.6);
     const view=room.focus?.view,blend=view?(reduced?1:T.MathUtils.smoothstep(time-room.turn,0,.89)):0;
     const mix=k=>T.MathUtils.lerp(p[k],view?.[k]??p[k],blend);
-    const entry=reduced||room.seat||room.seen.size||room.hanging?0:1-T.MathUtils.smoothstep(t,0,2.42);
-    cam.position.set(mix('x'),room.seat?1.26:1.62+bob+(room.focus?.key==='bench'?.67*blend:0),mix('z')+entry*.62);
+    const entry=reduced||room.up||room.climb||room.seat||room.seen.size||room.hanging?0:1-T.MathUtils.smoothstep(t,0,2.42);
+    cam.position.set(mix('x'),room.seat?1.26:(room.climb?.height??(room.up?stair.h:0))+1.62+bob+(room.focus?.key==='bench'?.67*blend:0),mix('z')+entry*.62);
     const turn=(view?.angle??p.angle)-p.angle;
     // Keep the cat inside the narrow portrait frame without changing input angles.
     const crop=room.seat ? .22*(1-T.MathUtils.smoothstep(cam.aspect,.57,1.22)):0;
     cam.rotation.set(mix('pitch')+.096*entry,-p.angle-crop-blend*Math.atan2(Math.sin(turn),Math.cos(turn)),0,'YXZ');
     const focusZoom=Math.min(1.02,Math.tan(cam.fov*Math.PI/360)*1.42);
-    const zoom=room.seat?(cam.aspect<1?.82:1.06):T.MathUtils.lerp(cam.aspect<1?.92:Math.min(1.36,cam.fov/49),Math.min(focusZoom,cam.aspect*.99),blend);
+    const portraitZoom=.92-(room.up?.11*T.MathUtils.smoothstep(-Math.cos(p.angle),.25,.97):0);
+    const zoom=room.seat?(cam.aspect<1?.82:1.06):T.MathUtils.lerp(cam.aspect<1?portraitZoom:Math.min(1.36,cam.fov/49),Math.min(focusZoom,cam.aspect*.99),blend);
     if(cam.zoom!==zoom){cam.zoom=zoom;cam.updateProjectionMatrix();}
+    if(room.eye!=null)lens??=ocular(scene);
+    lens?.(cam,room,time,reduced);
     renderer.render(scene,cam);return true;
   };
 }

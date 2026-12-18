@@ -26,7 +26,7 @@ const plates={
 function postmark(c,id){
   c.save();c.rotate(-.21);c.strokeStyle='#b83925';c.lineWidth=3;c.lineCap=c.lineJoin='round';
   for(const r of [57,51]){c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();c.lineWidth=1.5;}
-  c.lineWidth=2.7;c.stroke(new Path2D(plates[id]));c.lineWidth=1.6;
+  c.lineWidth=2.7;c.stroke(new Path2D(plates[id]??plates.park));c.lineWidth=1.6;
   for(let n=-1;n<2;n++){
     c.beginPath();c.moveTo(49,n*10);c.bezierCurveTo(82,n*10-19,96,n*10+19,128,n*10);c.stroke();
   }
@@ -43,7 +43,7 @@ export function postcard(frame,id,title,count){
   c.fillText(title,57,y+99,940);
   const date=new Date(),two=n=>String(n).padStart(2,'0');
   c.fillStyle='#846644';c.font='26px "JetBrains Mono", monospace';
-  const serial=onFilm(id)?`F0${coastRoll.indexOf(onFilm(id))+1}`:id==='studio'?'XI':id==='voyage'?'BAY':id==='cat'?'PAW':id==='flight'?'AIR':id==='lakeside'?'LAKE':two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
+  const serial=onFilm(id)?`F0${coastRoll.indexOf(onFilm(id))+1}`:id==='studio'?'XI':id==='voyage'?'BAY':id==='cat'?'PAW':id==='flight'?'AIR':id==='lakeside'?'LAKE':regions.includes(id)?two(regions.indexOf(id)+1):id.toUpperCase(),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
   c.fillText(`L U M E N   P A R K    /    ${serial}    ·    ${stamp}`,60,y+153,910);
   const total=id==='voyage'?7:id==='park'||id==='lakeside'?10:3;
   c.translate(1190,y+106);c.strokeStyle='#a58351';c.lineWidth=2;

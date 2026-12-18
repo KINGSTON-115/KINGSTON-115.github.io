@@ -119,7 +119,7 @@ export function parkPage(){return `<!DOCTYPE html>
   </section>
   <section id="atlas" class="overlay" hidden>
     <div class="map-frame"><div class="map-sheet">
-      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map"></h2><button class="journey-link" id="map-journeys">${icon('star')}${text('journeys')}${icon('right')}</button><button class="journey-link" id="map-studio"><b>XI</b>${text('studio')}${icon('right')}</button><button class="journey-link" id="map-voyage">${icon('voyage')}${text('voyage')}${icon('right')}</button><button class="journey-link" id="map-flight">${icon('aerial')}${text('flightLink')}${icon('right')}</button><button class="journey-link" id="map-lake">${icon('lake')}${text('lakeLink')}</button></div><p data-i18n="game.help"></p></div>
+      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map"></h2><button class="journey-link" id="map-folio">${text('folio')} <kbd>B</kbd></button><button class="journey-link" id="map-journeys">${icon('star')}${text('journeys')}${icon('right')}</button><button class="journey-link" id="map-studio"><b>XI</b>${text('studio')}${icon('right')}</button><button class="journey-link" id="map-voyage">${icon('voyage')}${text('voyage')}${icon('right')}</button><button class="journey-link" id="map-flight">${icon('aerial')}${text('flightLink')}${icon('right')}</button><button class="journey-link" id="map-lake">${icon('lake')}${text('lakeLink')}</button></div><p data-i18n="game.help"></p></div>
       <canvas id="plan" width="820" height="820" aria-label="" data-i18n-aria-label="game.map"></canvas>
       <div id="stops"></div></div>${button('close','map-close','close')}
     </div>
@@ -128,6 +128,7 @@ export function parkPage(){return `<!DOCTYPE html>
     <div class="book"><div class="book-head"><small>CHARLES　/　ATLAS　✦　01 — 09</small><h2 data-i18n="game.journeys"></h2>
       ${button('close','journeys-close','close')}</div>
       <div class="leaves">${regions.map((id,i)=>`<button data-painting="${id}"><small>0${i+1}　/　${['STARRY NIGHT','SHAN SHUI','BIAN RIVER','FUJI','WATER LILIES','WHEATFIELD','RIVER SNOW','ARLES','SUNRISE'][i]}</small><strong data-i18n="game.${id}"></strong>${text(id+'Info')}${icon('right')}</button>`).join('')}</div>
+      <button id="more-routes" class="glass">Ⅱ　/　${text('folio')}　↗</button>
       <button id="open-film"><i aria-hidden="true"></i><span><strong>${text('afterlight')}　·　${text('through')}</strong><small data-i18n="game.filmHelp"></small></span>${icon('right')}</button>
       <div class="book-foot">
         <button id="ticket"><b>✦　LP 01</b><span>${text('express')}<small data-i18n="game.itinerary"></small></span>${icon('right')}</button>
@@ -137,9 +138,11 @@ export function parkPage(){return `<!DOCTYPE html>
   </section>
   <div id="passage" aria-hidden="true"></div>
   <section id="card" hidden>${button('close','card-close','close')}<small></small><h2></h2><p></p><div id="toy"></div></section>
+  <section id="journal" class="overlay" hidden role="dialog" aria-modal="true" data-i18n-aria-label="game.folio"><div></div></section>
+  <button class="glass" id="land-paper" hidden>${text('returnFlight')}</button>
   <section id="postcard" class="overlay" hidden>
     <img alt="">
-    <div><button class="glass" id="swap-print" hidden></button><a class="primary" download>${text('saveCard')}</a><button class="glass" id="postcard-close">${text('resume')}${icon('right')}</button></div>
+    <div><button class="glass" id="bind-print" hidden>${text('framePrint')}</button><button class="glass" id="swap-print" hidden></button><a class="primary" download>${text('saveCard')}</a><button class="glass" id="postcard-close">${text('resume')}${icon('right')}</button></div>
     <nav id="studio-links" hidden><a href="mailto:charlesleon115@gmail.com">Email ↗</a><a target="_blank" rel="noopener" href="https://t.me/charlesleon115">Telegram ↗</a><a target="_blank" rel="noopener" href="https://github.com/KINGSTON-115">GitHub ↗</a></nav>
   </section>
   <section id="viewer" class="overlay" hidden>${button('close','photo-close','close')}

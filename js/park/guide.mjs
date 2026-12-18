@@ -3,6 +3,8 @@ import { chart,chartScale,logbook } from './logbook.mjs';
 import { moments,benchZ,trees,centre } from './cat-trail.mjs';
 import { deck } from './pier.mjs';
 import { bells,quay,aboard } from './tideway.mjs';
+import {landmark,routes} from './routes.mjs';
+import { stair,hearth } from './spiral.mjs';
 import { chair } from './evening.mjs';
 import { stations,printPose } from './study.mjs';
 import { studio,projects,plaza,entrance,gallery,wheel,lakeside,destinations,spokes,polar } from './plan.mjs';
@@ -16,7 +18,7 @@ const tau=Math.PI*2,roomScale=5.28;
 const markers=[...projects,plaza,wheel,entrance,gallery,lakeside,studio];
 const symbols=new Map([[studio,'XI'],[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥'],[lakeside,'☼']]);
 export const name=site=>t(site.index==null?'game.'+site.id:'photograph.'+site.id);
-export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives,story,returnAfternoon,replayCat,voyage,beginVoyage,leaveBay,study,visitStudio,walkTo,takeChair,harbor,nightTrain}) {
+export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives,story,returnAfternoon,replayCat,voyage,beginVoyage,leaveBay,study,visitStudio,walkTo,takeChair,upstairs,chapter,harbor,nightTrain}) {
   const canvas=$('#plan'),mini=$('#compass canvas');
   const positions=markers.map(s=>s===gallery?{x:0,z:-34}:s);
   const show=(el,large)=>{
@@ -33,8 +35,15 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
       c.save();c.rotate(i*tau/48);c.fillStyle='#f1d39c';c.fillRect(-.14,-44,.28,i%4?1.1:2.1);c.restore();
     }
     const id=player.realm;
-    const film=onFilm(id),climbing=id==='fuji',factor=harbor()?1.16:study()?roomScale:voyage()?chartScale:story()?2:film?1.2:climbing?mapScale:id==='arles'?1.05:.45,offset=climbing?36:film?-6:0;
-    if(harbor()){
+    const film=onFilm(id),climbing=id==='fuji',factor=chapter()?1:harbor()?1.16:study()?roomScale:voyage()?chartScale:story()?2:film?1.2:climbing?mapScale:id==='arles'?1.05:.45,offset=climbing?36:film?-6:0;
+    if(chapter()){
+      const a=chapter();let previous;
+      for(const [i,p] of routes[id].path.entries()){
+        const [x,z]=i===a.order?landmark(a):p,next={x:x*factor,z:z*factor};
+        c.strokeStyle='#b99d64';if(previous)line(next,previous);previous=next;
+        ring(next.x,next.z,3.7,a.mask&(1<<i)?'#c4fc9d':i===a.order?'#ffbb46':'#657486','#ffeac0');
+      }
+    }else if(harbor()){
       c.strokeStyle='#cd986b';c.lineWidth=5.48;c.beginPath();
       for(let z=-32;z<=25;z+=.5)c.lineTo(quay(z)*factor,z*factor);c.stroke();
       c.fillStyle='#c9986b';c.fillRect(-10.8,25,21.6,6);
@@ -44,6 +53,10 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
         ring(x*factor,z*factor,large?4.2:3,ink);
         if(large){c.fillStyle='#0b2634';c.textAlign='center';c.font='bold 4.7px monospace';c.fillText(i+1,x*factor,z*factor+1.66);}
       }
+    }else if(study()?.up){
+      ring(0,0,30,'#152934','#edc584');ring(0,-6,9,'#2a564d','#ffcd81');
+      ring(stair.x*factor,stair.z*factor,6.5,'#352c33','#f3c876');
+      for(let i=-3;i<=3;i++)ring(i*3,25,1.22,'#dfab64');
     }else if(study()){
       c.fillStyle='#412e27';c.strokeStyle='#efbb66';c.lineWidth=.65;
       c.fillRect(-31,-29,62,58);c.strokeRect(-31,-29,62,58);ring(0,7,16,'#863d29','#e89047');
@@ -51,6 +64,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
         const x=s.x*factor,z=s.z*factor,col=study().seen.has(s.key)?'#bdffb4':'#ffca78';
         ring(x,z,large?4.55:3,col);if(large){c.fillStyle='#1c202e';c.textAlign='center';c.font='bold 5px monospace';c.fillText(i+1,x,z+1.73);}
       }
+      ring(stair.x*factor,stair.z*factor,6.5,'#352c33','#f3c876');ring(0,26,3.3,'#fb7853');
       ring(chair.x*factor,chair.z*factor,large?3.8:2.8,'#52bba1','#ffe2a1');
       if(study().hanging){
         c.fillStyle='#ffedc0';c.fillRect(-7,26,14,6);
@@ -123,7 +137,15 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
   canvas.onclick=e=>{
     const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*90/b.width-45,z=(e.clientY-b.top)*90/b.height-45;
     if(study()){
+      if(study().up){
+        if(Math.abs(x)<13&&Math.abs(z-25)<6)enter('cabinet');
+        else if(Math.hypot(x,z+6)<10)enter('loft');
+        else if(Math.hypot(x-stair.x*roomScale,z-stair.z*roomScale)<7)walkTo(hearth);
+        return;
+      }
+      if(Math.hypot(x-stair.x*roomScale,z-stair.z*roomScale)<7){upstairs();return;}
       if(study().hanging&&Math.abs(x)<8&&Math.abs(z-29)<4){walkTo(printPose);return;}
+      if(Math.hypot(x,z-26)<4){walkTo(hearth);return;}
       if(Math.hypot(x-chair.x*roomScale,z-chair.z*roomScale)<5.4){takeChair();return;}
       const s=stations.find(q=>Math.hypot(x-q.x*roomScale,z-q.z*roomScale)<5.4);
       if(s)walkTo(s);return;
@@ -154,11 +176,13 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
     }
     if(voyage()){canvas.style.cursor='default';logbook(voyage(),list,()=>beginVoyage(),leaveBay,()=>visitStudio());return;}
     if(study()){
-      window.siteI18n.setText($('.map-copy h2'),'game.studio');
-      window.siteI18n.setText($('.map-copy p'),'game.studioHelp');canvas.style.cursor='pointer';
+      window.siteI18n.setText($('.map-copy h2'),study().up?'game.loft':'game.studio');
+      window.siteI18n.setText($('.map-copy p'),study().up?'game.shelfHelp':'game.studioHelp');canvas.style.cursor='pointer';
       function row(label,cb){const btn=document.createElement('button');btn.textContent=label;btn.onclick=cb;list.append(btn);}
       for(const [i,s] of stations.entries())row((study().seen.has(s.key)?'✦':i+1)+'　'+t('game.'+s.key),()=>walkTo(s));
       row('☾　'+t('game.armchair'),takeChair);
+      row('♨　'+t('game.hearth'),()=>walkTo(hearth));row('✧　'+t('game.loft'),study().up?()=>enter('loft'):upstairs);
+      row('✦　'+t('game.cabinet'),()=>enter('cabinet'));
       if(study().hanging)row('IX　'+t('game.dawnAlbum'),()=>walkTo(printPose));
       row(t('game.studioDoor'),()=>walkTo());row(t('game.daybreakTrip')+' ↗',nightTrain);row(t('game.voyageOut')+' ↗',()=>beginVoyage());row(t('game.homePark')+' ↗',()=>enter(null));
       return;
@@ -265,6 +289,8 @@ export function guideCard(site,state,now,enter,{challenge,adjustSky,launch,rest,
     add('label',t('game.pianoPlay'));
     Array.from('CDEFGAB',(letter,i)=>button(letter,()=>play(i,state),'ivory'));
   }
+  const annex={ship:'survey',drone:'delivery',pcb:'copper',knowledge:'archive'}[id];
+  if(annex)button(t('game.'+annex)+' ↗',()=>enter(annex),'journey-link');
   if(id==='web'||id==='knowledge')button('XI　'+t('game.studioLink')+' ↗',()=>visitStudio(),'journey-link');
   if(id==='ship'||id==='drone')button(t('game.voyageLink')+' ↗',()=>beginVoyage(),'journey-link');
   if(id==='ship')button(t('game.lakeLink')+' ↗',()=>rest(),'journey-link');

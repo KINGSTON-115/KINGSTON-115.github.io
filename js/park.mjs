@@ -1,3 +1,7 @@
+import {routeHud,shelfPose,pickCurio} from './park/library.mjs';
+import {startChapter,chapterNames,cityPrints,roam,operate} from './park/routes.mjs';
+import {loadBook,bindPage,bookmark,framePose,facingFrame,restoreChapter,tinyPrint,writeBook,printBook,journalKey,coordinates} from './park/bindings.mjs';
+import {segue} from './park/segue.mjs';
 import { coastRoll,onFilm,printDoor,catDoor } from './exhibition.mjs';
 import { tripod,pullBack,launchPoint,besidePrint,nextFrame,recordFrame } from './park/pier.mjs';
 import { trail,stages,legSize,summit,wind,newStride,pushOff,releaseJump,hop,climb,restore,flyBy,flightTime } from './park/course.mjs';
@@ -6,6 +10,7 @@ import { atStop,stationView,departures,legs,depart,advanceTrip,arrive,mist } fro
 import {catStart,moments,prowl,spool,bat,borrow,giveBack,subject,withinReach,poseFor,developMoment} from './park/cat-trail.mjs';
 import { postcard,exposure,ticket,catAlbum } from './park/postcard.mjs';
 import { castOff,launchSite,afloat,busy,advanceVoyage,signal } from './park/navigation.mjs';
+import {galleryFloor,hearth,landing,targets,houseAction,climbStair,stepStair,clearLoft} from './park/spiral.mjs';
 import { byChair,forecasts,nights,settle,standUp,changeNight,beckon,readLetter,sealLetter } from './park/evening.mjs';
 import { doorPose,printPose,facingPrint,spot,station,stations,studyFloor,openStudy,sitDown,revise,reroute,reveal,pinned,pinChart } from './park/study.mjs';
 import { callingCard } from './park/calling-card.mjs';
@@ -30,7 +35,7 @@ const touch=matchMedia('(pointer:coarse), (hover:none)');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const player=arrival(entrance);
 let stride=newStride();
-const state={stride,coveStart:0,dye:0,pulses:[],pulse:-100,flight:-100,finished:-100,race:false,spread:false,fly:false,sky:almanac(reduced.matches)};
+const state={journal:loadBook(),stride,coveStart:0,dye:0,pulses:[],pulse:-100,flight:-100,finished:-100,race:false,spread:false,fly:false,sky:almanac(reduced.matches)};
 const byLake=()=>state.seated?.phase==='lake';
 // An explicit turn of the dial takes ownership of the forecast. Simply
 // opening the dial to check the time must not interrupt the performance.
@@ -55,8 +60,104 @@ const curtain=$('#passage');
 const exposures=new Map();
 const map=mapGuide(player,found,travel,visited,enterRegion,()=>state.seated??player,{
   toWall,negatives:exposures,story:()=>state.cat,returnAfternoon,replayCat,
-  voyage:()=>state.voyage,beginVoyage,leaveBay,study:()=>state.study,visitStudio,walkTo,takeChair,harbor:()=>state.harbor,nightTrain:()=>departHarbor(true)
+  voyage:()=>state.voyage,beginVoyage,leaveBay,study:()=>state.study,visitStudio,walkTo,takeChair,upstairs,chapter:()=>state.chapter,harbor:()=>state.harbor,nightTrain:()=>departHarbor(true)
 });
+let returnMode='play';
+function visitChapter(id,fromLink=false){
+  const a=startChapter(id);
+  if(!fromLink){if(player.realm==='shower'&&id==='copper')segue(world,'copper');else dissolve();}
+  placeInRegion(id,a.origin);state.chapter=a;$('#toast').hidden=true;
+  if(fromLink)show('play');else resume();
+}
+function unroll(id){
+  if(id==='homePark'||id==='frame34'){
+    dissolve();placeInRegion(null);Object.assign(player,id==='frame34'?framePose:arrival(entrance));resume();return;
+  }
+  if(id==='hearth'||id==='loft'||id==='cabinet'){
+    if(!state.study)visitStudio();
+    else{dissolve();clearLoft(state.study);state.study.focus=state.study.seat=null;resume();}
+    state.study.up=id!=='hearth';Object.assign(player,id==='cabinet'?shelfPose:state.study.up?landing:hearth);hud();return;
+  }
+  visitChapter(id);
+}
+function keepCurio(id){
+  if(state.journal.kept.includes(id))return;
+  const stored=bindPage(state.journal,id);toast(t(stored?'game.gotCurio':'game.inMemory'));
+}
+function routeAction(side=false){
+  const a=state.chapter;if(mode!=='play'||!a)return;
+  const result=operate(a,player,side);clearInput();
+  if(a.done===3)keepCurio(a.id);
+  if(result==='retry')toast(t('game.signalAgain'),1350);
+  else if(result==='restart')visitChapter(a.id);
+  else if(result==='loft'||result==='hearth'||chapterNames.includes(result)){
+    unroll(result);
+    if(result==='mist'){state.chapter.air=state.chapter.extra=true;state.chapter.alt=13;player.pitch=-.36;}
+  }
+  hud();
+}
+function recall(q){
+  const {id}=q;
+  if(chapterNames.includes(id)){visitChapter(id,true);state.chapter=restoreChapter(q);}
+  else if(id==='studio'){
+    visitStudio(true);const r=state.study,m=q.studio;
+    Object.assign(r,{fire:m.fire,up:m.up,eye:m.eye,focusAt:time-4,weather:m.weather,changed:time-4,since:time-5});
+    if(m.seat){settle(r,player,time);if(m.cat)beckon(r.seat,time-3);}
+    const desk=stations.find(s=>s.key===m.desk);if(desk)sitDown(r,desk,time-1);
+  }else if(id==='lakeside'){
+    rest(true);Object.assign(state.seated,coordinates(q.pose),{hold:true,elapsed:q.elapsed});state.coveStart=time-q.elapsed;
+  }else if(id==='cat')borrowAfternoon(true);
+  else if(id==='rouge')departHarbor(false,true);
+  else if(id==='voyage'){
+    beginVoyage(true);Object.assign(state.voyage,{y:q.y,first:!!q.first});
+    const v=state.voyage;
+    v.count=q.progress;v.samples=q.readings.slice();v.line=q.bearings.map(([x,z,boat])=>({x,z,boat}));
+    v.night=v.count===7?1:v.count*.096;
+    if(v.count===7){v.whale={...coordinates(q.pose),start:0};v.revisited=true;}
+  }else if(id==='park'||id==='flight'){
+    placeInRegion(null);if(id==='flight')state.drone={...viewpoint(),...coordinates(q.pose),y:q.y};
+  }else{
+    placeInRegion(id,q.pose);player.air=!!q.air;player.sailing=!!q.sailing;
+    if(q.sailing)Object.assign(player,{lateral:q.lateral,heading:q.heading});
+    if(id==='fuji'&&trail[q.stage])Object.assign(stride,{index:q.stage,best:q.stage,y:trail[q.stage].y});
+  }
+  if(!['lakeside','flight'].includes(id))Object.assign(player,coordinates(q.pose));
+  Object.assign(state.sky,{hour:q.hour,aim:q.hour,weather:q.sky,choice:q.sky,rain:q.rain,opacity:q.opacity,bow:q.bow});
+  developing=undefined;resume();
+}
+function goHome(){location.assign('index.html?lang='+document.documentElement.lang.slice(0,2)+'&from=xxxiv#contact');}
+function endFlight(){
+  const q=state.journal.photos[0];if(!q)return;
+  placeInRegion(null);Object.assign(player,framePose);state.ending={src:q.src,age:0};state.music?.reprise();show('ending');
+  $('#toast').hidden=true;
+  if(reduced.matches)goHome();
+}
+function closeBook(){if(returnMode==='play'||returnMode==='ride')resume();else show(returnMode);}
+function journal(album=false){
+  if(mode==='journal'){closeBook();return;}
+  returnMode=mode==='map'?beforeMap:mode==='journeys'?beforeBook:mode;
+  show('journal');
+  writeBook($('#journal>div'),state.journal,t,{
+    visit:unroll,recall,close:closeBook,end:endFlight,
+    export:()=>printBook(state.journal,t).catch(()=>toast(t('game.printError'))),
+    remove:()=>{
+      state.journal.photos.shift();
+      try{localStorage.setItem(journalKey,JSON.stringify(state.journal));}catch{toast(t('game.inMemory'));}
+    }
+  },album);
+  $('#journal nav button').focus({preventScroll:true});
+}
+$('#land-paper').onclick=goHome;
+// Back from the signature should put the visitor in front of their print,
+// not inside the last frame of the outbound flight in the page cache.
+window.addEventListener('pageshow',event=>{
+  if(event.persisted&&mode==='ending')show('play');
+});
+$('#more-routes').onclick=$('#map-folio').onclick=()=>journal();
+$('#bind-print').onclick=()=>{
+  if(!currentPhoto?.negative)return;
+  const stored=bindPage(state.journal,currentPhoto.negative);resume();toast(t(stored?'game.framed':'game.inMemory'));
+};
 function book(){
   beforeBook=mode;$('#to-park').hidden=!player.realm;show('journeys');
 }
@@ -84,7 +185,11 @@ function turnFilm(){
   enterRegion(nextFrame(player.realm).id,{x,z,angle,pitch});
 }
 function enterRegion(id,start=starts[id],fromLink=false){
+  if(id==='cabinet'||id==='loft'){unroll(id);return;}
+  if(chapterNames.includes(id)){visitChapter(id,fromLink);return;}
   if(!id&&!player.realm)return;
+  const cross=id==='garden'&&mode==='card'&&active?.id==='piano'||id==='night'&&player.realm==='lens-harbor';
+  if(cross){segue(world,id);placeInRegion(id,start);resume();return;}
   if(id==='rouge'){departHarbor(false,fromLink);return;}
   const film=onFilm(id),source=film&&mode==='photo'?$('#viewer img').getBoundingClientRect():null;
   // R keeps the camera fixed, allowing a match cut between different hours.
@@ -157,7 +262,7 @@ function clearMist(){
 }
 function resetStride(){state.stride=stride=newStride();}
 function resetLine(){
-  restoreSky(state.seated,state.sky);
+  state.chapter=null;restoreSky(state.seated,state.sky);
   state.seated=state.drone=state.cat=state.voyage=state.study=state.harbor=null;resetStride();
   $('#memory').hidden=true;
   negatives=pendingPrint=null;
@@ -248,6 +353,7 @@ function action(){
     if(!subject(state.cat))return 'openAlbum';
     return withinReach(state.cat,player)?subject(state.cat).action:'';
   }
+  if(player.realm==='lens-harbor'&&state.cue&&time-state.cue.time>1.2)return 'ripple';
   const film=onFilm(player.realm);if(film)return film.action;
   if(player.realm==='snow'||player.realm==='arles')return seatAction(player.realm,state.seated);
   if(player.realm==='garden'||player.realm==='gold')return player.realm+'Play';
@@ -324,7 +430,7 @@ function visitStudio(fromLink=false){
   const fromHarbor=!!state.harbor,previous=state.voyage?.studio??state.harbor?.studio;
   placeInRegion('studio',doorPose);state.study=previous??openStudy(time);state.clockView=null;
   if(previous){
-    previous.focus=previous.seat=null;
+    clearLoft(previous);previous.focus=previous.seat=null;
     if(!reveal(previous,time)&&!fromHarbor)Object.assign(player,spot(stations[2]));
   }
   state.study.hanging=state.dawnPrint;state.study.envelope=!!readLetter();
@@ -337,24 +443,34 @@ function visitStudio(fromLink=false){
   }
 }
 function walkTo(s){
-  dissolve();state.study.focus=state.study.seat=null;
+  dissolve();clearLoft(state.study);state.study.focus=state.study.seat=null;
   if(!s)reveal(state.study,time);
-  Object.assign(player,s===printPose?printPose:s?spot(s):doorPose);resume();
+  Object.assign(player,s===printPose||s===hearth?s:s?spot(s):doorPose);resume();
+}
+function upstairs(){
+  dissolve();clearInput();climbStair(state.study,player,true,reduced.matches);resume();
 }
 function takeChair(){
   const room=state.study;
   if(!room)return;
   if(mode==='map'){
+    if(room.up||room.climb){clearLoft(room);Object.assign(player,doorPose);}
     room.focus=null;
     if(!room.seat)settle(room,player,time);
     resume();return;
   }
   if(mode!=='play'||room.focus||coverUntil)return;
+  if(room.climb)return;
+  if(room.up){if(room.eye==null)handleDesk();else leaveStudio();return;}
   if(room.seat)beckon(room.seat,time);
   else{dissolve();clearInput();settle(room,player,time);}
   wake();hud();
 }
 function deskLetter(){
+  if(state.study?.climb)return;
+  if(state.study?.up){journal();return;}
+  if(state.study?.focus?.key==='catalog'){visitChapter('archive');return;}
+  if(state.study?.focus?.key==='bench'){location.assign('index.html?lang='+document.documentElement.lang.slice(0,2));return;}
   if(!state.study?.seat){souvenir('card');return;}
   const page=readLetter(),paper=$('#letter textarea');
   $('#letter time').textContent=new Date(page?.date??Date.now()).toLocaleDateString(document.documentElement.lang);
@@ -369,6 +485,9 @@ $('#seal').onclick=()=>{
 };
 function leaveStudio(){
   const room=state.study;
+  if(room.climb){stepStair(room,player,10);hud();return;}
+  if(room.eye!=null){dissolve();room.eye=null;hud();return;}
+  if(room.up){dissolve();clearInput();climbStair(room,player,false,reduced.matches);hud();return;}
   if(room.seat){dissolve();clearInput();standUp(room,player);wake();hud();return;}
   if(!room.focus){dissolve();placeInRegion(null);resume();return;}
   if(room.lit!=null&&room.revealed==null)walkTo();
@@ -387,6 +506,18 @@ function souvenir(kind){
 }
 function handleDesk(){
   const room=state.study,s=room.focus??station(player);
+  const action=houseAction(room,player);
+  if(action){
+    if(action==='goUp'){upstairs();return;}
+    const destination=pickCurio(room,player);
+    if(destination){if(destination==='frame34')journal(true);else visitChapter(destination);return;}
+    if(room.climb)stepStair(room,player,10);
+    else if(room.up){
+      if(room.eye==null)dissolve(false,null,true);
+      room.eye=room.eye==null?0:(room.eye+1)%targets.length;room.focusAt=time;clearInput();
+    }else room.fire=!room.fire;
+    wake();hud();return;
+  }
   if(room.seat){changeNight(room,time);wake();hud();return;}
   if(!room.focus&&byChair(player)){takeChair();return;}
   if(!s){
@@ -412,23 +543,24 @@ function atWindow(room){
 function studioHud(room){
   target=null;jump.hidden=way.hidden=true;document.body.removeAttribute('data-transit');
   const focus=room.focus?.key,s=station(player);
-  const action=room.seat?'game.'+forecasts[room.weather]:!focus&&byChair(player)?'game.armchair':focus==='bench'?(room.heart?'game.eightTrack':'game.heartTrack'):focus==='catalog'?['home.noteEdit','home.noteDelete','home.noteAdd'][room.page]:
+  const curio=pickCurio(room,player),house=curio||houseAction(room,player);
+  const action=house?'game.'+house:room.seat?'game.'+forecasts[room.weather]:!focus&&byChair(player)?'game.armchair':focus==='bench'?(room.heart?'game.eightTrack':'game.heartTrack'):focus==='catalog'?['home.noteEdit','home.noteDelete','home.noteAdd'][room.page]:
     focus==='wallChart'?state.chart?'game.chartView':'game.voyageOut':s?'game.'+s.key:room.hanging&&facingPrint(player)?'game.unfoldDawn':atWindow(room)?'game.daybreakTrip':null;
-  const note=focus==='wallChart'?state.chart?'yourChart':'proofChart':focus?focus+'Tip':room.revealed!=null&&time-room.revealed<5.4&&!s&&!action?'studioLit':time-room.since<9&&!s&&!action&&room.seen.size===0?'studioTip':'';
+  const note=curio&&curio!=='frame34'?(state.journal.kept.includes(curio)?'keptCurio':'findCurio'):house?'':focus==='wallChart'?state.chart?'yourChart':'proofChart':focus?focus+'Tip':room.revealed!=null&&time-room.revealed<5.4&&!s&&!action?'studioLit':time-room.since<9&&!s&&!action&&room.seen.size===0?'studioTip':'';
   const write=(q,v)=>{const el=$(q);if(el.textContent!==v)el.textContent=v;};
   document.body.toggleAttribute('data-inspect',!!focus);
   const seat=room.seat;
   const label=(q,key)=>{if($(q).dataset.i18n!==key)window.siteI18n.setText($(q),key);};
-  label('#calling-card span','game.'+(seat?room.envelope?'keepsake':'letter':'business'));
+  label('#calling-card span','game.'+(room.up?'folio':focus==='bench'?'openWeb':focus==='catalog'?'archive':seat?room.envelope?'keepsake':'letter':'business'));
   label('#armchair span','game.'+(seat?seat.call==null?'beckon':'scratchEars':'armchair'));
-  write('#here span',t('game.'+(seat?nights[room.weather]:focus||'studio')));
-  write('#here b',seat?new Date().toTimeString().slice(0,5):room.seen.size+' / 3');
+  write('#here span',t('game.'+(room.eye!=null?targets[room.eye]:curio?'cabinet':room.up||room.climb?'loft':seat?nights[room.weather]:focus||'studio')));
+  write('#here b',room.eye!=null?(room.eye+1)+' / 3':curio?state.journal.kept.length+' / 13':room.up||room.climb?'✧':seat?new Date().toTimeString().slice(0,5):room.seen.size+' / 3');
   trigger.hidden=!action;if(action)write('#use span',t(action));
   $('#studio-note').hidden=!note;if(note)write('#studio-note',t('game.'+note));
   map.paint();
 }
 $('#open-studio').onclick=$('#map-studio').onclick=()=>visitStudio();
-$('#calling-card').onclick=deskLetter;$('#armchair').onclick=takeChair;
+$('#calling-card').onclick=()=>state.chapter?journal():deskLetter();$('#armchair').onclick=()=>state.chapter?routeAction(true):takeChair();
 function beginVoyage(fromLink=false){
   if(!fromLink)dissolve();
   const room=state.study??state.voyage?.studio;
@@ -534,8 +666,10 @@ function catDevelop(){
   if(!figure.hidden&&time-story.revealed>5.4)figure.hidden=true;
 }
 $('#follow-cat').onclick=()=>borrowAfternoon();
-$('#rise').onclick=()=>state.harbor?leaveHarbor():state.study?leaveStudio():state.voyage?leaveBay():state.cat?returnAfternoon():stand();
+$('#rise').onclick=()=>state.chapter?unroll('homePark'):state.harbor?leaveHarbor():state.study?leaveStudio():state.voyage?leaveBay():state.cat?returnAfternoon():stand();
 function inkAction(){
+  if(state.chapter){routeAction();return;}
+  if(player.realm==='lens-harbor'&&state.cue&&time-state.cue.time>1.2){enterRegion('night');return;}
   if(state.harbor){ringBell();return;}
   if(state.study){handleDesk();return;}
   if(state.voyage){
@@ -584,6 +718,7 @@ function inkAction(){
   hud();
 }
 function sealCount(){
+  if(state.chapter)return state.chapter.done;
   if(state.harbor)return state.harbor.notes.length;
   if(state.study)return state.study.seen.size;
   if(state.voyage)return state.voyage.count;
@@ -643,18 +778,21 @@ function hud() {
   document.body.toggleAttribute('data-voyage',!!state.voyage);
   document.body.toggleAttribute('data-whale',!!state.voyage?.whale);
   if(!state.voyage)document.body.removeAttribute('data-sailing');
-  document.body.toggleAttribute('data-studio',!!state.study);
-  $('#calling-card').hidden=!state.study;
+  document.body.toggleAttribute('data-studio',!!state.study||!!state.chapter);
+  document.body.toggleAttribute('data-chapter',!!state.chapter);
+  $('#calling-card').hidden=!state.chapter&&!state.study;
   const reading=!!state.study?.seat;
-  document.body.toggleAttribute('data-reading',reading);
-  $('#armchair').hidden=!state.study||!!state.study.focus;
-  if(!state.study){$('#studio-note').hidden=true;document.body.removeAttribute('data-inspect');}
+  document.body.toggleAttribute('data-reading',reading||state.study?.eye!=null);
+  document.body.toggleAttribute('data-loft',!!state.study?.up);
+  document.body.toggleAttribute('data-curio',!!state.study&&!!pickCurio(state.study,player));
+  $('#armchair').hidden=!state.chapter&&(!state.study||!!state.study.focus||state.study.up||!!state.study.climb);
+  if(!state.study&&!state.chapter){$('#studio-note').hidden=true;document.body.removeAttribute('data-inspect');}
   document.body.toggleAttribute('data-harbor',!!state.harbor);
-  $('#rise').hidden=!state.harbor&&!state.study&&!state.voyage&&!state.cat&&(!phase||phase==='listening');
+  $('#rise').hidden=!state.chapter&&!state.harbor&&!state.study&&!state.voyage&&!state.cat&&(!phase||phase==='listening');
   trigger.classList.toggle('strike',phase==='bite'||phase==='lantern');
   if(trigger.disabled!==(phase==='waiting'))trigger.disabled=phase==='waiting';
   const lake=byLake();
-  document.body.toggleAttribute('data-hushed',(reading||lake&&!touch.matches)&&!reduced.matches&&time-lastGesture>5);
+  document.body.toggleAttribute('data-hushed',(reading||state.study?.up||lake&&!touch.matches)&&!reduced.matches&&time-lastGesture>5);
   document.body.toggleAttribute('data-lake',lake);
   $('#lake-actions').hidden=!lake;
   let rise=lake?'game.stand':'game.rise';
@@ -663,8 +801,10 @@ function hud() {
   if(state.harbor?.prints.length===3)rise='game.studioLink';
   if(state.voyage?.studio||state.harbor?.studio)rise='game.returnStudio';
   if(reading)rise='game.stand';
+  if(state.study?.up)rise=state.study.eye!=null?'game.clearLens':'game.goDown';
+  if(state.study?.climb){$('#rise').hidden=$('#calling-card').hidden=true;}
   if(state.study?.focus)rise=state.study.lit!=null&&state.study.revealed==null?'game.lightWindow':'game.leaveDesk';
-  if($('#rise span').dataset.i18n!==rise)window.siteI18n.setText($('#rise span'),rise);
+  if(!state.chapter&&$('#rise span').dataset.i18n!==rise)window.siteI18n.setText($('#rise span'),rise);
   if(lake){
     const seat=state.seated;
     target=null;jump.hidden=way.hidden=trigger.hidden=true;
@@ -678,6 +818,10 @@ function hud() {
   $('#clockwork').hidden=!!player.realm||!!player.trip;
   $('#finder').hidden=!drone&&!state.voyage;
   document.body.toggleAttribute('data-flight',!!drone);
+  if(state.chapter){
+    target=null;jump.hidden=true;document.body.removeAttribute('data-transit');
+    document.body.setAttribute('data-inspect','');routeHud(state.chapter,player,map,t);return;
+  }
   if(state.harbor){harborHud(state.harbor);return;}
   if(state.study){studioHud(state.study);return;}
   if(state.voyage){
@@ -698,7 +842,7 @@ function hud() {
   const place=inGallery(player)?gallery:Math.hypot(player.x,player.z)<11?plaza:player.z>11&&Math.abs(player.x)<3?entrance:null;
   target=player.realm||player.trip?null:ride===null?nearby(player):wheel;
   const prompt=player.trip||player.realm?action():null;
-  const text=target===lakeside?t('game.lakeSit'):prompt?t('game.'+prompt):target?.index!=null?t('game.view')+' · '+name(target):target===wheel?t(ride===null?'game.ride':'game.return'):target?t('game.use')+' · '+name(target):'';
+  const text=facingFrame(player)?t('game.frame34'):target===lakeside?t('game.lakeSit'):prompt?t('game.'+prompt):target?.index!=null?t('game.view')+' · '+name(target):target===wheel?t(ride===null?'game.ride':'game.return'):target?t('game.use')+' · '+name(target):'';
   const area=target?.index!=null?gallery:target||place;
   const location=film?t('photograph.'+film.stem):player.realm?t('game.'+player.realm):player.trip?t('game.name'):area?name(area):t('game.ring');
   if($('#here span').textContent!==location)$('#here span').textContent=location;
@@ -730,9 +874,12 @@ function photograph(){
   const id=byLake()?'lakeside':drone?'flight':player.realm||'park',count=drone?Math.min(roll.length+1,3):player.realm?sealCount():found.size;
   const film=onFilm(id);let strip;
   const label=drone?`${clockFace(state.sky.hour)}   /   ${drone.y.toFixed(1)} m`:'';
-  const title=state.study?.seat?t('game.'+nights[state.study.weather]):byLake()?t('game.'+verse(state.sky))+'  ·  '+clockFace(state.sky.hour):film?t('photograph.'+film.stem):drone?t('game.aerial')+' · '+label:t('game.'+(player.realm||'name'))+(stride.index===summit?' · '+t('game.dawn'):'');
+  const title=state.study?.up?t('game.loft'):state.study?.seat?t('game.'+nights[state.study.weather]):byLake()?t('game.'+verse(state.sky))+'  ·  '+clockFace(state.sky.hour):film?t('photograph.'+film.stem):drone?t('game.aerial')+' · '+label:t('game.'+(player.realm||'name'))+(stride.index===summit?' · '+t('game.dawn'):'');
   try{
+    const stable=!player.trip&&ride===null&&!state.study?.climb&&!state.chapter?.ride&&!(state.harbor&&aboard(state.harbor))&&!state.cat?.shot&&stride.tour==null;
+    const negative=stable?bookmark(id,player,state):null;
     const src=world.photograph(frame=>{
+      if(negative)negative.src=tinyPrint(frame);
       if(film){
         const complete=recordFrame(exposures,id,{print:exposure(frame)});
         if(complete)strip=ticket(complete,t,'coast');
@@ -748,7 +895,7 @@ function photograph(){
       }
       return single;
     });
-    currentPhoto={id,src,strip,alt:`${t('game.postcard')} · ${title}`};
+    currentPhoto={negative,id,src,strip,alt:`${t('game.postcard')} · ${title}`};
     printView(!!strip||!!drone&&!!filmPrint);
     $('#toast').hidden=true;
     show('postcard');$('#postcard-close').focus({preventScroll:true});
@@ -771,6 +918,9 @@ function show(next) {
   if(mode==='letter')$('#letter textarea').value='';
   $('#letter').hidden=next!=='letter';
   $('#postcard').hidden=next!=='postcard';
+  $('#bind-print').hidden=!currentPhoto?.negative;
+  $('#journal').hidden=next!=='journal';$('#land-paper').hidden=next!=='ending';
+  if(next!=='ending'){state.ending=null;document.body.style.removeProperty('--paper-light');}
   mousePanel.open=false;mode=next;document.body.dataset.mode=mode;clearInput();
   const playing=mode==='play'||mode==='ride';
   if(!playing)unlock();
@@ -792,7 +942,7 @@ function show(next) {
 }
 function resume() {show(ride===null?'play':'ride');lock();}
 function pause(){if(mode==='contest')matches.pause();else if(mode==='play'||mode==='ride')show('pause');}
-function atlas(){beforeMap=mode;show('map');}
+function atlas(){if(state.chapter){journal();return;}beforeMap=mode;show('map');}
 function back() {
   if(mode==='clock'){
     const prev=state.clockView;state.clockView=null;
@@ -818,12 +968,13 @@ function photo(i) {
   photoIndex=(i+photos.length)%photos.length;
   const item=photos[photoIndex],img=$('#viewer img');
   img.src=item.thumbnail;img.alt=name(item);$('#viewer a').href=item.src;
-  const door=printDoor(item.id);
+  const door=cityPrints.includes(item.id)?{label:'game.metro'}:printDoor(item.id);
   $('#through').hidden=!door;
   window.siteI18n.setText($('#through span'),door?.label??'game.through');
   $('#viewer .caption').textContent=`${item.number} / ${photos.length}　${img.alt}`;
 }
 function stepThrough(){
+  if(cityPrints.includes(photos[photoIndex].id)){visitChapter('metro');return;}
   const film=printDoor(photos[photoIndex].id);
   if(film===catDoor){borrowAfternoon(false,true);return;}
   if(film)enterRegion(film.id);else back();
@@ -839,6 +990,7 @@ function interact() {
   if(state.drone){land();return;}
   if(player.trip){finishLeg();return;}
   if(player.realm){inkAction();return;}
+  if(facingFrame(player)){journal(true);return;}
   const site=nearby(player);if(!site)return;
   resetStride();
   if(site===studio){visitStudio();return;}
@@ -853,7 +1005,7 @@ function interact() {
   guideCard(site,state,()=>time,enterRegion,{challenge,adjustSky,launch,rest,beginVoyage,visitStudio});show('card');
 }
 function rotate(dx,dy,multiplier) {
-  if(state.study?.focus||state.cat?.shot||state.voyage&&busy(state.voyage))return;
+  if(state.study?.focus||state.study?.climb||state.study?.eye!=null||state.cat?.shot||state.voyage&&busy(state.voyage))return;
   if(state.voyage){
     if(dx||dy)state.voyage.auto=false;
     player.angle+=dx*multiplier;
@@ -911,7 +1063,7 @@ function steer(e) {
 pad.onpointerdown=e=>{if(stick==null){stick=e.pointerId;pad.setPointerCapture(stick);steer(e);}};
 pad.onpointermove=steer;pad.onlostpointercapture=center;
 const jump=$('#jump');let jumpId=null,thumbX=0,thumbY=0;
-function canJump(){return mode==='play'&&!(state.harbor&&aboard(state.harbor))&&!state.study&&!state.seated&&!state.drone&&!state.voyage&&!state.cat?.shot&&!player.trip&&!player.air&&!player.sailing&&stride.tour==null;}
+function canJump(){return !state.chapter&&mode==='play'&&!(state.harbor&&aboard(state.harbor))&&!state.study&&!state.seated&&!state.drone&&!state.voyage&&!state.cat?.shot&&!player.trip&&!player.air&&!player.sailing&&stride.tour==null;}
 jump.onpointerdown=e=>{
   if(!canJump()||jumpId!=null)return;
   e.preventDefault();thumbX=e.clientX;thumbY=e.clientY;jumpId=e.pointerId;jump.setPointerCapture(jumpId);pushOff(stride);
@@ -994,6 +1146,14 @@ canvas.addEventListener('click',event=>{
 for(const el of document.querySelectorAll('[data-race]'))el.onclick=race;
 window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(mode==='ending'){if(e.code==='Escape')goHome();return;}
+  if(mode==='journal'){if(['Escape','KeyB','KeyM'].includes(e.code)&&!e.repeat)closeBook();return;}
+  if(e.code==='KeyB'&&!e.repeat&&['play','intro','pause','map','journeys'].includes(mode)){journal();return;}
+  if(state.chapter&&mode==='play'&&!e.repeat){
+    if(e.code==='KeyR'){routeAction(true);return;}
+    if(e.code==='KeyC'){journal();return;}
+    if(e.code==='KeyQ'){unroll('homePark');return;}
+  }
   if(mode==='letter'){if(e.code==='Escape'&&!e.isComposing&&!e.repeat)resume();return;}
   if(mode==='contest'){matches.keydown(e);return;}
   if(mousePanel.open&&e.code==='Escape'){
@@ -1018,7 +1178,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyQ'&&!e.repeat){if(state.harbor)leaveHarbor();else if(state.study)leaveStudio();else if(state.voyage)leaveBay();else if(state.cat)returnAfternoon();else if(onFilm(player.realm))toWall();else stand();return;}
   // A short tap can begin and end between frames while the chair is idle.
   if(state.study?.seat&&!e.repeat&&/^Key[WASD]$/.test(e.code)){e.preventDefault();leaveStudio();return;}
-  if(e.code==='Space'){e.preventDefault();if(state.drone||state.voyage)keys.add(e.code);else if(!e.repeat&&canJump())pushOff(stride);return;}
+  if(e.code==='Space'){e.preventDefault();if(state.drone||state.voyage||state.chapter)keys.add(e.code);else if(!e.repeat&&canJump())pushOff(stride);return;}
   if(/^(Arrow|Key[WASD]|Shift)/.test(e.code)){e.preventDefault();keys.add(e.code);}
 });
 window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space')releaseJump(stride);});
@@ -1073,6 +1233,10 @@ function move(dt) {
     return 0;
   }
   const dx=key('KeyD')-key('KeyA')+axis.x,dy=key('KeyW')-key('KeyS')-axis.y;
+  if(state.chapter){
+    const a=state.chapter;roam(a,player,dt,dx,dy,key('Space')-key('ShiftLeft')-key('ShiftRight'),reduced.matches);
+    if(a.done===3)keepCurio(a.id);return 0;
+  }
   if(state.drone||state.voyage){
     let up=key('Space')-Math.max(key('ShiftLeft'),key('ShiftRight'));
     for(const v of vertical.values())up+=v;
@@ -1092,10 +1256,11 @@ function move(dt) {
     if(r.auto){hop(stride,dt);walkPier(r,player,dt);step+=dt*11;return reduced.matches?0:Math.sin(step)*.02;}
   }
   if(state.study){
-    if(!dx&&!dy)return 0;
+    if(state.study.climb){stepStair(state.study,player,dt);return 0;}
+    if(state.study.eye!=null||!dx&&!dy)return 0;
     if(state.study.focus||state.study.seat){leaveStudio();return 0;}
     const {x,z,angle}=player,k=dt*3.04/Math.max(1,Math.hypot(dx,dy));
-    advance(player,k*(dx*Math.cos(angle)+dy*Math.sin(angle)),k*(dx*Math.sin(angle)-dy*Math.cos(angle)),studyFloor);
+    advance(player,k*(dx*Math.cos(angle)+dy*Math.sin(angle)),k*(dx*Math.sin(angle)-dy*Math.cos(angle)),state.study.up?galleryFloor:studyFloor);
     const distance=Math.hypot(player.x-x,player.z-z);step+=distance*3;
     return !distance||reduced.matches?0:Math.sin(step)*.022;
   }
@@ -1146,11 +1311,11 @@ let previous=0,lastHud=0,frames=0,budget=0;
 function frame(ts) {
   if(mode==='error')return;
   requestAnimationFrame(frame);
-  const still=mode==='contest'?state.contest.phase==='hold':['pause','photo','map','journeys','postcard','letter'].includes(mode);
+  const still=mode==='contest'?state.contest.phase==='hold':['pause','photo','map','journeys','postcard','letter','journal'].includes(mode);
   const playing=mode==='play'||mode==='ride',activeFrame=playing||(mode==='contest'&&state.contest.phase==='play');
   const ms=ts-previous;
   // A window left open to listen to the rain needn't run at gaming rates.
-  const quiet=state.study?.seat&&time-lastGesture>5;
+  const quiet=(state.study?.seat||state.study?.up)&&time-lastGesture>5;
   if(ms<(still?120:activeFrame&&!touch.matches&&!quiet?0:30))return;
   previous=ts;
   const dt=Math.min(.084,ms/1000);
@@ -1169,6 +1334,16 @@ function frame(ts) {
   if(playing&&ts-lastHud>100){hud();lastHud=ts;}
   if(activeFrame){budget+=ms;if(++frames===40){if(budget/frames>49)world.lowerQuality();frames=budget=0;}}
   foley(state,player,mode,step,time);
+  if(state.ending){
+    const age=state.ending.age+=dt;
+    // Light overexposes the paper as it leaves the frame, then dissolves into the homepage.
+    const glow=Math.max(1-Math.abs(age-3.28)/.62,Math.min(1,(age-15.62)/.9),0);
+    if(glow||document.body.style.getPropertyValue('--paper-light')){
+      if(glow)document.body.style.setProperty('--paper-light',Math.sin(glow*Math.PI*.5));
+      else document.body.style.removeProperty('--paper-light');
+    }
+    if(state.ending.age>=16.52&&!state.ending.landed){state.ending.landed=true;goHome();}
+  }
   const ready=world.draw(player,mode,time,dt,ride,bob,reduced.matches);
   if(ready)waitForSky=0;
   if(state.voyage&&playing){
@@ -1176,8 +1351,8 @@ function frame(ts) {
     if(reduced.matches||v.age>=1.54)v.departure??=exposure(canvas);
     if(v.whale&&!v.breach&&(reduced.matches||v.age-v.whale.start>5.27)){
       v.breach=exposure(canvas);
-      // Pin the first finished chart, even if the traveller never presses P.
-      try{
+      // Replay the whale on return, without replacing the original chart on the wall.
+      if(!v.revisited)try{
         state.chart=starChart(v,t);
         v.pin=pinChart(state.chart)?'pinnedChart':'tempChart';
       }catch(err){console.warn(err);toast(t('game.printError'));}
@@ -1222,6 +1397,8 @@ try {
     if(state.contest?.id==='garden')return 'duet';
     if(['orbit','lab'].includes(state.contest?.id))return 'workshop';
     if(onFilm(player.realm))return player.realm==='lens-harbor'?'summit':'water';
+    if(state.ending)return 'opening';
+    if(state.chapter)return ({copper:'workshop',delivery:'flight',archive:'keys',codex:'workshop',mist:'summit',stag:'winter',metro:'paper'})[player.realm]||'water';
     if(state.voyage)return state.voyage.count===7?'summit':afloat(state.voyage)?'water':'flight';
     if(state.harbor)return aboard(state.harbor)?'paper':state.harbor.finish!=null?'summit':'water';
     if(state.study?.seat)return 'water';
@@ -1243,7 +1420,12 @@ try {
   show('intro');$('#enter').disabled=false;
   function followLink(){
     const link=location.hash.slice(1);
-    if(onFilm(link)||link==='snow'||link==='arles'){
+    if(chapterNames.includes(link)){
+      if(mode==='contest')matches.close();visitChapter(link,true);
+    }else if(link==='frame34'||link==='journal'){
+      if(mode==='contest')matches.close();placeInRegion(null);Object.assign(player,link==='frame34'?framePose:arrival(entrance));show('play');
+      if(link==='journal')journal();
+    }else if(onFilm(link)||link==='snow'||link==='arles'){
       if(mode==='contest')matches.close();
       state.clockView=null;
       enterRegion(link,starts[link],true);
@@ -1253,9 +1435,11 @@ try {
     }else if(link==='rouge'){
       if(mode==='contest')matches.close();
       departHarbor(true,true);
-    }else if(link==='studio'||link==='evening'){
+    }else if(['studio','evening','hearth','loft','cabinet'].includes(link)){
       if(mode==='contest')matches.close();
       visitStudio(true);
+      if(link==='loft'||link==='cabinet'){state.study.up=true;Object.assign(player,link==='loft'?landing:shelfPose);hud();}
+      if(link==='hearth'){Object.assign(player,hearth);hud();}
       if(link==='evening'){settle(state.study,player,time);hud();}
     }else if(link==='voyage'){
       if(mode==='contest')matches.close();

@@ -66,6 +66,12 @@
 
 在小屋里按 `R` 坐下，再按一次唤猫。`E` 换一场雨、一场雪，或把星空还给窗户。按 `C` 给下次回来的自己写封信，封好后，茶杯旁就会多一枚火漆印。这封信只保存在当前浏览器的本地存储中，明信片上只看得到信封。`Q` 起身。
 
+**[壁炉旁的旋梯](https://kingston-115.github.io/game.html?lang=zh#hearth)　→　[私人天文台](https://kingston-115.github.io/game.html?lang=zh#loft)**　添一把柴。往右转，等扶手上的小灯排成一圈，按 `E` 沿着书墙上楼。走到最后一级，头顶那片木纹就换成了银河。
+
+[![灯塔小屋实景：壁炉旁的木旋梯向上绕过书架，阁楼穹顶下的黄铜望远镜指向月亮旁的星空。](docs/readme/park-observatory.webp)](https://kingston-115.github.io/game.html?lang=zh#hearth)
+
+对着望远镜按 `E`，转动三次星盘。最后那条星线，你在首页见过。按 `Q` 离开目镜，转过身，看看[阁楼的收藏架](https://kingston-115.github.io/game.html?lang=zh#cabinet)。把视线停在一件小模型上，按 `E` 就能去它的故乡。走完一卷，再回来时，木雕就有了颜色。
+
 **[灯塔夜车 · 日出港](https://kingston-115.github.io/game.html?lang=zh#rouge)**　刚才那列火车又从窗前经过了。这次，坐上去吧。等灯塔从车窗里退去，星夜的旋涡里会浮出一轮橘红的太阳。
 
 [![三声晨钟实拍：同一条栈桥，第一声雾散，第二声惊起水鸟，第三声帆船驶向朝阳。](docs/readme/park-bells.webp)](https://kingston-115.github.io/game.html?lang=zh#rouge)
@@ -93,6 +99,18 @@
 **浪上富岳**　05 号岛还有一条登高的路。起点的浪花停在半空，像北斋刚刚收刀。跟着无人机，踏过五十四面漆鼓。遇见金色羽翼，就借风多飞一程。最后一面鼓上，等日头升起来再按快门。
 
 [![朱色鸟居旁，浪尖与赤富士隔海相望，第一面青海波纹的漆鼓浮在水上。](assets/journey-fuji.webp)](https://kingston-115.github.io/game.html?lang=zh)
+
+**[旅行手账 · 记忆的形状](https://kingston-115.github.io/game.html?lang=zh#journal)**　按 `B`，或在导览图里点「旅行手账」。这十三段短途旅行不必按页码走。喜欢哪一页，就从哪一页开始。
+
+- **摄影卷三**　[城市没有睡着](https://kingston-115.github.io/game.html?lang=zh#metro)。五幅摄影作品成了雨夜街边的灯箱。按 `R` 搭玻璃电梯上天台，按 `E` 飞过屋顶。回到街上，坐高架列车到终点，那扇还亮着的窗通往壁炉边。
+- **把手伸进项目里**　在[知识的灯塔](https://kingston-115.github.io/game.html?lang=zh#archive)校订档案，去[电路之森](https://kingston-115.github.io/game.html?lang=zh#copper)接通信号。或者，替[无人机速递](https://kingston-115.github.io/game.html?lang=zh#delivery)送一件货到移动的船上，沿[深蓝航线](https://kingston-115.github.io/game.html?lang=zh#survey)寻找模拟浊度的源头。
+- **千山万象**　雾海之上、浮世夜雨、印象黎明、千里江山、月下松林、星辰手稿、神秘的夜航、梦的花园。试着点亮[雨桥](https://kingston-115.github.io/game.html?lang=zh#shower)上的第三盏灯，再往前一步，看雨丝会变成什么。
+
+**[第 34 幅照片](https://kingston-115.github.io/game.html?lang=zh#frame34)**　前面的三十三幅是我拍的。最后这个位置，留给你。
+
+[![从月下松林到摄影馆：旅人拍下白鹿，把它挂在展厅尽头，再把这张照片折成一架飞越摩天轮的纸飞机。](docs/readme/park-xxxiv.webp)](https://kingston-115.github.io/game.html?lang=zh#stag)
+
+在喜欢的地方按 `P`，选「装框」。最新一张会挂进展厅，手账会在当前浏览器里保留最近六张，不上传。点照片可以回到拍摄地；想带走它们，就导出纪念册。临走前，试试「折成纸飞机」。当《纸上潮汐》的第一句重新响起，那只白鹿也会跟着你飞回首页的签名旁。
 
 电脑用 `WASD` 行走、鼠标转头，按 `空格` 跳跃、`E` 互动、`M` 打开地图、`P` 拍明信片。手机横屏，左手推摇杆，右手滑动转向，右下角跳跃。按住可以连跳，踏空会回到最近的落点。想只看风景，在起点选「无人机观景」。
 

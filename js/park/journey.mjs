@@ -1,5 +1,7 @@
 import * as T from 'three';
 import { group,workshop,mesh,random,lights } from './art.mjs';
+import {routes} from './routes.mjs';
+import {plate} from './plates.mjs';
 import { daybreak } from './daybreak.mjs';
 import { atelier } from './atelier.mjs';
 import { voyage } from './voyage.mjs';
@@ -90,6 +92,7 @@ export function journey(id){
     const draw=id==='rouge'?daybreak(scene):voyage(scene);
     return {id,scene,draw,dispose(){draw.dispose();release(scene);}};
   }
+  if(Object.hasOwn(routes,id))return {id,scene,dispose:()=>release(scene),draw:plate(scene,id)};
   if(id==='studio')return {id,scene,dispose:()=>release(scene),draw:atelier(scene)};
   if(id==='cat')return {id,scene,dispose:()=>release(scene),draw:afternoonWalk(scene)};
   const film=onFilm(id);

@@ -507,9 +507,9 @@ body:not([data-film]) #here svg+svg,[data-film] #here svg:first-child,[data-film
 [data-studio] #hud #armchair{bottom:calc(6vh + 104px);color:#ffd698}
 [data-reading] #hud :is(#aim,#swipe,#pad){display:none!important}
 [data-reading] #here small svg{display:none}
-[data-reading][data-mode=play] :is(header,#hud){transition:opacity .26s}
-[data-reading][data-hushed][data-mode=play] :is(header,#hud){opacity:0;transition-duration:1.3s}
-[data-reading][data-hushed][data-mode=play] :is(header,#hud) *{pointer-events:none!important}
+:is([data-loft],[data-reading])[data-mode=play] :is(header,#hud){transition:opacity .26s}
+:is([data-loft],[data-reading])[data-hushed][data-mode=play] :is(header,#hud){opacity:0;transition-duration:1.3s}
+:is([data-loft],[data-reading])[data-hushed][data-mode=play] :is(header,#hud) *{pointer-events:none!important}
 @media(pointer:coarse),(hover:none),(max-width:890px){
   [data-studio] #hud #armchair{top:max(174px,calc(env(safe-area-inset-top) + 154px));bottom:auto}
 }
@@ -524,3 +524,31 @@ body:not([data-film]) #here svg+svg,[data-film] #here svg:first-child,[data-film
 #letter button{min-height:40px;outline-color:#743429}#letter #seal{background:#9b3625;border:1px solid #7f291b;color:#fff3cd;padding:0 16px;border-radius:40px;box-shadow:inset 0 0 0 3px #ac4929}
 #letter #seal svg{width:15px;fill:#ffda98}
 @media(max-height:550px){#letter>div{padding:21px 30px}#letter h2{margin:6px 0}#letter textarea{max-height:26dvh}#letter p,#letter footer{margin-top:10px}}
+
+/* A linen-bound field book, kept separate from the achievement map. */
+[data-studio][data-curio]:not([data-inspect]) #hud #studio-note{bottom:auto;top:max(70px,12vh);font-size:12px}
+@media(max-height:530px) and (orientation:landscape){[data-curio] #hud #studio-note{display:none}}
+#iris{position:fixed;inset:0;width:100%;height:100%;z-index:29;pointer-events:none}
+body[data-mode="ending"]::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:2;background:radial-gradient(ellipse at center,#fffefa 4%,#fff4cf 56%,#fcc397);opacity:var(--paper-light,0)}
+#land-paper{position:fixed;bottom:5vh;right:5vw;z-index:3;font-size:13px}
+#map-folio,#more-routes{color:#ffda93}#more-routes{margin:14px 0 0;min-height:38px}
+#journal{z-index:15;background:#07141db5;backdrop-filter:blur(10px);display:grid;place-items:center;padding:3vh 4vw}
+#journal>div{display:flex;flex-direction:column;max-height:93dvh;width:min(896px,92vw);min-height:0;overflow:hidden;border:1px solid #bda672;box-shadow:0 26px 90px #0008,0 0 0 6px #162f30;border-radius:8px;background:#12282a}
+#journal nav{display:flex;flex-shrink:0;gap:21px;padding:0 4%;font-size:14px;color:#f6e9cd}
+#journal nav button{min-height:52px}#journal nav .chosen{color:#ffce79;border-bottom:2px solid currentColor}#journal nav button:last-child{margin-left:auto}
+#journal article{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:clamp(19px,4vw,38px);color:#18393b;background:repeating-linear-gradient(88deg,#9e742403 0 2px,transparent 2px 4px),linear-gradient(98deg,#ecdebc,#faf2dc 41%,#f0e2c2)}
+#journal article>small{color:#955435;font:12px var(--mono)}#journal h2{font-size:clamp(23px,3vw,34px);margin:12px 0 0}
+#journal p{margin:8px 0 14px;font-size:14px;line-height:1.75}#journal article button:hover,#journal article button:focus-visible{color:#9e4423;outline-color:#a74e24;filter:none}
+#journal footer{position:static;justify-content:flex-start;pointer-events:auto;display:flex;flex-wrap:wrap;gap:7px 18px;font-size:13px;border-block:1px solid #805d4936;padding-block:4px;color:#9a4927}
+#journal footer button{min-height:35px}#journal #fold-home{color:#fff4cf;background:#184341;border-radius:30px;padding:0 14px}
+.itineraries,.photoleaves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin-top:11px}
+.itineraries button{display:grid;grid-template-columns:38px auto;gap:4px 12px;justify-content:start;text-align:left;align-content:center;min-height:78px;border-bottom:1px solid #805d4936;white-space:normal;padding:9px 0}
+.itineraries i{grid-row:1/3;font:italic 16px Georgia;border:1px solid #625b41;border-radius:50%;display:grid;place-items:center;aspect-ratio:1;background:linear-gradient(14deg,var(--pigment),#fff6dc);box-shadow:inset 0 0 0 3px #faefcf}
+.itineraries .sealed i{transform:rotate(-16deg);background:#9b391b;color:#fff0c6;outline:1px dashed #933f23;outline-offset:2px}
+#journal article strong{font:600 16px var(--song)}#journal article button small{color:#685647;font-size:12px}
+.photoleaves button{flex-direction:column;white-space:normal;gap:6px;box-shadow:0 4px 13px #64493238;background:#fffaec;padding:10px 10px 17px;margin:9px 0;transform:rotate(-1.3deg)}.photoleaves button:nth-child(even){transform:rotate(1deg)}.photoleaves img{width:100%;height:146px;object-fit:contain;background:#102835}
+[data-chapter] #hud #studio-note{max-width:54vw}[data-chapter] #hud #wayfinder{top:13vh}
+#postcard #bind-print{color:var(--gold)}
+@media(max-width:800px){.itineraries,.photoleaves{grid-template-columns:repeat(2,minmax(0,1fr))}#journal nav{font-size:12px;gap:13px}#journal nav button{min-height:42px}.itineraries button{grid-template-columns:29px auto;gap:4px 8px}#journal article strong{font-size:14px}#journal article button small{font-size:11px}#journal p{font-size:12px}#journal footer{font-size:12px}}
+@media(max-width:560px){[data-chapter] #hud #wayfinder{top:70px;left:46%}[data-chapter] #hud #studio-note{max-width:84vw;bottom:calc(12vh + 152px)}.photoleaves img{height:96px}#journal article{padding:16px}.itineraries,.photoleaves{gap:0 11px}#postcard:has(#bind-print:not([hidden])) img{max-height:calc(100% - 107px)}}
+@media(max-height:530px) and (orientation:landscape){[data-chapter] #hud #wayfinder{top:15px}#journal>div{max-height:89dvh}#journal nav button{min-height:36px}#journal article{padding:17px 28px}#journal p{margin-block:5px}#journal h2{margin-top:3px}.itineraries button{min-height:60px}}

@@ -145,7 +145,7 @@ function photoCord(scene){
   b.finish();
 }
 function starMobile(scene){
-  const root=group(scene,-2.84,4.98,1.6),b=workshop(root);
+  const root=group(scene,-2.84,4.98,-.59),b=workshop(root);
   b.add('post',brass,0,2,0,.012,4,.012);
   b.bulb(0,0,0,.24,2.8,'#ffb15a');
   const ring=new T.MeshLambertMaterial({color:brass});

@@ -16,6 +16,24 @@ import { projectDetails as englishProjectDetails } from './project-data.en.mjs';
 
 const i18n = window.siteI18n;
 setupSoundtrack();
+// Only the returning flight gets this coda. Nothing from local storage or
+// the visitor's photo album is transferred to the portfolio page.
+if(new URLSearchParams(location.search).get('from')==='xxxiv'&&location.hash==='#contact'){
+  const mark=document.querySelector('#contact .signature');
+  if(mark)window.addEventListener('load',()=>{
+    const plane=document.createElement('span');plane.className='homebound';plane.setAttribute('aria-hidden','true');
+    plane.innerHTML='<svg viewBox="0 0 72 50" fill="none"><path fill="#f6d599" d="M1 14 70 1 22 29Z"/><path fill="#b36a3f" d="m22 29 2 19L70 1Z"/><path fill="#fff0bd" d="M70 1 29 32l22 14Z"/><path fill="#e0ab67" d="m29 32-5 16 13-11Z"/></svg>';
+    plane.style.cssText='position:absolute;left:1em;top:0;width:clamp(40px,4vw,74px);display:inline-block;pointer-events:none';
+    const port=document.createElement('span');port.style.cssText='display:block;position:relative;width:0;height:0';mark.after(port);port.append(plane);
+    requestAnimationFrame(()=>{
+      const b=mark.getBoundingClientRect(),a=port.getBoundingClientRect();plane.style.left=b.right-a.left+12+'px';plane.style.top=b.top-a.top+'px';
+      mark.scrollIntoView({block:'center',behavior:'instant'});
+      if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!document.documentElement.classList.contains('motion-paused'))plane.animate([
+        {transform:'translate(65vw,-60vh) rotate(-132deg) scale(3)'},{transform:'translate(-9vw,-18vh) rotate(-230deg) scale(1.4)',offset:.64},
+        {transform:'translate(-3vw,-3vh) rotate(-327deg)'},{transform:'none'}],{duration:2730,easing:'cubic-bezier(.23,.61,.3,1)'});
+    });
+  },{once:true});
+}
 const localizedProjects = () => i18n.language === 'en' ? englishProjectDetails : projectDetails;
 
 gsap.registerPlugin(ScrollTrigger);

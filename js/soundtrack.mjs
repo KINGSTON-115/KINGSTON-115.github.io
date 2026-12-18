@@ -162,5 +162,7 @@ export function setupSoundtrack(getScene, createBand=ensemble) {
   const audio=()=>timer ? context : null;
   // Share the scheduled downbeat, not the canvas frame clock, with the streetlights.
   audio.beat=()=>timer ? (12+Math.floor((context.currentTime-next)/eighth)%12)%12 : null;
+  // Reprise the first phrase on the next downbeat without overriding mute.
+  audio.reprise=()=>{index=0;};
   return audio;
 }

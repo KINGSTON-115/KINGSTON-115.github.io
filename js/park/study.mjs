@@ -1,7 +1,8 @@
+import {stair} from './spiral.mjs';
 import {evening,furniture} from './evening.mjs';
 // A workroom, not an eleventh portfolio project. The three stations can be
 // visited in any order and do not mint any of the ten project stamps.
-export const doorPose={x:0,z:4.19,angle:0,pitch:.165};
+export const doorPose={x:0,z:3.12,angle:0,pitch:.165};
 export const printPose={x:0,z:-.51,angle:Math.PI,pitch:.485};
 export function facingPrint(p){
   const distance=4.86-p.z;
@@ -28,7 +29,7 @@ export function pinned(storage){
   }catch{/* Private browsing may block persistent storage. */}
 }
 export function studyFloor(x,z){
-  if(furniture(x,z)||Math.abs(x)>5.24||z>4.71||z< -4.95)return false;
+  if(Math.hypot(x-stair.x,z-stair.z)<1.54||z>4.22&&Math.abs(x)<1.91||furniture(x,z)||Math.abs(x)>5.24||z>4.71||z< -4.95)return false;
   if(Math.abs(x)<2.99&&z< -1.43&&z> -3.84)return false;
   if(Math.abs(x)>4.62&&Math.abs(z+.62)<2.09)return false;
   if(Math.abs(x)>4.21&&Math.abs(z)>3.46)return false;
@@ -46,7 +47,7 @@ export function station(p){
 }
 export const spot=s=>({x:s.x-Math.sin(s.angle)*2.98,z:s.z+Math.cos(s.angle)*2.98,angle:s.angle,pitch:s.pitch});
 export function openStudy(time){
-  return {...evening(),since:time,focus:null,seen:new Set(),turn:0,run:null,page:0,flipped:-10,lit:null,revealed:null,heart:false,change:-10,from:0};
+  return {...evening(),fire:true,up:false,eye:null,climb:null,since:time,focus:null,seen:new Set(),turn:0,run:null,page:0,flipped:-10,lit:null,revealed:null,heart:false,change:-10,from:0};
 }
 export function sitDown(room,s,time){
   room.focus=s;room.turn=time;room.seen.add(s.key);

@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {lastFrame} from './return-flight.mjs';
+import {cityPrints} from './routes.mjs';
 import {printDoor} from '../exhibition.mjs';
 import { group,mesh,workshop,paint,basic,print,sign,updateSign,tau } from './art.mjs';
 import { exhibits,plaza,distance,photos,photoGrid,backWall,bays } from './plan.mjs';
@@ -181,6 +183,8 @@ export function museum(scene,t) {
       for(const y of [.25,4.58,4.9,5.19])b.add('post',halo,side*5.92,y,z,.34,.18,.34);
     }
     arch(b,0,5.18,z,5.94,3.36,i%2?halo:edge,.094);
+    // Leave a clear line from the viewing mark to the visitor's print.
+    if(i>=bays-1){for(const s of [-1,1])b.bulb(3.4*s,6.44,z,.11,1.67);continue;}
     b.rod(halo,.035,[0,8.5,z],[0,5.78,z]);
     b.add('post',edge,0,5.39,z,.26,.87,.26);b.bulb(0,5.32,z,.18,3.45);
     for(const y of [4.9,5.86])b.add('post',halo,0,y,z,.34,.1,.34);
@@ -203,7 +207,7 @@ export function museum(scene,t) {
     }
     const image=mesh(g,tile,sheet,0,0,.065);
     const detail=group(g);
-    if(printDoor(item.id)){
+    if(printDoor(item.id)||cityPrints.includes(item.id)){
       // The brass corners and a lit diamond distinguish the walkable prints.
       const brass=workshop(g);
       for(const side of [-1,1])for(const edge of [-1,1]){
@@ -227,5 +231,6 @@ export function museum(scene,t) {
   });
   b.finish();
   window.addEventListener('site:languagechange',()=>labels.forEach(draw=>draw()));
-  return p=>{hall.visible=p.z<25||p.y>=10;if(hall.visible)frames.forEach(update=>update(p));};
+  const last=lastFrame(hall,t);
+  return (p,q)=>{if(p.z<backWall+27)last(q);hall.visible=p.z<25||p.y>=10;if(hall.visible)frames.forEach(update=>update(p));};
 }

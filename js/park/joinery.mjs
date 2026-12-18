@@ -121,7 +121,7 @@ export function observatory(scene){
       b.add('box',ebony,5.61*s,4.24,z,.48,8.51,.39);
       b.add('box',brass,5.34*s,4.24,z,.04,8.42,.057);
       for(const y of [.38,3.87,4.21,7.13])b.add('box',oak,5.62*s,y,z,.72,.21,.67);
-      b.rod(walnut,.19,[s*5.53,6.15,z],[s*2.37,8.73,z]);
+      if(s===-1&&z>0)continue; b.rod(walnut,.19,[s*5.53,6.15,z],[s*2.37,8.73,z]);
       b.add('box',walnut,s*2.88,8.57,z,5.78,.49,.47);
     }
     // Book ladders wrap both sides of the south door.
@@ -143,6 +143,7 @@ export function observatory(scene){
     b.bulb(.22*s,1.16,5.03,.074,.79);
     // Four lamps hanging at uneven heights, with pierced copper shades.
     for(const [x,y,z] of [[3.53,4.91+s*.38,-3.84],[4.47,3.55-s*.26,-3.55],[4.15,4.86+s*.44,2.7],[2.43,5.06,3.89]]){
+      if(s<0&&z>0)continue;
       b.add('post',ebony,s*x,(y+9)/2,z,.027,9-y,.027);
       b.add('post',brass,s*x,y+.55,z,.128,.28,.128);
       b.add('cone',oak,s*x,y+.27,z,.51,.61,.51);
@@ -155,7 +156,7 @@ export function observatory(scene){
       if(i%2===0)b.bulb(...p,.038,.71);if(i)b.rod(ebony,.015,prev,p);prev=p;
     }
   }
-  b.add('box',pine,0,4.44,5.74,12.2,9,.22);b.add('box',ebony,0,8.95,0,12.2,.28,11.42);
+  b.add('box',pine,0,4.44,5.74,12.2,9,.22);
   b.finish();
   const dust=lights(scene,Array.from({length:490},()=>[rng()*11-5.5,rng()*7.6,rng()*10-5,.014+rng()*.09,'#ffb956']));
   return t=>{

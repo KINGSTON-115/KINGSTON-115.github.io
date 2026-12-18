@@ -72,11 +72,15 @@ function instruments(ctx){
       }
     }
   }
-  return {wind,rain,water,motor,engine,step,bell,joint,warble,song,master:bus.gain};
+  function crackle(k){
+    const at=ctx.currentTime,src=ctx.createBufferSource(),pipelet=pipe(920+2900*Math.random(),Math.random()*.6-.3);
+    src.buffer=noise;src.connect(pipelet.filter);pipelet.gain.setValueAtTime(.12*k,at);pipelet.gain.exponentialRampToValueAtTime(.0001,at+.03+Math.random()*.09);src.start(at,Math.random());src.stop(at+.14);
+  }
+  return {crackle,wind,rain,water,motor,engine,step,bell,joint,warble,song,master:bus.gain};
 }
 export function soundscape(){
   let ctx,fx,last=-1,phase,stepAt=0,bellAt=0,failed=false,muted=false;
-  let chimeAt,petAt,lastCall,reply,birdAt=0,paw,kick,heard,whale,clicked,blossom,chord,rail;
+  let signalAt,sparkAt=0,lensAt,chimeAt,petAt,lastCall,reply,birdAt=0,paw,kick,heard,whale,clicked,blossom,chord,rail;
   return (state,p,mode,stride,t)=>{
     if(failed)return;
     const audio=state.music?.();
@@ -113,7 +117,7 @@ export function soundscape(){
       set(fx.wind.gain,outside?gust*wind*(state.study?.seat ? .18 : 1):0);
       set(fx.wind.filter.frequency,300+gust*190);
       set(fx.wind.pan,.42*Math.sin(now*.42));
-      const wet=state.study?weatherAt(state.study,t).rain:park?state.sky.rain:0;
+      const wet=['shower','squall','metro'].includes(p.realm)?.76:state.study?weatherAt(state.study,t).rain:park?state.sky.rain:0;
       set(fx.rain.gain,outside ? .16*wet : 0);set(fx.rain.filter.frequency,state.study?1840:3600);
       if(playing&&state.cat&&t-state.cat.yarn.kick<.2&&kick!==state.cat.yarn.kick){
         kick=state.cat.yarn.kick;fx.bell(523.25,.13);
@@ -138,6 +142,10 @@ export function soundscape(){
       }
       if(playing&&state.study){
         const room=state.study,stamp=Math.max(room.turn,room.run??0,room.flipped,room.change);
+        if(room.fire&&!room.up&&!room.climb&&now>sparkAt){
+          sparkAt=now+.08+Math.random()**2*.84;fx.crackle(1/Math.max(1,Math.hypot(p.x,p.z-4.6)*.6));
+        }
+        if(room.eye!=null&&lensAt!==room.focusAt){lensAt=room.focusAt;fx.bell([523,659,784][room.eye],0);}
         if(room.seat){
           const bell=Math.max(room.seat.since,room.changed);
           if(bell!==chimeAt&&t-bell<.5){chimeAt=bell;fx.bell([392,493.88,659.25][room.weather],-.27);}
@@ -163,7 +171,10 @@ export function soundscape(){
       if(park&&outside&&state.sky.hour>5&&state.sky.hour<11&&now>birdAt&&state.sky.rain<.1){
         fx.warble(.68*Math.cos(now*.4));birdAt=now+5+Math.random()*6;
       }
-      const pier=!!onFilm(p.realm)||p.realm==='rouge';
+      const pier=!!onFilm(p.realm)||['rouge','squall','survey','shower','dawnSail'].includes(p.realm);
+      if(playing&&state.chapter&&state.chapter.flash>=0&&signalAt!==state.chapter.flash){
+        signalAt=state.chapter.flash;fx.bell([392,493.88,587.33,783.99][state.chapter.done],.16);
+      }
       const waves=outside&&(park||pier||v||['jade','bian','garden','fuji','snow'].includes(p.realm));
       const angle=Math.atan2(-eye.x,eye.z)-eye.angle;
       set(fx.water.gain,waves?(.047+.021*Math.cos(now*1.42))*(v?(v.count>=4?2.15:.41):pier?2.5:p.sailing||bench ? 2 : state.drone ? .18 : 1):0);
@@ -178,7 +189,7 @@ export function soundscape(){
         speed=Math.abs(v.speed);hum=(v.count<4?.017:.009)+speed*.002;
       }
       set(fx.motor.pan,pan);
-      set(fx.motor.gain,drive ? .059 : playing&&state.drone ? .021 : hum);
+      set(fx.motor.gain,drive ? .059 : playing&&(state.drone||p.realm==='delivery'||state.chapter?.air) ? .021 : hum);
       set(fx.engine.frequency,drive?57+4*state.contest.speed:v?.count<4?144+speed*5:hum?85+speed*15:149);
       if(playing&&!p.air&&!p.sailing&&!state.drone&&stride>stepAt+1.65){fx.step(!p.realm||pier||p.realm==='arles'||state.study);stepAt=stride;}
       if(playing&&!indoor&&park&&now>bellAt&&Math.hypot(eye.x-28,eye.z+28)<19){
