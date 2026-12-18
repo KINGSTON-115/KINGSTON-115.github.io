@@ -316,8 +316,7 @@ h2{font:400 32px/1.25 var(--song);margin-top:5px}
 /* Two nocturnes. Keep the touch map accessible while sitting. */
 [data-painting=snow],[data-cover=snow]{--painting:url('../assets/journey-snow.webp')}
 [data-painting=arles],[data-cover=arles]{--painting:url('../assets/journey-arles.webp')}
-@media(min-width:1050px){.leaves{grid-template-columns:repeat(4,minmax(0,1fr))}.leaves button{padding:16px}.leaves span{font-size:13px}}
-@media(min-width:761px) and (max-width:1049px){.leaves{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:761px){.leaves button{padding:16px}.leaves span{font-size:13px}}
 [data-mode=play][data-seated] #hud :is(#pad,#aim,#swipe,#compass canvas){display:none!important}
 [data-seated] #compass{top:auto;background:#0d2536bf;border-radius:30px;min-height:42px;padding:6px 13px;bottom:6vh}
 #rise{position:fixed;bottom:6vh;right:var(--safe);min-height:42px;font-size:13px}
@@ -444,3 +443,50 @@ body:not([data-film]) #here svg+svg,[data-film] #here svg:first-child,[data-film
   [data-voyage] #hud #wayfinder{top:158px}[data-voyage] #finder output{top:198px}
   [data-voyage] #hud #use{bottom:calc(9vh + 92px)}
 }
+/* XI · the brass rail stays clear of the work surface. */
+#map-studio{color:#ffd694}
+[data-studio] #hud :is(#calling-card,#rise){position:fixed;right:var(--safe);bottom:6vh;min-height:42px;font-size:13px;gap:8px}
+[data-studio] #hud #calling-card{bottom:calc(6vh + 52px);color:#ffe1a7}
+[data-studio] #use{color:#ffe9ba;background:#2c1c1bd9;border-color:#e9b271;padding-inline:18px}
+[data-studio] #use kbd{background:#ffd190}
+[data-studio] #hud #studio-note{position:fixed;bottom:calc(7vh + 54px);left:50%;transform:translateX(-50%);text-align:center;line-height:1.65;font-size:14px;width:max-content;max-width:62vw;pointer-events:none;margin:0;color:#fff1cf;text-shadow:0 2px 5px #050a18,0 0 2px #000;padding:6px 16px;border-radius:12px;background:#15172196;backdrop-filter:blur(9px)}
+[data-studio]:not([data-inspect]) #hud #studio-note{bottom:7vh}
+[data-studio][data-inspect] #hud :is(#aim,#swipe){display:none}
+#postcard:has(#studio-links:not([hidden])) img{max-height:calc(100% - 125px)}
+#postcard #studio-links{display:flex;gap:12px}#postcard #studio-links a{color:#ffd790;padding:0 12px}
+@media(pointer:coarse),(hover:none),(max-width:890px){
+  [data-studio] #hud :is(#calling-card,#rise){top:max(80px,calc(env(safe-area-inset-top) + 60px));bottom:auto;font-size:12px;min-height:38px;padding:0 12px}
+  [data-studio] #hud #calling-card{top:max(127px,calc(env(safe-area-inset-top) + 107px));bottom:auto}
+  [data-studio] #hud #studio-note{font-size:12px;max-width:56vw;line-height:1.42;bottom:calc(6vh + 50px);padding:5px 11px}
+}
+@media(max-height:530px){
+  [data-studio] #hud #rise{top:61px;bottom:auto}[data-studio] #hud #calling-card{top:105px;bottom:auto}
+  [data-studio] #hud #use{bottom:4vh}[data-studio] #hud #studio-note{bottom:calc(4vh + 48px)}
+  #postcard:has(#studio-links:not([hidden])){gap:5px}#postcard:has(#studio-links:not([hidden])) img{max-height:calc(100% - 100px)}
+}
+@media(max-width:570px) and (orientation:portrait){
+  [data-studio] #hud #studio-note{bottom:calc(12vh + 150px);max-width:84vw}[data-studio]:not([data-inspect]) #hud #studio-note{bottom:calc(12vh + 95px)}
+  #postcard #studio-links{gap:0}[data-studio] #here{max-width:44vw}
+}
+.excursions .journey-link{text-shadow:0 1px 3px #040c13,0 0 10px #031624}
+@media(max-height:530px) and (orientation:landscape){.excursions .journey-link{font-size:12px;gap:5px}#open-journeys:before{display:none}}
+#open-studio{color:#ffda97;margin-top:14px;text-shadow:0 1px 6px #101028}
+@media(max-width:760px),(max-height:530px){#open-studio{margin-top:3px}}
+@media(max-width:680px) and (orientation:landscape){#open-studio{display:none}}
+[data-studio][data-inspect] #hud #studio-note{font-size:clamp(12px,1.66vh,15px)}
+@media(max-height:530px) and (orientation:landscape){
+  [data-studio][data-inspect] #hud #studio-note{bottom:calc(3vh + 46px);padding:3px 9px;font-size:11px;max-width:60vw}
+  [data-studio][data-inspect] #hud #use{min-height:38px;bottom:3vh}
+}
+/* The ninth leaf completes the atlas. */
+[data-painting=rouge],[data-cover=rouge]{--painting:url('../assets/journey-rouge.webp')}
+[data-harbor] #hud #use{background:#14354ad9;border-color:#ffd397;color:#fff2cd}
+[data-harbor] #use kbd{background:#ffd088}
+[data-harbor] #hud #wayfinder{color:#ffe6b2;background:#123046ba}
+[data-harbor] #rise{min-height:42px}
+@media (pointer:coarse),(hover:none),(max-width:940px){
+  [data-harbor] #rise{top:max(75px,calc(env(safe-area-inset-top) + 55px));bottom:auto;min-height:38px;padding:0 12px;font-size:12px}
+  [data-harbor] #hud #wayfinder{top:max(75px,calc(env(safe-area-inset-top) + 55px));font-size:12px;max-width:44vw;gap:5px;padding:6px 9px}
+}
+@media (max-height:530px){[data-harbor] #hud #wayfinder,[data-harbor] #rise{top:61px}}
+@media (max-width:580px) and (orientation:portrait){[data-harbor] #hud #wayfinder{top:174px;max-width:88vw}}

@@ -1,7 +1,8 @@
 import * as T from 'three';
 import { group,mesh,workshop,lights,paint,basic,random,tau } from './art.mjs';
+import { beacon } from './beacon.mjs';
 import { aerostats } from './aerial.mjs';
-import { polar,spokes,projects,pierAngle,coveAngle,turn,wheel } from './plan.mjs';
+import { polar,spokes,projects,pierAngle,coveAngle,west,turn,wheel } from './plan.mjs';
 
 const gold='#dfa567',metal='#234657',light='!#ffce77';
 function brassDeck() {
@@ -195,6 +196,8 @@ export function landscape(scene) {
   for(const a of spokes) bridge(scene,b,wood,a,10.56,21.42,5.55);
   bridge(scene,b,wood,0,26.68,32.4,5.55);
   bridge(scene,b,wood,pierAngle,26.68,40.3,4.45);
+  const tower=beacon(scene);
+  bridge(scene,b,wood,west,26.68,36.19,3.46,false);
   bridge(scene,b,wood,coveAngle,26.68,40.51,3.4,false);
   // The garden beds sit between the six open bridge landings.
   for(let i=0;i<12;i++) {
@@ -206,7 +209,7 @@ export function landscape(scene) {
     b.add('circle',metal,q.x,-.43,q.z,2.2,1.16,2.2);flowerbed(b,q.x,q.z,1.8,rng);
     if(i%3!==1 && i!==6 && i!==5)blossom(b,q.x,q.z,1.33,rng,i%2===0);
     const lamp=polar((i+.5)*turn,20.83);lantern(b,lamp.x,lamp.z,2.07);
-    if(i!==1&&i!==3){const post=polar((i+.5)*turn,27.15);lantern(b,post.x,post.z,2.6);}
+    if(i!==1&&i!==3&&i!==8){const post=polar((i+.5)*turn,27.15);lantern(b,post.x,post.z,2.6);}
   }
   for(const p of projects) {
     b.add('circle',metal,p.x,-.5,p.z,6,1,6);
@@ -267,7 +270,7 @@ export function landscape(scene) {
       }
       for(const m of leaves)m.instanceColor.needsUpdate=true;
     }
-    village(s);flies.visible=s.day<.7;flies.rotation.y=t*.016;flies.position.y=.32*Math.sin(t*.7);
+    tower(t);village(s);flies.visible=s.day<.7;flies.rotation.y=t*.016;flies.position.y=.32*Math.sin(t*.7);
     balloons.forEach(({g,y},i)=>{g.position.y=y+Math.sin(t*.25+i)*.88;g.rotation.y=t*.06;});};
 }
 

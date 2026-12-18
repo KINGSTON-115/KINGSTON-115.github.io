@@ -161,7 +161,7 @@ function station(scene,b,id){
   b.add('box','#101422',portal+dir*31,3,0,1,9,8);
   b.add('leaf',night?'#1c3146':'#296960',portal+dir*10,11.5,0,10.3,4.67,14);
 }
-function locomotive(b){
+export function locomotive(b){
   // A pilot, brass-banded boiler, steam dome, driving wheels and connecting rods.
   const nose=15;
   b.add('box',iron,10,1.05,0,10.14,.45,3.08);
@@ -184,7 +184,7 @@ function locomotive(b){
   }
   for(const [x,y,r,h,col] of [[10.15,3.18,.54,.7,trim],[13.54,3.64,.37,1.61,iron],[13.54,4.4,.53,.2,gold],[13.54,4.64,.6,.31,iron]])b.add('post',col,x,y,0,r,h,r);
 }
-function carriage(b,x){
+export function carriage(b,x){
   b.add('box',wood,x,1.034,0,10.21,.25,3.83);
   b.add('box',iron,x,4.57,0,10.92,.18,4.05);
   for(const k of sides){

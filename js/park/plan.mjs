@@ -19,6 +19,8 @@ export const exhibits = [plaza,...projects];
 // Cut a bay between the two eastern stages for the observation wheel.
 export const pierAngle = 1.5*turn;
 export const wheel = {id:'wheel',...polar(pierAngle,40),angle:pierAngle};
+export const west=8.5*turn;
+export const studio={id:'studio',...polar(west,42),angle:west};
 export const coveAngle=3.5*turn;
 export const lakeside={id:'lakeside',x:40.8,z:10.8,angle:coveAngle};
 export const destinations = [entrance,plaza,...projects,gallery,wheel];
@@ -34,6 +36,7 @@ export const photos = hanging.map(([stem],index)=>{
     angle:n<0?side*Math.PI/2:0};
 });
 export function arrival(site) {
+  if(site===studio)return {...polar(west,33.14),angle:west,pitch:.306};
   if(site===lakeside)return {...polar(coveAngle,39.5),angle:coveAngle,pitch:-.17};
   if(site===entrance || site===gallery) return {...site,z:site.z+(site===gallery?4:0),pitch:.06};
   const offset=polar(site.angle,site===plaza?8:site===wheel?10.2:5.8);
@@ -55,6 +58,7 @@ export function walkable(x,z) {
   if(r<10.65 || (r>21.52 && r<26.7)) return true;
   if(r<22 && spokes.some(a=>onSpoke(x,z,a,2.28,10,22))) return true;
   if(onSpoke(x,z,0,2.28,26,32.1) || onSpoke(x,z,pierAngle,1.72,23,38.7)) return true;
+  if(onSpoke(x,z,west,1.33,26,37.4))return true;
   if(x>25 && z>4){
     if(onSpoke(x,z,coveAngle,1.29,26,40.5))return true;
     if(x>=38.75&&x<=42.86&&z>=9.28&&z<=12.45)
@@ -77,6 +81,7 @@ export function advance(p, dx,dz,canWalk=walkable) {
 export const inGallery = p=>p.z< -31 && Math.abs(p.x)<7;
 export function nearby(p) {
   const inside=inGallery(p);
+  if(!inside&&distance(p,studio)<9.2)return studio;
   if(!inside&&distance(p,lakeside)<6.2)return lakeside;
   let best,score=Infinity;
   for(const site of inside?photos:[...exhibits,wheel]) {

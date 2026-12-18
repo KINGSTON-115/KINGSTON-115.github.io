@@ -1,3 +1,4 @@
+import {aboard} from './tideway.mjs';
 import {survey} from './phenology.mjs';
 import {onFilm} from '../exhibition.mjs';
 // Procedural Foley. Use the already unlocked soundtrack context; no samples,
@@ -24,6 +25,16 @@ function instruments(ctx){
     const src=ctx.createBufferSource();src.buffer=noise;src.connect(foot.filter);
     foot.gain.setValueAtTime(hard ? .38 : .23,now);foot.gain.exponentialRampToValueAtTime(.0001,now+.145);
     src.start(now,Math.random()*2);src.stop(now+.16);
+  }
+  // A pair of axles crossing one rail joint. The spacing follows the train,
+  // rather than a looping audio sample, so the pulse slows on approach.
+  function joint(){
+    for(const [delay,freq,pan] of [[0,245,.37],[.119,360,-.27]]){
+      const at=ctx.currentTime+delay,hit=pipe(freq,pan),src=ctx.createBufferSource();
+      src.buffer=noise;src.connect(hit.filter);hit.filter.Q.value=2;
+      hit.gain.setValueAtTime(.27,at);hit.gain.exponentialRampToValueAtTime(.0001,at+.163);
+      src.start(at,Math.random()*2);src.stop(at+.17);
+    }
   }
   function bell(hz,pan){
     const at=ctx.currentTime;
@@ -60,11 +71,11 @@ function instruments(ctx){
       }
     }
   }
-  return {wind,rain,water,motor,engine,step,bell,warble,song,master:bus.gain};
+  return {wind,rain,water,motor,engine,step,bell,joint,warble,song,master:bus.gain};
 }
 export function soundscape(){
   let ctx,fx,last=-1,phase,stepAt=0,bellAt=0,failed=false,muted=false;
-  let lastCall,reply,birdAt=0,paw,kick,heard,whale;
+  let lastCall,reply,birdAt=0,paw,kick,heard,whale,clicked,blossom,chord,rail;
   return (state,p,mode,stride,t)=>{
     if(failed)return;
     const audio=state.music?.();
@@ -113,6 +124,26 @@ export function soundscape(){
           if(paw.index===2)fx.step(true);
         }
       }
+      if(playing&&state.harbor&&aboard(state.harbor)){
+        const sleeper=Math.floor((97+p.x)/4.9);
+        if(sleeper!==rail){rail=sleeper;fx.joint();}
+      }
+      const note=state.harbor?.tone;
+      if(playing&&note&&note!==chord){
+        chord=note;const f=[329.63,493.88,659.25][note.i];
+        fx.bell(f,note.i===1?.42:-.42);fx.bell(f*.5,.13);
+        if(state.harbor.notes.length===2)fx.warble(.41);
+      }
+      if(playing&&state.study){
+        const room=state.study,stamp=Math.max(room.turn,room.run??0,room.flipped,room.change);
+        if(room.focus&&clicked!==stamp){
+          clicked=stamp;fx.bell(room.focus.key==='bench'?392:room.focus.key==='catalog'?523.25:659.25,.16);
+        }
+        if(room.revealed!=null){
+          const k=Math.floor((t-room.revealed)/.73);
+          if(k<6&&blossom!==k){blossom=k;fx.bell([392,493.88,587.33,783.99,987.77,1174.66][k],(k-3)*.21);}
+        }
+      }
       const bench=phase==='lake'&&playing;
       if(bench){
         if(eye.call!==lastCall){
@@ -124,7 +155,7 @@ export function soundscape(){
       if(park&&outside&&state.sky.hour>5&&state.sky.hour<11&&now>birdAt&&state.sky.rain<.1){
         fx.warble(.68*Math.cos(now*.4));birdAt=now+5+Math.random()*6;
       }
-      const pier=!!onFilm(p.realm);
+      const pier=!!onFilm(p.realm)||p.realm==='rouge';
       const waves=outside&&(park||pier||v||['jade','bian','garden','fuji','snow'].includes(p.realm));
       const angle=Math.atan2(-eye.x,eye.z)-eye.angle;
       set(fx.water.gain,waves?(.047+.021*Math.cos(now*1.42))*(v?(v.count>=4?2.15:.41):pier?2.5:p.sailing||bench ? 2 : state.drone ? .18 : 1):0);
@@ -141,7 +172,7 @@ export function soundscape(){
       set(fx.motor.pan,pan);
       set(fx.motor.gain,drive ? .059 : playing&&state.drone ? .021 : hum);
       set(fx.engine.frequency,drive?57+4*state.contest.speed:v?.count<4?144+speed*5:hum?85+speed*15:149);
-      if(playing&&!p.air&&!p.sailing&&!state.drone&&stride>stepAt+1.65){fx.step(!p.realm||pier||p.realm==='arles');stepAt=stride;}
+      if(playing&&!p.air&&!p.sailing&&!state.drone&&stride>stepAt+1.65){fx.step(!p.realm||pier||p.realm==='arles'||state.study);stepAt=stride;}
       if(playing&&!indoor&&park&&now>bellAt&&Math.hypot(eye.x-28,eye.z+28)<19){
         fx.bell(587.33,Math.sin(Math.atan2(28-eye.x,eye.z+28)-eye.angle));bellAt=now+13;
       }

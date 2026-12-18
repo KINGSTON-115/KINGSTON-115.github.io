@@ -49,6 +49,10 @@ export function buildWorld(canvas,state,t) {
   resize();window.addEventListener('resize',resize);
   return {
     pickLily:(u,v)=>pickLily(camera,u,v),
+    doorSeam({x,z,angle}){
+      const q=new T.Vector3(x-4.06*Math.sin(angle),1.52,z+4.06*Math.cos(angle)).project(camera);
+      return q.z<1&&q.z>0&&Math.abs(q.y)<.86?50+50*q.x:null;
+    },
     // A short dissolve on boarding uses the actual view the player left.
     // Capture once, not every frame; a second WebGL context is unnecessary.
     imprint(sheet){

@@ -1,4 +1,4 @@
-import { wheel } from './plan.mjs';
+import { wheel,studio } from './plan.mjs';
 
 // These positions belong to the park, not to the visitor's walking pose.
 export const aerostats=[[-30,12,-19,2.6],[-18,16,-32,1.8],[17,11,31,2.1],[33,17,4,1.45],[4,16,-33,1.2]];
@@ -20,7 +20,7 @@ export function floor(x,z){
   for(const [bx,by,bz,r] of aerostats){
     min=Math.max(min,by+1.35*r+2-1.7*Math.max(0,Math.hypot(x-bx,z-bz)-r-.6));
   }
-  return min;
+  return Math.max(min,13.2-1.6*Math.max(0,Math.hypot(x-studio.x,z-studio.z)-1.4));
 }
 export function fly(p,dt,right,forward,up){
   const k=11/Math.max(1,Math.hypot(right,forward)),s=Math.sin(p.angle),c=Math.cos(p.angle);

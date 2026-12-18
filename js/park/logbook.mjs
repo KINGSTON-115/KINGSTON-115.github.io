@@ -10,8 +10,8 @@ export function instruments(v,p){
   const [needle,text,detail]=$('#wayfinder').children;
   needle.hidden=!goal||!!v.change||!!v.scan;
   if(goal)needle.style.transform=`rotate(${bearing(p,goal)-p.angle-Math.PI/2}rad)`;
-  const complete=v.breach&&v.age-v.whale.start>10;
-  write(text,word(complete?'printChart':v.change?'handover':v.scan?'sounding':goal?.key??'cetacean'));
+  const since=v.breach?v.age-v.whale.start:0;
+  write(text,word(since>13?'printChart':since>8&&v.pin?v.pin:v.change?'handover':v.scan?'sounding':goal?.key??'cetacean'));
   const dy=goal?Math.round(goal.y-v.y):0;
   const info=goal?`${Math.round(range(p,goal))} m${v.count<3&&Math.abs(dy)>1?'　'+(dy>0?'↑':'↓')+Math.abs(dy)+' m':''}`:'';
   write(detail,v.scan?`${Math.round(v.scan*100)}%`:v.change?'':info);
@@ -43,16 +43,16 @@ export function chart(c,v,ring,large){
     if(large){c.fillStyle='#091d2a';c.font='bold 3.3px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,x,z+.13);}
   }
 }
-export function logbook(v,list,restart,leave){
+export function logbook(v,list,restart,leave,visit){
   window.siteI18n.setText($('.map-copy h2'),'game.voyage');
-  window.siteI18n.setText($('.map-copy p'),'game.pilotHelp');
+  window.siteI18n.setText($('.map-copy p'),'game.'+(v.pin??'pilotHelp'));
   for(const [i,m] of course.entries()){
     const row=document.createElement('div'),hit=i<v.count,sample=v.samples[i-4];
     row.className='seal'+(hit?' found':'');row.textContent=`${hit?'✦':i+1}　${word(m.key)}`;
     if(sample){const read=document.createElement('small');read.textContent=readings(sample);row.append(read);}
     list.append(row);
   }
-  for(const [label,cb] of [['sailAgain',restart],['homePark',leave]]){
+  for(const [label,cb] of [...(v.breach&&!v.studio?[['studioLink',visit]]:[]),['sailAgain',restart],[v.studio?'studioLink':'homePark',leave]]){
     const btn=document.createElement('button');btn.textContent=word(label)+' ↗';btn.onclick=cb;list.append(btn);
   }
 }

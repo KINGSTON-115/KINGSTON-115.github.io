@@ -4,6 +4,8 @@ import { regions } from './regions.mjs';
 
 // Small line engravings for the postmarks, in a 120-unit circle.
 const plates={
+  rouge:'M-37 7H36M-21 6A21 21 0 0 1 21 6M0 -24V-38M-23 -18L-32 -28M23 -18L32 -28M-36 20Q-25 13 -15 20T5 20T25 20L37 18M-20 31Q-10 25 1 31T20 31',
+  studio:'M-29 28H29M-17 27L-12 -6H12L17 27M-19 -6H19M-11 -6V-24H11V-6M-16 -24L0 -37L16 -24M0 28V12M-36 -21L-20 -16L-36 -11M36 -21L20 -16L36 -11',
   voyage:'M-38 -5L-23 -18L-9 -19L9 -16L13 3L31 0L32 -20L9 -16M-39 19Q-29 13 -19 19T1 19T21 19T41 19M-22 29Q-12 23 -2 29T18 29',
   cat:'M-31 -5L-30 -31L-10 -18Q0 -22 10 -18L30 -31L31 -5C44 36 -44 36 -31 -5ZM-15 0Q-10 -6 -6 0M6 0Q10 -6 15 0M-3 6L0 9L3 6ZM-21 5L-39 2M-21 10L-39 14M21 5L39 2M21 10L39 14',
   lakeside:'M-40 13Q-32 7 -19 13T3 13T26 13T40 13M-27 23Q-18 17 -5 23T24 23M-19 4A19 19 0 1 1 19 4M0 -38V-30M-31 -30L-25 -23M31 -30L25 -23M-40 -9H-30M30 -9H40M-12 32H11',
@@ -41,7 +43,7 @@ export function postcard(frame,id,title,count){
   c.fillText(title,57,y+99,940);
   const date=new Date(),two=n=>String(n).padStart(2,'0');
   c.fillStyle='#846644';c.font='26px "JetBrains Mono", monospace';
-  const serial=onFilm(id)?`F0${coastRoll.indexOf(onFilm(id))+1}`:id==='voyage'?'BAY':id==='cat'?'PAW':id==='flight'?'AIR':id==='lakeside'?'LAKE':two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
+  const serial=onFilm(id)?`F0${coastRoll.indexOf(onFilm(id))+1}`:id==='studio'?'XI':id==='voyage'?'BAY':id==='cat'?'PAW':id==='flight'?'AIR':id==='lakeside'?'LAKE':two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
   c.fillText(`L U M E N   P A R K    /    ${serial}    ·    ${stamp}`,60,y+153,910);
   const total=id==='voyage'?7:id==='park'||id==='lakeside'?10:3;
   c.translate(1190,y+106);c.strokeStyle='#a58351';c.lineWidth=2;
@@ -71,7 +73,7 @@ export function exposure(source){
   return strip;
 }
 export function ticket(frames,t,film=false){
-  const coast=film==='coast';
+  const coast=film==='coast',bells=film==='bells';
   const paper=document.createElement('canvas');paper.width=2160;paper.height=1000;
   const c=paper.getContext('2d'),gold='#e8bb77',navy='#112e37',ink='#244246';
   const text=(s,x,y,size,color,serif=false,max=1600)=>{
@@ -87,22 +89,22 @@ export function ticket(frames,t,film=false){
     c.strokeStyle='#d9b67d36';c.stroke();
   }
   c.restore();
-  text(t(coast?'game.afterlight':film?'game.triptych':'game.express'),92,149,78,'#fff2ce',true,730);
-  text(coast?'C H A R L E S    /    A F T E R L I G H T':film?'L U M E N    P A R K    /    A E R I A L    F I L M':'L U M E N    P A R K    /    T H R O U G H    T I C K E T',940,119,24,gold);
-  text(coast?'Nº  0 3':film?'Nº  0 5':'Nº  0 1',1824,126,40,'#ffda90',true);
+  text(t(bells?'game.dawnAlbum':coast?'game.afterlight':film?'game.triptych':'game.express'),92,149,78,'#fff2ce',true,730);
+  text(bells?'L U M E N   /   M O R N I N G   B E L L S':coast?'C H A R L E S    /    A F T E R L I G H T':film?'L U M E N    P A R K    /    A E R I A L    F I L M':'L U M E N    P A R K    /    T H R O U G H    T I C K E T',940,119,24,gold);
+  text(bells?'Nº  0 9':coast?'Nº  0 3':film?'Nº  0 5':'Nº  0 1',1824,126,40,'#ffda90',true);
   const route=film?[0,1,2]:['train','river','ascent'];
   for(const [i,leg] of route.entries()){
     const x=95+i*675;
     c.strokeStyle=gold;c.strokeRect(x-7,204,634,454);c.drawImage(film?frames[i].print:frames[leg],x,211);
     c.fillStyle=navy;c.fillRect(x+17,227,79,49);text(`0${i+1}`,x+35,264,31,gold);
-    c.save();c.translate(x+54,704);c.fillStyle='#f6efd9';c.beginPath();c.arc(0,0,75,0,Math.PI*2);c.fill();postmark(c,coast?coastRoll[i].id:film?'flight':regions[i]);c.restore();
+    c.save();c.translate(x+54,704);c.fillStyle='#f6efd9';c.beginPath();c.arc(0,0,75,0,Math.PI*2);c.fill();postmark(c,bells?'rouge':coast?coastRoll[i].id:film?'flight':regions[i]);c.restore();
     text(coast?t('photograph.'+coastRoll[i].stem):film?frames[i].label:t('game.'+['rideTrain','rideRiver','rideAscent'][i]),x+192,710,32,'#ffe6b4',true,423);
     if(i<2){c.setLineDash([6,12]);c.strokeStyle='#c39a6880';c.beginPath();c.moveTo(x+648,190);c.lineTo(x+648,938);c.stroke();c.setLineDash([]);}
   }
   const now=new Date(),two=n=>String(n).padStart(2,'0');
   text(`${now.getFullYear()} . ${two(now.getMonth()+1)} . ${two(now.getDate())}`,93,868,39,ink);
-  text(coast?'D A T E    /    3 5   M M':film?'D A T E    /    L P – 0 5':'D A T E    /    L P – 0 1',96,923,21,'#87603d');
-  text(t(coast?'game.gallery':film?'game.flightLink':'game.itinerary'),808,874,34,ink,true,590);
+  text(bells?'D A T E    /    L P – 0 9':coast?'D A T E    /    3 5   M M':film?'D A T E    /    L P – 0 5':'D A T E    /    L P – 0 1',96,923,21,'#87603d');
+  text(t(bells?'game.rouge':coast?'game.gallery':film?'game.flightLink':'game.itinerary'),808,874,34,ink,true,590);
   text(film?'C O N T A C T    P R I N T':'R O U N D    T R I P',809,923,21,'#87603d');
   c.translate(1640,799);c.scale(1.59,1.59);c.strokeStyle=ink;c.lineCap='round';signature(c);
   return paper.toDataURL('image/jpeg',.94);

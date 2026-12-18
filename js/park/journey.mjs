@@ -1,5 +1,7 @@
 import * as T from 'three';
 import { group,workshop,mesh,random,lights } from './art.mjs';
+import { daybreak } from './daybreak.mjs';
+import { atelier } from './atelier.mjs';
 import { voyage } from './voyage.mjs';
 import { afternoonWalk } from './afternoon.mjs';
 import { riverSnow } from './river-snow.mjs';
@@ -84,10 +86,11 @@ function release(scene){
 }
 export function journey(id){
   const scene=new T.Scene(),jade=id==='jade',night=id==='night';
-  if(id==='voyage'){
-    const draw=voyage(scene);
+  if(id==='voyage'||id==='rouge'){
+    const draw=id==='rouge'?daybreak(scene):voyage(scene);
     return {id,scene,draw,dispose(){draw.dispose();release(scene);}};
   }
+  if(id==='studio')return {id,scene,dispose:()=>release(scene),draw:atelier(scene)};
   if(id==='cat')return {id,scene,dispose:()=>release(scene),draw:afternoonWalk(scene)};
   const film=onFilm(id);
   if(film)return {id,scene,dispose:()=>release(scene),draw:afterlight(scene,film)};
