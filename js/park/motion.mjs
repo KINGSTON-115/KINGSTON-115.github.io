@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { pickLily } from './impressions.mjs';
 import { journey,lanterns } from './journey.mjs';
 import { skyLantern } from './sky-lantern.mjs';
 import { landscape,ferris } from './scenery.mjs';
@@ -43,6 +44,7 @@ export function buildWorld(canvas,state,t) {
   }
   resize();window.addEventListener('resize',resize);
   return {
+    pickLily:(u,v)=>pickLily(camera,u,v),
     // A short dissolve on boarding uses the actual view the player left.
     // Capture once, not every frame; a second WebGL context is unnecessary.
     imprint(sheet){
@@ -63,11 +65,14 @@ export function buildWorld(canvas,state,t) {
     },
     lowerQuality(){if(quality>.65){quality-=.18;resize();}},
     draw(p,mode,time,dt,ride,bob,reduced) {
-      if(painting && painting.id!==p.realm){painting.dispose();painting=null;}
-      if(p.realm){
+      const realm=state.contest?.id==='orbit'?'orbit':p.realm;
+      const far=realm==='orbit'?410:235;
+      if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}
+      if(painting && painting.id!==realm){painting.dispose();painting=null;}
+      if(realm){
         lift=focus=0;
         if(camera.view?.enabled)camera.clearViewOffset();
-        painting??=journey(p.realm);
+        painting??=journey(realm);
         return painting.draw(renderer,camera,p,state,time,dt,bob,reduced);
       }
       const portrait=camera.aspect<1,opening=mode==='intro',card=mode==='card';

@@ -1,5 +1,5 @@
 import { projects,plaza,entrance,gallery,wheel,destinations,spokes,polar } from './plan.mjs';
-import { marks,stampKey,doors,channel,crossings,buildings,width } from './regions.mjs';
+import { marks,stampKey,doors,channel,crossings,buildings,width,wheatPath } from './regions.mjs';
 import { trail,mapScale } from './course.mjs';
 import { departures } from './line.mjs';
 import { simulateResponse,initialKd } from '../pid-response.mjs';
@@ -40,8 +40,10 @@ export function mapGuide(player,found,travel,visited,enter) {
         c.fillStyle='#56877835';c.fillRect(-51,-66,102,132);
         c.fillStyle='#ffc27d77';
         for(const {x,z,w,d} of buildings[id])c.fillRect(x-w/2,z-d/2,w,d);
-        c.strokeStyle=id==='night'?'#b7934f':'#31808d';c.lineWidth=id==='night'?4:width(id)*2;
-        c.beginPath();for(let z=-66;z<=66;z++)c.lineTo(id==='night'?Math.sin(z*.21)*2:channel(id,z),z);c.stroke();
+        const path=id==='night'||id==='gold';
+        c.strokeStyle=path?'#b7934f':'#31808d';c.lineWidth=path?4:width(id)*2;
+        c.beginPath();for(let z=-66;z<=66;z++)c.lineTo(id==='night'?Math.sin(z*.21)*2:id==='gold'?wheatPath(z):channel(id,z),z);c.stroke();
+        if(id==='gold')for(const side of [-1,1])line({x:side*51,z:-58},{x:0,z:10});
         c.strokeStyle='#d8a774';c.lineWidth=4;
         for(const z of crossings[id])line({x:channel(id,z)+13,z},{x:channel(id,z)-13,z});
         c.restore();
@@ -104,14 +106,16 @@ export function mapGuide(player,found,travel,visited,enter) {
 }
 
 let audio,release;
+export function chime(i,context){
+  const osc=context.createOscillator(),gain=context.createGain(),now=context.currentTime;
+  osc.type='triangle';osc.frequency.value=261.626*2**([0,2,4,5,7,9,11][i]/12);
+  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.21,now+.013);gain.gain.exponentialRampToValueAtTime(.0001,now+1.12);
+  osc.connect(gain).connect(context.destination);osc.start();osc.stop(now+1.14);
+}
 function play(i,state){
   const Audio=window.AudioContext||window.webkitAudioContext;
-  if(Audio) {
-    audio??=new Audio();audio.resume().catch(()=>{});
-    const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
-    osc.type='triangle';osc.frequency.value=261.626*2**([0,2,4,5,7,9,11][i]/12);
-    gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.21,now+.013);gain.gain.exponentialRampToValueAtTime(.0001,now+1.12);
-    osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+1.14);
+  if(Audio){
+    audio??=new Audio();audio.resume().catch(()=>{});chime(i,audio);
   }
   clearTimeout(release);state.key=i;
   const buttons=[...document.querySelectorAll('#toy button')];
@@ -119,7 +123,7 @@ function play(i,state){
   release=setTimeout(()=>{state.key=null;buttons[i]?.classList.remove('on');},260);
 }
 const toggles={hero:['race','race','fold'],pcb:['spread','spread','join'],clock:['dusk','dusk','nightfall'],drone:['fly','launch','land'],laser:['fast','scan','slow']};
-export function guideCard(site,state,now,enter) {
+export function guideCard(site,state,now,enter,race) {
   const toy=$('#toy');toy.replaceChildren();
   $('#card small').textContent=site.number?`✦  ${site.number}  /  10  ·  ${t('game.stars')}`:'∞  /  LUMEN PARK';
   $('#card h2').textContent=name(site);$('#card p').textContent=t(site.summary??'game.heroText');
@@ -154,5 +158,6 @@ export function guideCard(site,state,now,enter) {
     add('label',t('game.pianoPlay'));
     Array.from('CDEFGAB',(letter,i)=>button(letter,()=>play(i,state),'ivory'));
   }
+  if(id==='hero')button('∞　'+t('game.orbit')+' ↗',race,'journey-link');
   if(doors[id])button(`${t('game.enterPainting')} · ${t('game.'+doors[id])} ↗`,()=>enter(doors[id]),'journey-link');
 }

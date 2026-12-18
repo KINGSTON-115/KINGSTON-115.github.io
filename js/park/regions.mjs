@@ -1,22 +1,28 @@
 import {trail,stages,legSize,fujiStart,padAt} from './course.mjs';
 
 // The map, camera and renderer share the same surveyed banks and arch profiles.
-export const regions=['night','jade','bian','fuji'];
-export const doors={clock:'night',ship:'jade',culture:'bian',drone:'fuji'};
+export const regions=['night','jade','bian','fuji','garden','gold'];
+export const doors={clock:'night',ship:'jade',culture:'bian',drone:'fuji',piano:'garden',web:'gold'};
 export const starts={
+  garden:{x:-9.95,z:21,angle:.54,pitch:-.027},
+  gold:{x:0,z:34,angle:0,pitch:.035},
   fuji:fujiStart,
   night:{x:0,z:35,angle:.02,pitch:.105},
   jade:{x:-7.8,z:30,angle:.26,pitch:.11},
   bian:{x:-12,z:23,angle:.46,pitch:.09},
 };
 export const stallsAt=[-59,-36,-24,-13,12,24,36,59];
-export const crossings={night:[],jade:[-47,-8,43],bian:[-47,0,47]};
+export const crossings={garden:[-42,0,43],gold:[],night:[],jade:[-47,-8,43],bian:[-47,0,47]};
 export const channel=(id,z)=>id==='jade'?5*Math.sin(z*.081)+2.5*Math.cos(z*.115):0;
 export const width=id=>id==='jade'?7:9;
 export const span=id=>id==='jade'?12:15;
 export const rise=(id,dx)=>Math.max(0,1-(dx/span(id))**2)*(id==='jade'?3.2:4.15);
 
+export const wheatPath=z=>2.25*Math.sin(z*.135);
+export const wheatHill=(x,z)=>.86*Math.sin(x*.12+z*.062)+.58*Math.cos(z*.17)+.67*Math.sin(x*.08-z*.084);
 export const marks={
+  garden:[[0,0,'arch'],[13,-30,'iris'],[-13,43,'wisteria']],
+  gold:[[1,9,'fork'],[-21,-25,'cypress'],[27,29,'poppy']],
   fuji:stages.map((label,i)=>{const {x,z}=trail[(i+1)*legSize];return [x,z,label];}),
   night:[[-5,10,'field'],[14,-19,'steeple'],[-35,-46,'windmill']],
   jade:[[-15,5,'pines'],[18,-24,'temple'],[5,-47,'ferry']],
@@ -24,6 +30,7 @@ export const marks={
 };
 export const stampKey=(id,i)=>`${id}.${i}`;
 export function floorAt(id,x,z){
+  if(id==='gold')return wheatHill(x,z);
   if(id==='fuji')return padAt(x,z)?.y??-Infinity;
   if(id==='night') return hill(x,z);
   // The landing leads directly onto the 22 treads of the eastern staircase.
@@ -38,7 +45,7 @@ export function hill(x,z){
   return ground+(6.85-ground)*blend*blend*(3-2*blend)-Math.min(1.5,Math.max(0,z-51)*1.13);
 }
 // Positions are shared with collision detection, not estimated from screenshots.
-export const buildings={night:[],jade:[],bian:[]};
+export const buildings={night:[],jade:[],bian:[],garden:[],gold:[]};
 for(const side of [-1,1]){
   for(let i=0;i<6;i++)for(let j=0;j<3;j++){
     const x=side*(10+j*14+2.6*Math.cos(i*4+j*2)),z=9-i*12+j*1.6+Math.cos(i*j+side)*2.2;
@@ -54,7 +61,7 @@ for(const [x,z,floors] of [[24,-20,5],[-28,9,2],[-19,-49,3],[32,38,2]])buildings
 export function allowed(id,x,z,air=false){
   if(id==='fuji')return !!padAt(x,z);
   if(Math.abs(x)>51||Math.abs(z)>66)return false;
-  if(air&&id==='night')return true;
+  if(id==='gold'||(air&&id==='night'))return true;
   if(id==='night'&&z>51.25)return false;
   if(id==='jade'&&z>=47.25){
     const dx=Math.abs(x-17);

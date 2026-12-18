@@ -158,4 +158,6 @@ export function setupSoundtrack(getScene, createBand=ensemble) {
   window.addEventListener('storage',event=>{ if (event.key===muteKey || event.key===null) restore(); });
   sync();
   restore();
+  // Interactive cues may borrow the unlocked clock, but never bypass mute.
+  return ()=>timer ? context : null;
 }

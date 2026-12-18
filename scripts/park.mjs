@@ -44,7 +44,8 @@ export function parkPage(){return `<!DOCTYPE html>
     <p data-i18n="game.lead"></p>
     <div class="actions"><button class="primary" id="enter" disabled>${text('loading')}${icon('right')}</button>
     <button class="glass" id="open-map">${icon('map')}${text('map')}</button></div>
-    <button class="journey-link" id="open-journeys">${icon('star')}${text('journeys')}${icon('right')}</button>
+    <div class="excursions"><button class="journey-link" id="open-journeys">${icon('star')}${text('journeys')}${icon('right')}</button>
+      <button class="journey-link" data-race><b>∞</b>${text('orbit')}${icon('right')}</button></div>
   </main>
   <footer id="hints"><div class="desktop"><kbd>W A S D</kbd>${text('keys')}<kbd data-i18n="game.mouse"></kbd>${text('look')}<kbd>Space</kbd>${text('jump')}<kbd>Shift</kbd>${text('run')}<kbd>E</kbd>${text('use')}<kbd>M</kbd>${text('map')}<kbd>Esc</kbd>${text('pause')}</div>
     <span class="touch" data-i18n="game.touch"></span><a href="index.html">${icon('left')}<span data-i18n="common.home"></span></a></footer>
@@ -57,6 +58,13 @@ export function parkPage(){return `<!DOCTYPE html>
     <div class="touch" id="swipe">‹　${text('swipe')}　›</div>
     <button id="use" class="glass" hidden><kbd>E</kbd><span></span>${icon('right')}</button>
   </div>
+  <section id="challenge" hidden>
+    <div class="scorebar"><b></b><span></span><em></em><i></i></div>
+    <div class="match-actions">${musicButton}${button('pause','hold','pause')}${button('quit','leave','close')}</div>
+    <div id="notes">${[1,2,3,4].map(n=>`<button type="button">${n}</button>`).join('')}</div>
+    <button id="boost" class="round" data-i18n-aria-label="game.boost" aria-label="">ϟ</button>
+    <div id="brief"><small></small><h2></h2><p></p><strong></strong><button class="primary" id="go"></button></div>
+  </section>
   <div id="toast" role="status" hidden></div>
   <section id="atlas" class="overlay" hidden>
     <div class="map-frame"><div class="map-sheet">
@@ -66,11 +74,12 @@ export function parkPage(){return `<!DOCTYPE html>
     </div>
   </section>
   <section id="journeys" class="overlay" hidden>
-    <div class="book"><small>CHARLES　/　ATLAS　✦　01 — 04</small><h2 data-i18n="game.journeys"></h2>
-      ${button('close','journeys-close','close')}
-      <div class="leaves">${['night','jade','bian','fuji'].map((id,i)=>`<button data-painting="${id}"><small>0${i+1}　/　${['STARRY NIGHT','SHAN SHUI','BIAN RIVER','FUJI'][i]}</small><strong data-i18n="game.${id}"></strong>${text(id+'Info')}${icon('right')}</button>`).join('')}</div>
+    <div class="book"><div class="book-head"><small>CHARLES　/　ATLAS　✦　01 — 06</small><h2 data-i18n="game.journeys"></h2>
+      ${button('close','journeys-close','close')}</div>
+      <div class="leaves">${['night','jade','bian','fuji','garden','gold'].map((id,i)=>`<button data-painting="${id}"><small>0${i+1}　/　${['STARRY NIGHT','SHAN SHUI','BIAN RIVER','FUJI','WATER LILIES','WHEATFIELD'][i]}</small><strong data-i18n="game.${id}"></strong>${text(id+'Info')}${icon('right')}</button>`).join('')}</div>
       <div class="book-foot">
         <button id="ticket"><b>✦　LP 01</b><span>${text('express')}<small data-i18n="game.itinerary"></small></span>${icon('right')}</button>
+        <button class="journey-link" data-race><b>∞</b>${text('orbit')}${icon('right')}</button>
         <button id="to-park">${icon('left')}${text('homePark')}</button></div>
     </div>
   </section>

@@ -1,5 +1,7 @@
 import * as T from 'three';
 import { group,workshop,mesh,random,lights } from './art.mjs';
+import { impression } from './impressions.mjs';
+import { orbit } from './orbit.mjs';
 import { fuji } from './fuji.mjs';
 import { railway } from './railway.mjs';
 import { skyLantern } from './sky-lantern.mjs';
@@ -53,8 +55,8 @@ function discoveries(scene,id){
     lights(stamp,[[0,0,0,4.6,'#ffdd49'],[0,0,0,1.53,'#fffa9c']]);
     return stamp;
   });
-  return (state,time)=>tokens.forEach((m,i)=>{
-    m.visible=!state.visited.has(stampKey(id,i));
+  return (state,time,show=true)=>tokens.forEach((m,i)=>{
+    m.visible=show&&!state.visited.has(stampKey(id,i));
     m.position.y=floorAt(id,m.position.x,m.position.z)+1.8+.19*Math.sin(time*1.3+i);
     m.rotation.y=time*.68;
   });
@@ -75,6 +77,11 @@ function release(scene){
 }
 export function journey(id){
   const scene=new T.Scene(),jade=id==='jade',night=id==='night';
+  if(id==='orbit'){
+    const draw=orbit(scene);
+    return {id,scene,dispose:()=>release(scene),draw:(r,c,p,state,time,dt,bob,reduced)=>draw(r,c,state,reduced)};
+  }
+  if(id==='garden'||id==='gold')return {id,scene,dispose:()=>release(scene),draw:impression(scene,id,discoveries(scene,id))};
   if(id==='fuji')return {id,scene,dispose:()=>release(scene),draw:fuji(scene)};
   scene.fog=new T.FogExp2(jade?0xc6dbb6:night?0x204161:0xc77855,jade?.011:night?.012:.014);
   scene.add(new T.HemisphereLight(night?0xa5ceff:0xffe2aa,jade?0x85abab:0xad7993,night?1.52:1.95));

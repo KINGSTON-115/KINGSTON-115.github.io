@@ -78,7 +78,8 @@ test('autoplay waits for real audio, respects mute across pages and resumes only
   const pressed = value=>assert.ok(buttons.every(button=>button['aria-pressed']===String(value)));
   const interact = ()=>doc.dispatchEvent(new Event('keydown'));
   const visibility = hidden=>{ doc.hidden=hidden; doc.dispatchEvent(new Event('visibilitychange')); };
-  setupSoundtrack(()=>'opening',()=>band);
+  const music=setupSoundtrack(()=>'opening',()=>band);
+  assert.equal(music(),null);
   assert.equal(contexts,1);
   pressed(false);
   assert.equal(phrases,0);
@@ -90,6 +91,7 @@ test('autoplay waits for real audio, respects mute across pages and resumes only
   pressed(true);
   buttons[0].dispatchEvent(new Event('click'));
   assert.equal(saved,'true');
+  assert.equal(music(),null);
   visibility(true);
   visibility(false);
   interact();
@@ -97,6 +99,7 @@ test('autoplay waits for real audio, respects mute across pages and resumes only
   buttons[1].dispatchEvent(new Event('click'));
   pressed(true);
   assert.equal(saved,'false');
+  assert.ok(music() instanceof Context);
   assert.equal(phrases,1);
   assert.equal(contexts,1);
 });

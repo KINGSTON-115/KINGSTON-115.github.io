@@ -5,7 +5,7 @@ import {messages} from '../js/locales.mjs';
 import {advance,projects} from '../js/park/plan.mjs';
 import {allowed,buildings,channel,crossings,cruise,dock,doors,floorAt,marks,regions,span,starts,width} from '../js/park/regions.mjs';
 
-test('four project portals lead to distinct illustrated worlds with translated signposts',async()=>{
+test('six project portals lead to distinct illustrated worlds with translated signposts',async()=>{
   assert.deepEqual(Object.values(doors),regions);
   for(const [project,id] of Object.entries(doors)){
     assert.ok(projects.some(p=>p.id===project));

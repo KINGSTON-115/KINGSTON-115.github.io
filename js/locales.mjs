@@ -41,7 +41,7 @@ export const messages = {
   'home.mobileContact': ['06 / 联系我', '06 / Contact'],
   'home.parkBadge': ['项目广场', 'Project Plaza'],
   'home.parkName': ['浮光乐园', 'Lumen Park'],
-  'home.parkTeaser': ['坐星夜列车，踏浪登富岳', 'Ride the train. Climb Fuji.'],
+  'home.parkTeaser': ['星环竞速，漫游六幅画', 'One race. Six paintings.'],
   'home.parkEnter': ['入园', 'Enter'],
   'home.greeting': ['你好，我是', 'Hello, I’m'],
   'home.ideas': fromEnglish('让想法', 'IDEAS'),

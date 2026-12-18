@@ -2,6 +2,7 @@ import { trail,stages,legSize,summit,wind,newStride,pushOff,releaseJump,hop,clim
 import { regions,starts,marks,stampKey,allowed,dock,cruise,floorAt } from './park/regions.mjs';
 import { atStop,stationView,departures,legs,depart,advanceTrip,arrive,mist } from './park/line.mjs';
 import { postcard,exposure,ticket } from './park/postcard.mjs';
+import { scoreboard } from './park/scoreboard.mjs';
 import { setupSoundtrack } from './soundtrack.mjs';
 import { buildWorld } from './park/motion.mjs';
 import { advance,arrival,entrance,plaza,gallery,wheel,projects,photos,nearby,inGallery } from './park/plan.mjs';
@@ -34,13 +35,16 @@ const map=mapGuide(player,found,travel,visited,enterRegion);
 function book(){
   beforeBook=mode;$('#to-park').hidden=!player.realm;show('journeys');
 }
-function enterRegion(id,start=starts[id]){
-  if(!id&&!player.realm)return;
+function placeInRegion(id,start){
   if(!player.realm && id)parkPose=player.trip?arrival(entrance):{...(returnPose||player)};
   if(ride!==null)parkPose=arrival(wheel);
   ride=null;returnPose=null;active=target=null;state.release=null;
   resetLine();
   Object.assign(player,id?start:parkPose||arrival(entrance),{realm:id,air:false,sailing:false,heading:0});
+}
+function enterRegion(id,start=starts[id]){
+  if(!id&&!player.realm)return;
+  placeInRegion(id,start);
   if(touch.matches&&!document.fullscreenElement&&beforeBook==='intro'&&mode==='journeys')fullscreen();
   $('#toast').hidden=true;
   resume();
@@ -117,6 +121,9 @@ function dissolve(){
 }
 function routeGuide(){
   const {realm,trip,x,z,angle}=player;
+  if(realm==='garden'||realm==='gold'){
+    way.hidden=true;document.body.removeAttribute('data-transit');return;
+  }
   const fuji=realm==='fuji',tour=stride.tour!=null;
   const stop=fuji&&!tour?trail[stride.index+1]:departures[realm];
   document.body.toggleAttribute('data-transit',!!trip||tour);
@@ -139,6 +146,7 @@ function routeGuide(){
   if(trip)way.style.setProperty('--distance',`${100*trip.t/legs[trip.leg].duration}%`);
 }
 function action(){
+  if(player.realm==='garden'||player.realm==='gold')return player.realm+'Play';
   if(player.trip)return 'skip';
   if(player.realm==='fuji'){
     if(stride.tour!=null)return 'flyBack';
@@ -151,6 +159,7 @@ function action(){
   return 'release';
 }
 function inkAction(){
+  if(player.realm==='garden'||player.realm==='gold'){challenge(player.realm);return;}
   if(player.realm==='fuji'){
     const what=action();if(!what)return;
     clearInput();dissolve();
@@ -276,7 +285,7 @@ function show(next) {
   if(mode==='photo')$('#photo-close').focus({preventScroll:true});
 }
 function resume() {show(ride===null?'play':'ride');lock();}
-function pause(){if(mode==='play'||mode==='ride')show('pause');}
+function pause(){if(mode==='contest')matches.pause();else if(mode==='play'||mode==='ride')show('pause');}
 function atlas(){beforeMap=mode;show('map');}
 function back() {
   if(mode==='postcard'){resume();return;}
@@ -313,7 +322,7 @@ function interact() {
     found.add(site.id);try{localStorage.setItem(key,JSON.stringify([...found]));}catch{}
     if(found.size===projects.length){state.finished=time;toast(t('game.done'));}
   }
-  guideCard(site,state,()=>time,enterRegion);show('card');
+  guideCard(site,state,()=>time,enterRegion,race);show('card');
 }
 function rotate(dx,dy,multiplier) {
   player.angle+=dx*multiplier;player.pitch=Math.max(-1.28,Math.min(1.31,player.pitch-dy*multiplier));
@@ -362,8 +371,40 @@ jump.onpointerup=jump.onpointercancel=jump.onlostpointercapture=e=>{
   if(jumpId===e.pointerId){jumpId=null;releaseJump(stride);}
 };
 jump.oncontextmenu=e=>e.preventDefault();
+let beforeContest,sharedStart=false;
+const matches=scoreboard(state,keys,axis,touch,clearInput,()=>{
+  dissolve();
+  if(['play','ride'].includes(beforeContest))resume();else show(beforeContest);
+});
+function challenge(id,fromLink=false){
+  if(coverUntil)return;
+  if(!fromLink)dissolve();
+  document.body.removeAttribute('data-transit');
+  beforeContest=mode;
+  if(fromLink&&id!=='orbit'){
+    placeInRegion(id,starts[id]);beforeContest='play';
+  }
+  show('contest');$('#hud').hidden=false;$('#toast').hidden=true;
+  // A shared link opens the briefing, not a running timer. On phones defer
+  // fullscreen until the visitor actually touches the start button.
+  sharedStart=fromLink;
+  if(!fromLink&&touch.matches&&beforeContest==='intro'&&!document.fullscreenElement)fullscreen();
+  matches.open(id);
+}
+$('#go').addEventListener('click',()=>{
+  if(sharedStart&&touch.matches&&!document.fullscreenElement)fullscreen();
+  sharedStart=false;
+});
+function race(){challenge('orbit');}
+canvas.addEventListener('click',event=>{
+  if(!state.contest?.listen||state.contest.phase!=='play')return;
+  const key=world.pickLily(event.clientX/innerWidth,event.clientY/innerHeight);
+  if(key!==-1)matches.note(key);
+});
+for(const el of document.querySelectorAll('[data-race]'))el.onclick=race;
 window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(mode==='contest'){matches.keydown(e);return;}
   if(e.code==='Escape') {if(!e.repeat)back();return;}
   if(e.target instanceof HTMLInputElement && e.target.type!=='range')return;
   if(mode==='card'&&active?.id==='piano'&&/^Digit[1-7]$/.test(e.code)&&!e.repeat)$('#toy').querySelectorAll('button')[+e.code.slice(-1)-1].click();
@@ -379,8 +420,9 @@ window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space')rele
 window.addEventListener('blur',()=>{clearInput();pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 window.addEventListener('site:languagechange',()=>{
+  if(mode==='contest')matches.render();
   if(mode==='map')map.refresh();if(mode==='photo')photo(photoIndex);
-  if(mode==='card')guideCard(active,state,()=>time,enterRegion);
+  if(mode==='card')guideCard(active,state,()=>time,enterRegion,race);
 });
 $('#enter').onclick=()=>{
   if(mode==='intro'&&touch.matches&&!document.fullscreenElement)fullscreen();resume();
@@ -452,15 +494,17 @@ let previous=0,lastHud=0,frames=0,budget=0;
 function frame(ts) {
   if(mode==='error')return;
   requestAnimationFrame(frame);
-  const still=['pause','photo','map','journeys','postcard'].includes(mode),playing=mode==='play'||mode==='ride';
+  const still=mode==='contest'?state.contest.phase==='hold':['pause','photo','map','journeys','postcard'].includes(mode);
+  const playing=mode==='play'||mode==='ride',activeFrame=playing||(mode==='contest'&&state.contest.phase==='play');
   const ms=ts-previous;
-  if(ms<(still?120:playing&&!touch.matches?0:30))return;
+  if(ms<(still?120:activeFrame&&!touch.matches?0:30))return;
   previous=ts;
   const dt=Math.min(.084,ms/1000);
   if(!still && (!reduced.matches||mode!=='intro'))time+=dt;
+  if(mode==='contest')matches.advance(dt);
   const bob=playing&&!coverUntil?move(dt):0;
   if(playing&&ts-lastHud>100){hud();lastHud=ts;}
-  if(playing){budget+=ms;if(++frames===40){if(budget/frames>49)world.lowerQuality();frames=budget=0;}}
+  if(activeFrame){budget+=ms;if(++frames===40){if(budget/frames>49)world.lowerQuality();frames=budget=0;}}
   const ready=world.draw(player,mode,time,dt,ride,bob,reduced.matches);
   if(ready)waitForSky=0;
   if(negatives&&playing){expose(ready);develop();}
@@ -469,12 +513,16 @@ function frame(ts) {
     if(!reduced.matches)curtain.animate([{opacity:1},{opacity:1,offset:.2},{opacity:0}],{duration:935,easing:'ease-in-out'});
   }
 }
-function error(){show('error');}
+function error(){$('#challenge').hidden=true;show('error');}
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();error();});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 try {
   world=buildWorld(canvas,state,t);
-  setupSoundtrack(()=>{
+  state.music=setupSoundtrack(()=>{
+    if(state.contest?.id==='garden')return 'duet';
+    if(state.contest?.id==='orbit')return 'workshop';
+    if(player.realm==='garden')return 'water';
+    if(player.realm==='gold')return state.contest?'flight':'paper';
     if(player.trip)return player.trip.leg==='ascent'?'flight':player.trip.leg==='train'?'paper':'water';
     if(player.realm)return player.air?'flight':({night:'summit',jade:'water',bian:'keys',fuji:stride.sunrise!=null?'summit':'flight'})[player.realm];
     if(ride!==null)return 'flight';if(inGallery(player))return 'water';
@@ -483,5 +531,8 @@ try {
     return site?.number?'workshop':'opening';
   });
   world.draw(player,mode,0,0,null,0);
-  show('intro');$('#enter').disabled=false;requestAnimationFrame(frame);
+  show('intro');$('#enter').disabled=false;
+  const link=location.hash.slice(1);
+  if(['orbit','garden','gold'].includes(link))challenge(link,true);
+  requestAnimationFrame(frame);
 }catch(e){console.error(e);error();}

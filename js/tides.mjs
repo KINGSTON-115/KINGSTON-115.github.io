@@ -108,6 +108,7 @@ export const scenes = {
   keys:     {felt:.76, bass:.93, bow:.54, pick:.66, chip:1, glass:.2},
   summit:   {felt:.96, bass:1, bow:1, pick:.42, chip:0, glass:.55},
   water:    {felt:.76, bass:.7, bow:.94, pick:0, chip:0, glass:1},
+  duet:     {felt:0, bass:.18, bow:.24, pick:0, chip:0, glass:0},
   paper:    {felt:1, bass:.68, bow:.44, pick:.2, chip:0, glass:.2},
   flight:   {felt:.84, bass:.85, bow:1, pick:.28, chip:0, glass:.92},
 };
