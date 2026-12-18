@@ -1,3 +1,4 @@
+import {onFilm} from '../exhibition.mjs';
 // Procedural Foley. Use the already unlocked soundtrack context; no samples,
 // no extra clock, and no sound while the score is muted or the page is hidden.
 function instruments(ctx){
@@ -65,13 +66,14 @@ export function soundscape(){
       set(fx.wind.filter.frequency,300+gust*190);
       set(fx.wind.pan,.42*Math.sin(now*.42));
       set(fx.rain.gain,outside&&park ? .16*state.sky.rain : 0);
-      const waves=outside&&(park||['jade','bian','garden','fuji','snow'].includes(p.realm));
+      const pier=!!onFilm(p.realm);
+      const waves=outside&&(park||pier||['jade','bian','garden','fuji','snow'].includes(p.realm));
       const angle=Math.atan2(-eye.x,eye.z)-eye.angle;
-      set(fx.water.gain,waves?(.047+.021*Math.cos(now*1.42))*(p.sailing ? 2 : state.drone ? .18 : 1):0);
+      set(fx.water.gain,waves?(.047+.021*Math.cos(now*1.42))*(pier?2.5:p.sailing ? 2 : state.drone ? .18 : 1):0);
       set(fx.water.pan,Math.sin(angle)*.65);
       set(fx.motor.gain,drive ? .059 : playing&&state.drone ? .021 : 0);
       set(fx.engine.frequency,drive?57+4*state.contest.speed:149);
-      if(playing&&!p.air&&!p.sailing&&!state.drone&&stride>stepAt+1.65){fx.step(!p.realm||p.realm==='arles');stepAt=stride;}
+      if(playing&&!p.air&&!p.sailing&&!state.drone&&stride>stepAt+1.65){fx.step(!p.realm||pier||p.realm==='arles');stepAt=stride;}
       if(playing&&!indoor&&park&&now>bellAt&&Math.hypot(eye.x-28,eye.z+28)<19){
         fx.bell(587.33,Math.sin(Math.atan2(28-eye.x,eye.z+28)-eye.angle));bellAt=now+13;
       }

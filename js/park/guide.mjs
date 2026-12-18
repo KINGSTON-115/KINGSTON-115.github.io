@@ -1,3 +1,5 @@
+import { onFilm,coastRoll } from '../exhibition.mjs';
+import { deck } from './pier.mjs';
 import { projects,plaza,entrance,gallery,wheel,destinations,spokes,polar } from './plan.mjs';
 import { marks,stampKey,doors,channel,crossings,buildings,width,wheatPath } from './regions.mjs';
 import { trail,mapScale } from './course.mjs';
@@ -9,7 +11,7 @@ const tau=Math.PI*2;
 const markers=[...projects,plaza,wheel,entrance,gallery];
 const symbols=new Map([[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥']]);
 export const name=site=>t(site.index==null?'game.'+site.id:'photograph.'+site.id);
-export function mapGuide(player,found,travel,visited,enter,eye) {
+export function mapGuide(player,found,travel,visited,enter,eye,toWall,negatives) {
   const canvas=$('#plan'),mini=$('#compass canvas');
   const positions=markers.map(s=>s===gallery?{x:0,z:-34}:s);
   const show=(el,large)=>{
@@ -26,8 +28,13 @@ export function mapGuide(player,found,travel,visited,enter,eye) {
       c.save();c.rotate(i*tau/48);c.fillStyle='#f1d39c';c.fillRect(-.14,-44,.28,i%4?1.1:2.1);c.restore();
     }
     const id=player.realm;
-    const climbing=id==='fuji',factor=climbing?mapScale:id==='arles'?1.05:.45,offset=climbing?36:0;
-    if(id){
+    const film=onFilm(id),climbing=id==='fuji',factor=film?1.2:climbing?mapScale:id==='arles'?1.05:.45,offset=climbing?36:film?-6:0;
+    if(film){
+      c.fillStyle='#ffda8e88';
+      for(const [x,z,w,h] of deck)c.fillRect(x*factor,z*factor+offset,w*factor,h*factor);
+      for(const x of [-25,25])ring(x*factor,-15*factor+offset,2,'#ffb554');
+      ring(0,offset,3.7,'#ffdd86','#fff3bf');
+    }else if(id){
       if(climbing){
         c.strokeStyle='#cea267';c.lineWidth=.66;
         const point=q=>({x:q.x*factor,z:q.z*factor+offset});
@@ -87,6 +94,21 @@ export function mapGuide(player,found,travel,visited,enter,eye) {
   const refresh=()=>{
     show(canvas,true);const list=$('#stops');list.replaceChildren();
     const id=player.realm;
+    const film=onFilm(id);
+    if(film){
+      window.siteI18n.setText($('.map-copy h2'),'game.afterlight');
+      window.siteI18n.setText($('.map-copy p'),'game.filmHelp');
+      canvas.style.cursor='default';
+      for(const frame of coastRoll){
+        const btn=document.createElement('button');
+        btn.textContent=(negatives.has(frame.id)?'✦　':'◇　')+t('photograph.'+frame.stem);
+        btn.onclick=()=>enter(frame.id);list.append(btn);
+      }
+      for(const [key,cb] of [['toWall',toWall],['homePark',()=>enter(null)]]){
+        const btn=document.createElement('button');btn.textContent=t('game.'+key)+' ↗';btn.onclick=cb;list.append(btn);
+      }
+      return;
+    }
     window.siteI18n.setText($('.map-copy h2'),'game.'+(id||'map'));
     window.siteI18n.setText($('.map-copy p'),id==='fuji'?'game.fujiHelp':id?'game.discover':'game.help');
     canvas.style.cursor=id?'default':'pointer';

@@ -112,6 +112,10 @@ export const parkWords = {
   'game.sonar':['发出声波','Send a pulse'], 'game.dye':['更换织锦配色','Dye the fabric'], 'game.finale':['放飞纸飞机','Launch paper planes'],
   'game.memo':['本地演示 · 新增或替换一条知识','Local demo · Add or replace an entry'], 'game.save':['写入','Save'], 'game.remove':['删除','Delete'],
   'game.pianoPlay':['点击琴键或按 1–7 演奏','Tap a key or play with 1–7'], 'game.sample':['演示条目','Sample entry'],
-  'game.enterHall':['沿拱廊直行 · 靠近照片可近看','Walk down the hall · Approach a photograph to inspect it'],
+  'game.enterHall':['靠近作品可细看，金色菱形标记的照片还可以走进去。','Look closely at each print. A gold diamond marks one you can step into.'],
+  'game.through':['走进照片','Step inside'], 'game.toWall':['回到画框','Back to frame'],
+  'game.afterlight':['暮色三联','Afterlight'],
+  'game.filmHelp':['在三个时刻各按一次快门，洗出你的三联照。','Take one photo in each scene to make a triptych.'],
+  'game.gulls':['放飞海鸥','Release gulls'], 'game.regatta':['扬帆出海','Set sail'], 'game.seaLights':['点亮海灯','Float lanterns'],
   'game.canvas':['第一人称三维主题乐园','First-person 3D park'], 'game.ring':['环湖步道','Lakeside walk'],
 };

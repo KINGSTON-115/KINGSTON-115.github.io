@@ -14,9 +14,9 @@
   <meta property="og:description" content="在莫比乌斯环上竞速，走进八幅画境，漫游 Charles 的十座作品岛与水上摄影馆。" data-i18n-content="game.description">
   <meta property="og:image" content="https://kingston-115.github.io/assets/overture-valley.webp">
   <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/park.css?v=c93a10376cc7">
-  <script src="js/i18n.min.js?v=53d245880ee6"></script>
-  <script defer src="js/park.min.js?v=44d60dc0dbf8"></script>
+  <link rel="stylesheet" href="css/park.css?v=3d010f1e88b8">
+  <script src="js/i18n.min.js?v=26c6cede0ed8"></script>
+  <script defer src="js/park.min.js?v=74f64bfeb1fe"></script>
 </head>
 <body data-mode="intro">
   <canvas id="world" aria-label="第一人称三维主题乐园" data-i18n-aria-label="game.canvas"></canvas>
@@ -26,7 +26,7 @@
   <path pathLength="1" d="M48 28C64 12 57 4 43 9C19 17 -3 47 6 58C15 69 46 49 63 30C76 15 81 4 76 5C70 6 59 24 45 57C56 41 70 32 70 38C70 42 60 55 67 54C75 53 84 39 93 37C103 34 99 44 87 51C73 59 80 38 99 37L104 34C99 40 91 54 99 51C106 49 114 38 117 33L110 49C118 38 124 29 128 32C132 34 123 40 133 37C145 34 164 5 158 5C150 6 125 56 143 46C152 41 158 28 166 30C171 32 161 40 152 40C150 50 167 46 184 28C187 25 190 25 189 27C186 30 179 30 184 37C192 50 168 49 172 44C176 40 199 47 225 29"/>
   <path pathLength="1" d="M36 71Q104 50 237 53"/>
 </svg></a>
-    <div id="here" hidden><span></span><small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><b></b></small></div>
+    <div id="here" hidden><span></span><small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H7L9 4H15L17 7H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z"/></svg><b></b></small></div>
     <nav><div class="language-picker " data-language-picker role="group" aria-label="选择语言" data-i18n-aria-label="language.label" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" lang="en" aria-pressed="false">EN</button></div><button id="clockwork" class="round" type="button" aria-label="光阴与四季" data-i18n-aria-label="game.clockwork" title="光阴与四季" data-i18n-title="game.clockwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V4 M12 20V22 M2 12H4 M20 12H22 M5 5L6.5 6.5 M17.5 17.5L19 19 M5 19L6.5 17.5 M17.5 6.5L19 5 M12 6A6 6 0 1 0 12 18A6 6 0 1 0 12 6 M12 9V12L14.5 13.5"/></svg></button><button type="button" class="music-toggle" data-music hidden aria-pressed="false" aria-label="背景音乐《纸上潮汐》" data-i18n-aria-label="common.musicLabel" title="播放原创配乐《纸上潮汐》" data-i18n-title="common.musicPlay">
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 18V5L21 2V15M7 8L21 5M7 18a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0M21 15a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0"/></svg>
   <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -58,6 +58,10 @@
     <button id="jump" type="button" class="round touch" aria-label="跳跃" data-i18n-aria-label="game.jump" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L12 3L20 11M12 4V17M5 21H19"/></svg></button>
     <div class="touch" id="swipe">‹　<span data-i18n="game.swipe">滑动转向</span>　›</div>
     <button id="rise" class="glass" hidden><kbd>Q</kbd><span data-i18n="game.rise">回到岸上</span></button>
+    <div id="film-dock" hidden>
+      <button id="to-wall" class="glass"><kbd>Q</kbd><span data-i18n="game.toWall">回到画框</span></button>
+      <button id="turn-film" class="glass"><kbd>R</kbd><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
+    </div>
     <button id="use" class="glass" aria-live="polite" hidden><kbd>E</kbd><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
   </div>
   <section id="challenge" hidden>
@@ -95,6 +99,7 @@
     <div class="book"><div class="book-head"><small>CHARLES　/　ATLAS　✦　01 — 08</small><h2 data-i18n="game.journeys">入画漫游</h2>
       <button id="journeys-close" class="round" type="button" aria-label="关闭" data-i18n-aria-label="game.close" title="关闭" data-i18n-title="game.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
       <div class="leaves"><button data-painting="night"><small>01　/　STARRY NIGHT</small><strong data-i18n="game.night">星夜之上</strong><span data-i18n="game.nightInfo">循着《星空》的笔触，飞越麦田和钟楼。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="jade"><small>02　/　SHAN SHUI</small><strong data-i18n="game.jade">千山行舟</strong><span data-i18n="game.jadeInfo">走进青绿山水，乘一叶小舟穿过群山。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="bian"><small>03　/　BIAN RIVER</small><strong data-i18n="game.bian">汴河灯市</strong><span data-i18n="game.bianInfo">过《清明上河图》的虹桥，放飞天灯。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="fuji"><small>04　/　FUJI</small><strong data-i18n="game.fuji">浪上富岳</strong><span data-i18n="game.fujiInfo">踏上北斋笔下的浪，或随无人机看海。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="garden"><small>05　/　WATER LILIES</small><strong data-i18n="game.garden">睡莲回响</strong><span data-i18n="game.gardenInfo">走入莫奈的《睡莲》，接奏花开的旋律。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="gold"><small>06　/　WHEATFIELD</small><strong data-i18n="game.gold">麦浪飞书</strong><span data-i18n="game.goldInfo">飞入梵高的《麦田群鸦》，穿越金环。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="snow"><small>07　/　RIVER SNOW</small><strong data-i18n="game.snow">江雪</strong><span data-i18n="game.snowInfo">独钓寒江，等一尾金鱼带你入夜。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="arles"><small>08　/　ARLES</small><strong data-i18n="game.arles">阿尔勒之夜</strong><span data-i18n="game.arlesInfo">走进梵高笔下的咖啡座，听街灯演奏。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div>
+      <button id="open-film"><i aria-hidden="true"></i><span><strong><span data-i18n="game.afterlight">暮色三联</span>　·　<span data-i18n="game.through">走进照片</span></strong><small data-i18n="game.filmHelp">在三个时刻各按一次快门，洗出你的三联照。</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
       <div class="book-foot">
         <button id="ticket"><b>✦　LP 01</b><span><span data-i18n="game.express">星夜列车</span><small data-i18n="game.itinerary">星夜站　—　千山渡　—　汴河　—　浮光乐园</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
         <button class="journey-link" data-race><b>∞</b><span data-i18n="game.orbit">莫比乌斯竞速</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
@@ -108,7 +113,8 @@
     <div><button class="glass" id="swap-print" hidden></button><a class="primary" download><span data-i18n="game.saveCard">保存明信片</span></a><button class="glass" id="postcard-close"><span data-i18n="game.resume">继续漫游</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div>
   </section>
   <section id="viewer" class="overlay" hidden><button id="photo-close" class="round" type="button" aria-label="关闭" data-i18n-aria-label="game.close" title="关闭" data-i18n-title="game.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
-    <img alt=""><div><button id="prev" class="round" type="button" aria-label="上一张" data-i18n-aria-label="game.prev" title="上一张" data-i18n-title="game.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12L11 19"/></svg></button><span></span><button id="next" class="round" type="button" aria-label="下一张" data-i18n-aria-label="game.next" title="下一张" data-i18n-title="game.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div><a data-i18n="game.original" target="_blank" rel="noopener">查看原图</a>
+    <img alt=""><div><button id="prev" class="round" type="button" aria-label="上一张" data-i18n-aria-label="game.prev" title="上一张" data-i18n-title="game.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12L11 19"/></svg></button><span class="caption"></span><button id="next" class="round" type="button" aria-label="下一张" data-i18n-aria-label="game.next" title="下一张" data-i18n-title="game.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div>
+    <div><button id="through" class="glass" hidden><kbd>E</kbd><span data-i18n="game.through">走进照片</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><a data-i18n="game.original" target="_blank" rel="noopener">查看原图</a></div>
   </section>
   <section id="error" class="overlay" hidden><p data-i18n="game.error">无法启动三维场景。请开启 WebGL 2 或使用下方入口。</p><a href="game.html" data-i18n="game.retry">重新载入</a><a href="index.html" data-i18n="common.home">返回首页</a><a href="gallery.html" data-i18n="common.gallery">摄影集</a></section>
   <noscript><style>#welcome,#hints,header{display:none}</style><div class="overlay"><a href="index.html">返回作品集</a>　<a href="gallery.html">浏览摄影作品</a></div></noscript>

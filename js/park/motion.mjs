@@ -70,10 +70,13 @@ export function buildWorld(canvas,state,t) {
       const realm=['orbit','lab'].includes(state.contest?.id)?state.contest.id:p.realm;
       const far=realm==='orbit'?410:235;
       if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}
-      if(painting && painting.id!==realm){painting.dispose();painting=null;}
+      if(painting && painting.id!==realm){
+        painting.dispose();painting=null;
+        camera.zoom=1;camera.clearViewOffset();
+      }
       if(realm){
         lift=focus=0;
-        if(camera.view?.enabled)camera.clearViewOffset();
+        if(!painting&&camera.view?.enabled)camera.clearViewOffset();
         painting??=journey(realm);
         return painting.draw(renderer,camera,p,state,time,dt,bob,reduced);
       }

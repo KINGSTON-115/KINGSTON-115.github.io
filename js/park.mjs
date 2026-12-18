@@ -1,3 +1,5 @@
+import { coastRoll,onFilm,negative } from './exhibition.mjs';
+import { tripod,pullBack,launchPoint,besidePrint,nextFrame,recordFrame } from './park/pier.mjs';
 import { trail,stages,legSize,summit,wind,newStride,pushOff,releaseJump,hop,climb,restore,flyBy,flightTime } from './park/course.mjs';
 import { regions,starts,marks,stampKey,allowed,dock,cruise,floorAt } from './park/regions.mjs';
 import { atStop,stationView,departures,legs,depart,advanceTrip,arrive,mist } from './park/line.mjs';
@@ -36,7 +38,8 @@ try{
 }catch{}
 let beforeBook='intro',parkPose,coverUntil=0;
 const curtain=$('#passage');
-const map=mapGuide(player,found,travel,visited,enterRegion,()=>state.seated??player);
+const exposures=new Map();
+const map=mapGuide(player,found,travel,visited,enterRegion,()=>state.seated??player,toWall,exposures);
 function book(){
   beforeBook=mode;$('#to-park').hidden=!player.realm;show('journeys');
 }
@@ -49,9 +52,33 @@ function placeInRegion(id,start){
   // A few steps farther back let the café sign and clock share a narrow frame.
   if(id==='arles'&&innerWidth<innerHeight){player.z+=2.1;player.angle=-.35;}
 }
+let developing;
+function toWall(){
+  const film=onFilm(player.realm);if(!film)return;
+  const print=photos.find(item=>item.id===film.stem);
+  if(!parkPose||nearby(parkPose)!==print)parkPose=besidePrint(print);
+  coverUntil=0;curtain.style.opacity=0;curtain.replaceChildren();
+  for(const a of curtain.getAnimations())a.cancel();
+  dissolve();placeInRegion(null);resume();$('#toast').hidden=true;
+}
+function turnFilm(){
+  if(mode!=='play'||coverUntil||!onFilm(player.realm))return;
+  const {x,z,angle,pitch}=player;
+  enterRegion(nextFrame(player.realm).id,{x,z,angle,pitch});
+}
 function enterRegion(id,start=starts[id],fromLink=false){
-  const following=state.seated?.phase==='lantern'&&id==='arles'&&mode==='play';
   if(!id&&!player.realm)return;
+  const film=onFilm(id),source=film&&mode==='photo'?$('#viewer img').getBoundingClientRect():null;
+  // R keeps the camera fixed, allowing a match cut between different hours.
+  // Choosing a print from the map instead brings us back to its optical centre.
+  const samePier=film&&start&&onFilm(player.realm);
+  developing=undefined;
+  for(const a of curtain.getAnimations())a.cancel();
+  if(film){
+    start??=reduced.matches?{...tripod,z:pullBack(Infinity)}:tripod;
+    state.cue=null;
+  }
+  const following=state.seated?.phase==='lantern'&&id==='arles'&&mode==='play';
   if(following)dissolve(true);
   placeInRegion(id,start);
   if(touch.matches&&!document.fullscreenElement&&beforeBook==='intro'&&mode==='journeys')fullscreen();
@@ -60,7 +87,19 @@ function enterRegion(id,start=starts[id],fromLink=false){
   if(id==='fuji')toast(t(touch.matches?'game.tapHint':'game.jumpHint'));
   // The cover matches the first view. Keep it over slow-loading skies, but
   // always let the traveller through even if the panorama fails to load.
-  curtain.textContent=t('game.'+(id||'name'));
+  curtain.classList.toggle('negative',!!film);
+  curtain.classList.toggle('match-cut',!!samePier);
+  if(samePier&&!reduced.matches){
+    const previous=document.createElement('canvas');world.imprint(previous);curtain.replaceChildren(previous);
+  }else if(film){
+    curtain.replaceChildren();
+    const plate=new Image();plate.alt='';plate.src=`photos/thumbs/${film.stem}.webp`;curtain.append(plate);
+    // Start at the real print's size, not a generic zoom from black.
+    if(!reduced.matches&&source?.width){
+      const dx=source.left+source.width/2-innerWidth/2,dy=source.top+source.height/2-innerHeight/2;
+      plate.animate([{transform:`translate(${dx}px,${dy}px) scale(${source.height/innerHeight})`},{transform:'none'}],{duration:840,easing:'cubic-bezier(.4,0,.15,1)',fill:'both'});
+    }
+  }else curtain.textContent=t('game.'+(id||'name'));
   curtain.dataset.cover=id||'park';
   curtain.classList.toggle('via-fish',following);
   curtain.style.opacity=1;coverUntil=performance.now()+2450;
@@ -132,7 +171,7 @@ function dissolve(above=false){
 }
 function routeGuide(){
   const {realm,trip,x,z,angle}=player;
-  if(['garden','gold','snow','arles'].includes(realm)){
+  if(onFilm(realm)||['garden','gold','snow','arles'].includes(realm)){
     way.hidden=true;document.body.removeAttribute('data-transit');return;
   }
   const fuji=realm==='fuji',tour=stride.tour!=null;
@@ -157,6 +196,7 @@ function routeGuide(){
   if(trip)way.style.setProperty('--distance',`${100*trip.t/legs[trip.leg].duration}%`);
 }
 function action(){
+  const film=onFilm(player.realm);if(film)return film.action;
   if(player.realm==='snow'||player.realm==='arles')return seatAction(player.realm,state.seated);
   if(player.realm==='garden'||player.realm==='gold')return player.realm+'Play';
   if(player.trip)return 'skip';
@@ -176,6 +216,7 @@ function stand(){
 }
 $('#rise').onclick=stand;
 function inkAction(){
+  if(onFilm(player.realm)){state.cue={time,...launchPoint(player)};return;}
   if(player.realm==='snow'||player.realm==='arles'){
     const s=state.seated;
     if(!s){
@@ -217,10 +258,12 @@ function inkAction(){
   hud();
 }
 function sealCount(){
+  if(onFilm(player.realm))return exposures.size;
   return marks[player.realm].filter((_,i)=>visited.has(stampKey(player.realm,i))).length;
 }
 function collect(){
   const id=player.realm;
+  if(onFilm(id))return;
   if(player.air||player.sailing)return;
   marks[id].forEach(([x,z,label],i)=>{
     if(id==='fuji'&&(stride.tour!=null||stride.index!==(i+1)*legSize))return;
@@ -230,9 +273,9 @@ function collect(){
     toast(`${t('game.'+(sealCount()===3?'allSeals':'seal'))} · ${t('game.'+label)}`);
   });
 }
-function toast(text) {
+function toast(text,duration=3100) {
   const el=$('#toast');el.textContent=text;el.hidden=false;clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.hidden=true,3100);
+  toastTimer=setTimeout(()=>el.hidden=true,duration);
 }
 function center() {
   stick=null;axis.x=axis.y=0;pad.firstElementChild.style.transform='';
@@ -254,6 +297,13 @@ async function fullscreen() {
   }catch{/* iOS and embedded browsers can still play in the viewport. */}
 }
 function hud() {
+  const film=onFilm(player.realm);
+  document.body.toggleAttribute('data-film',!!film);
+  $('#film-dock').hidden=!film;
+  if(film){
+    const next=t('photograph.'+nextFrame(player.realm).stem);
+    if($('#turn-film span').textContent!==next)$('#turn-film span').textContent=next;
+  }
   const phase=state.seated?.phase;
   document.body.toggleAttribute('data-seated',!!phase);
   $('#rise').hidden=!phase||phase==='listening';
@@ -277,7 +327,7 @@ function hud() {
   const prompt=player.trip||player.realm?action():null;
   const text=prompt?t('game.'+prompt):target?.index!=null?t('game.view')+' · '+name(target):target===wheel?t(ride===null?'game.ride':'game.return'):target?t('game.use')+' · '+name(target):'';
   const area=target?.index!=null?gallery:target||place;
-  const location=player.realm?t('game.'+player.realm):player.trip?t('game.name'):area?name(area):t('game.ring');
+  const location=film?t('photograph.'+film.stem):player.realm?t('game.'+player.realm):player.trip?t('game.name'):area?name(area):t('game.ring');
   if($('#here span').textContent!==location)$('#here span').textContent=location;
   const stars=player.realm?`${sealCount()} / 3`:`${String(found.size).padStart(2,'0')} / ${projects.length}`;
   if($('#here b').textContent!==stars)$('#here b').textContent=stars;
@@ -287,12 +337,13 @@ function hud() {
 }
 function printView(showExtra){
   const img=$('#postcard img'),link=$('#postcard a'),swap=$('#swap-print');
-  const aerial=currentPhoto.id==='flight',extra=aerial?filmPrint:keepsake;
-  const label=t(aerial?'game.triptych':'game.ticket');
+  const coastal=onFilm(currentPhoto.id),aerial=currentPhoto.id==='flight';
+  const extra=coastal?currentPhoto.strip:aerial?filmPrint:keepsake;
+  const label=t(coastal?'game.afterlight':aerial?'game.triptych':'game.ticket');
   img.src=link.href=showExtra?extra:currentPhoto.src;
-  link.download=`Lumen-${showExtra?(aerial?'triptych':'ticket'):currentPhoto.id}-${Date.now()}.jpg`;
+  link.download=`Lumen-${showExtra?(coastal?'afterlight':aerial?'triptych':'ticket'):currentPhoto.id}-${Date.now()}.jpg`;
   img.alt=showExtra?label:currentPhoto.alt;
-  window.siteI18n.setText(link.firstElementChild,showExtra?(aerial?'game.saveFilm':'game.saveTicket'):'game.saveCard');
+  window.siteI18n.setText(link.firstElementChild,showExtra?(coastal||aerial?'game.saveFilm':'game.saveTicket'):'game.saveCard');
   swap.hidden=!extra;swap.textContent=showExtra?t('game.postcard'):label;
   swap.onclick=()=>printView(!showExtra);
 }
@@ -300,11 +351,16 @@ function photograph(){
   if(coverUntil||!['play','pause','ride'].includes(mode))return;
   const drone=state.drone;
   const id=drone?'flight':player.realm||'park',count=drone?Math.min(roll.length+1,3):player.realm?sealCount():found.size;
+  const film=onFilm(id);let strip;
   const label=drone?`${clockFace(state.sky.hour)}   /   ${drone.y.toFixed(1)} m`:'';
-  const title=drone?t('game.aerial')+' · '+label:t('game.'+(player.realm||'name'))+(stride.index===summit?' · '+t('game.dawn'):'');
+  const title=film?t('photograph.'+film.stem):drone?t('game.aerial')+' · '+label:t('game.'+(player.realm||'name'))+(stride.index===summit?' · '+t('game.dawn'):'');
   try{
     const src=world.photograph(frame=>{
-      const single=postcard(frame,id,title,count);
+      if(film){
+        const complete=recordFrame(exposures,id,{print:exposure(frame)});
+        if(complete)strip=ticket(complete,t,'coast');
+      }
+      const single=postcard(frame,id,title,film?exposures.size:count);
       // Keep only three small, clean crops, never full WebGL buffers.
       if(drone){
         roll.push({label,print:exposure(frame)});if(roll.length>3)roll.shift();
@@ -312,8 +368,8 @@ function photograph(){
       }
       return single;
     });
-    currentPhoto={id,src,alt:`${t('game.postcard')} · ${title}`};
-    printView(!!drone&&!!filmPrint);
+    currentPhoto={id,src,strip,alt:`${t('game.postcard')} · ${title}`};
+    printView(!!strip||!!drone&&!!filmPrint);
     $('#toast').hidden=true;
     show('postcard');$('#postcard-close').focus({preventScroll:true});
   }catch(err){console.warn(err);toast(t('game.printError'));}
@@ -326,7 +382,7 @@ $('#clockwork').onclick=adjustSky;$('#clock-close').onclick=back;
 function show(next) {
   $('#almanac').hidden=next!=='clock';
   $('#clockwork').hidden=!!player.realm||!!player.trip;
-  coverUntil=0;curtain.style.opacity=0;
+  coverUntil=0;curtain.style.opacity=0;curtain.replaceChildren();
   for(const a of curtain.getAnimations())a.cancel();
   if(mode==='postcard'){
     currentPhoto=null;$('#postcard img').removeAttribute('src');$('#postcard a').removeAttribute('href');
@@ -376,8 +432,16 @@ function photo(i) {
   photoIndex=(i+photos.length)%photos.length;
   const item=photos[photoIndex],img=$('#viewer img');
   img.src=item.thumbnail;img.alt=name(item);$('#viewer a').href=item.src;
-  $('#viewer span').textContent=`${item.number} / ${photos.length}　${img.alt}`;
+  $('#through').hidden=!negative(item.id);
+  $('#viewer .caption').textContent=`${item.number} / ${photos.length}　${img.alt}`;
 }
+function stepThrough(){
+  const film=negative(photos[photoIndex].id);
+  if(film)enterRegion(film.id);else back();
+}
+$('#through').onclick=stepThrough;
+$('#open-film').onclick=()=>enterRegion(coastRoll[0].id);
+$('#to-wall').onclick=toWall;$('#turn-film').onclick=turnFilm;
 function disembark() {ride=null;Object.assign(player,arrival(wheel));player.angle+=Math.PI;player.pitch=0;show('play');}
 function interact() {
   if(mode==='ride'){disembark();return;}
@@ -517,14 +581,14 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyF'&&!e.repeat&&['intro','play','pause'].includes(mode)){
     if(state.drone){if(mode==='pause')resume();land();}else launch();return;
   }
-  if(e.code==='KeyR'&&!e.repeat){reframe();return;}
+  if(e.code==='KeyR'&&!e.repeat){if(onFilm(player.realm))turnFilm();else reframe();return;}
   if(mode==='card'&&active?.id==='piano'&&/^Digit[1-7]$/.test(e.code)&&!e.repeat)$('#toy').querySelectorAll('button')[+e.code.slice(-1)-1].click();
   if(mode==='photo'&&['ArrowLeft','ArrowRight'].includes(e.code)){photo(photoIndex+(e.code==='ArrowLeft'?-1:1));return;}
   if(e.code==='KeyP'&&!e.repeat){if(mode==='postcard')back();else photograph();return;}
   if(e.code==='KeyM'&&!e.repeat){if(mode==='map')back();else if(['play','ride','pause','intro'].includes(mode))atlas();return;}
-  if(e.code==='KeyE'&&!e.repeat){if(mode==='photo'||mode==='card')back();else interact();return;}
+  if(e.code==='KeyE'&&!e.repeat){if(mode==='photo')stepThrough();else if(mode==='card')back();else interact();return;}
   if(!['play','ride'].includes(mode))return;
-  if(e.code==='KeyQ'&&!e.repeat){stand();return;}
+  if(e.code==='KeyQ'&&!e.repeat){if(onFilm(player.realm))toWall();else stand();return;}
   if(e.code==='Space'){e.preventDefault();if(state.drone)keys.add(e.code);else if(!e.repeat&&canJump())pushOff(stride);return;}
   if(/^(Arrow|Key[WASD]|Shift)/.test(e.code)){e.preventDefault();keys.add(e.code);}
 });
@@ -605,7 +669,13 @@ function move(dt) {
       return 0;
     }
   }
-  const length=Math.hypot(dx,dy);if(length<.05)return 0;
+  const length=Math.hypot(dx,dy);
+  if(onFilm(player.realm)&&developing!=null){
+    if(length>=.05||stride.y||reduced.matches)developing=undefined;
+    else player.z=pullBack(time-developing);
+    if(player.z===pullBack(Infinity))developing=undefined;
+  }
+  if(length<.05)return 0;
   const speed=player.air?13.5:key('ShiftLeft')||key('ShiftRight')?8.4:stick!=null?6.2:4.65;
   const k=dt*speed/Math.max(1,length),s=Math.sin(player.angle),c=Math.cos(player.angle);
   const bounds=player.realm?(x,z)=>allowed(player.realm,x,z,player.air):undefined;
@@ -635,9 +705,19 @@ function frame(ts) {
   if(negatives&&playing){expose(ready);develop();}
   if(coverUntil&&(ready||ts>coverUntil)){
     coverUntil=0;curtain.style.opacity=0;
+    const cut=curtain.classList.contains('match-cut');
+    if(reduced.matches)curtain.replaceChildren();
+    if(onFilm(player.realm)&&!cut){
+      if(!reduced.matches)developing=time;
+      if(mode==='play'&&!exposures.size)toast(t('game.filmHelp'),5100);
+    }
     if(!reduced.matches){
-      const fish=curtain.classList.contains('via-fish');
-      curtain.animate([{opacity:1},{opacity:1,offset:fish?.57:.2},{opacity:0}],{duration:fish?2120:935,easing:'ease-in-out'});
+      const fish=curtain.classList.contains('via-fish'),plate=curtain.classList.contains('negative');
+      const offset=cut ? .06 : (fish||plate) ? .53 : .2;
+      const duration=cut?1060:fish?2120:plate?1540:935;
+      const fade=curtain.animate([{opacity:1},{opacity:1,offset},{opacity:0}],{duration,easing:'ease-in-out'});
+      const cover=curtain.firstElementChild;
+      if(plate)fade.onfinish=()=>cover?.remove();
     }
   }
 }
@@ -649,6 +729,7 @@ try {
   state.music=setupSoundtrack(()=>{
     if(state.contest?.id==='garden')return 'duet';
     if(['orbit','lab'].includes(state.contest?.id))return 'workshop';
+    if(onFilm(player.realm))return player.realm==='lens-harbor'?'summit':'water';
     if(player.realm==='snow')return 'winter';
     if(player.realm==='arles')return state.seated?'cafe':'paper';
     if(player.realm==='garden')return 'water';
@@ -664,7 +745,7 @@ try {
   show('intro');$('#enter').disabled=false;
   function followLink(){
     const link=location.hash.slice(1);
-    if(link==='snow'||link==='arles'){
+    if(onFilm(link)||link==='snow'||link==='arles'){
       if(mode==='contest')matches.close();
       state.clockView=null;
       enterRegion(link,starts[link],true);

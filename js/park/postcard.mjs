@@ -1,7 +1,11 @@
+import {coastRoll,onFilm} from '../exhibition.mjs';
 import { regions } from './regions.mjs';
 
 // Small line engravings for the postmarks, in a 120-unit circle.
 const plates={
+  'lens-dusk':'M-41 9Q-22 1 -1 9T40 9M-30 19Q-14 13 0 19T29 19M-18 -4A18 18 0 0 1 18 -4M-34 -26Q-26 -33 -17 -20Q-13 -31 -2 -32M15 -35Q24 -36 27 -29Q32 -35 38 -32',
+  'lens-blue':'M-37 12H36L24 23H-24ZM-4 -36V7H-31ZM3 -23V7H24ZM-31 31Q-19 24 -3 31T31 31',
+  'lens-harbor':'M-37 10H37M-29 10A30 30 0 1 1 29 10M-19 10A20 20 0 1 1 19 10M-26 19H27M-16 27H16M-8 35H8',
   snow:'M-40 14Q-15 25 39 10L24 22H-25ZM-21 15C-17 -10 6 -10 10 14M10 14L19 -5L26 13M8 -4L18 -15L29 -5ZM23 1L40 -16M-22 -38V-12M-33 -32L-11 -18M-33 -18L-11 -32M-18 30H17',
   arles:'M-29 -6H20Q20 23 -4 23Q-25 23 -29 -6ZM19 0Q41 -6 28 8Q22 13 16 12M-33 27Q-8 34 25 27M-15 -12C-5 -18 -22 -24 -13 -34M-3 -11C9 -22 -6 -25 2 -39M22 -38L25 -26L36 -23L25 -20L22 -9L19 -20L8 -23L19 -26Z',
   flight:'M-24 -22L24 22M-24 22L24 -22M-12 0A12 12 0 1 0 12 0A12 12 0 1 0 -12 0M-36 -22H-12M12 -22H36M-36 22H-12M12 22H36M-24 15V29M-24 -15V-29M24 15V29M24 -15V-29',
@@ -33,7 +37,7 @@ export function postcard(frame,id,title,count){
   c.fillText(title,57,y+99,940);
   const date=new Date(),two=n=>String(n).padStart(2,'0');
   c.fillStyle='#846644';c.font='26px "JetBrains Mono", monospace';
-  const serial=id==='flight'?'AIR':two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
+  const serial=onFilm(id)?`F0${coastRoll.indexOf(onFilm(id))+1}`:id==='flight'?'AIR':two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
   c.fillText(`L U M E N   P A R K    /    ${serial}    ·    ${stamp}`,60,y+153,910);
   const total=id==='park'?10:3;
   c.translate(1190,y+106);c.strokeStyle='#a58351';c.lineWidth=2;
@@ -63,6 +67,7 @@ export function exposure(source){
   return strip;
 }
 export function ticket(frames,t,film=false){
+  const coast=film==='coast';
   const paper=document.createElement('canvas');paper.width=2160;paper.height=1000;
   const c=paper.getContext('2d'),gold='#e8bb77',navy='#112e37',ink='#244246';
   const text=(s,x,y,size,color,serif=false,max=1600)=>{
@@ -78,22 +83,22 @@ export function ticket(frames,t,film=false){
     c.strokeStyle='#d9b67d36';c.stroke();
   }
   c.restore();
-  text(t(film?'game.triptych':'game.express'),92,149,78,'#fff2ce',true,730);
-  text(film?'L U M E N    P A R K    /    A E R I A L    F I L M':'L U M E N    P A R K    /    T H R O U G H    T I C K E T',940,119,24,gold);
-  text(film?'Nº  0 5':'Nº  0 1',1824,126,40,'#ffda90',true);
+  text(t(coast?'game.afterlight':film?'game.triptych':'game.express'),92,149,78,'#fff2ce',true,730);
+  text(coast?'C H A R L E S    /    A F T E R L I G H T':film?'L U M E N    P A R K    /    A E R I A L    F I L M':'L U M E N    P A R K    /    T H R O U G H    T I C K E T',940,119,24,gold);
+  text(coast?'Nº  0 3':film?'Nº  0 5':'Nº  0 1',1824,126,40,'#ffda90',true);
   const route=film?[0,1,2]:['train','river','ascent'];
   for(const [i,leg] of route.entries()){
     const x=95+i*675;
     c.strokeStyle=gold;c.strokeRect(x-7,204,634,454);c.drawImage(film?frames[i].print:frames[leg],x,211);
     c.fillStyle=navy;c.fillRect(x+17,227,79,49);text(`0${i+1}`,x+35,264,31,gold);
-    c.save();c.translate(x+54,704);c.fillStyle='#f6efd9';c.beginPath();c.arc(0,0,75,0,Math.PI*2);c.fill();postmark(c,film?'flight':regions[i]);c.restore();
-    text(film?frames[i].label:t('game.'+['rideTrain','rideRiver','rideAscent'][i]),x+153,710,32,'#ffe6b4',true,460);
+    c.save();c.translate(x+54,704);c.fillStyle='#f6efd9';c.beginPath();c.arc(0,0,75,0,Math.PI*2);c.fill();postmark(c,coast?coastRoll[i].id:film?'flight':regions[i]);c.restore();
+    text(coast?t('photograph.'+coastRoll[i].stem):film?frames[i].label:t('game.'+['rideTrain','rideRiver','rideAscent'][i]),x+192,710,32,'#ffe6b4',true,423);
     if(i<2){c.setLineDash([6,12]);c.strokeStyle='#c39a6880';c.beginPath();c.moveTo(x+648,190);c.lineTo(x+648,938);c.stroke();c.setLineDash([]);}
   }
   const now=new Date(),two=n=>String(n).padStart(2,'0');
   text(`${now.getFullYear()} . ${two(now.getMonth()+1)} . ${two(now.getDate())}`,93,868,39,ink);
-  text(film?'D A T E    /    L P – 0 5':'D A T E    /    L P – 0 1',96,923,21,'#87603d');
-  text(t(film?'game.flightLink':'game.itinerary'),808,874,34,ink,true,590);
+  text(coast?'D A T E    /    3 5   M M':film?'D A T E    /    L P – 0 5':'D A T E    /    L P – 0 1',96,923,21,'#87603d');
+  text(t(coast?'game.gallery':film?'game.flightLink':'game.itinerary'),808,874,34,ink,true,590);
   text(film?'C O N T A C T    P R I N T':'R O U N D    T R I P',809,923,21,'#87603d');
   c.translate(1640,799);c.scale(1.59,1.59);c.strokeStyle=ink;c.lineCap='round';signature(c);
   return paper.toDataURL('image/jpeg',.94);

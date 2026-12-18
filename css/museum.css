@@ -228,3 +228,16 @@ html:has(.photo-view[open]) { overflow: hidden; }
   #photo-title { font-size: 12px; max-width: 82px; }
 }
 .transit-print[hidden] { display: none; }
+.viewer-foot .walk-print:not([hidden]) { padding: 10px 16px; border-radius: 28px; border: 1px solid #efbd7678; background: #e6a65a16; }
+.walk-print:not([hidden])+.original { margin-left: 0; }
+@media (max-width: 620px) and (orientation: portrait) {
+  .viewer-foot { flex-wrap: wrap; }
+  .viewer-foot:has(.walk-print:not([hidden])) #photo-title { flex: 0 0 100%; }
+  .viewer-foot .walk-print:not([hidden]) { margin-left: 0; padding-inline: 11px; }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .viewer-foot { font-size: 12px; gap: 8px; }
+  .viewer-foot .walk-print:not([hidden]) { padding: 10px 6px; margin: 0; }
+}
+.plaque em { color: #f2ce8b; font: 11px/1.35 system-ui,sans-serif; }
+.plaque em:before { content: ''; display:inline-block; width:6px; height:6px; margin:0 7px 1px 1px; transform:rotate(45deg); background:#ffebad; box-shadow:0 0 8px #ffc06a; }

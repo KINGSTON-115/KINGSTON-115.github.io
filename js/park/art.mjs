@@ -21,7 +21,7 @@ export function basic(map,options) {
 }
 // Resize large prints before GPU upload. The 960px gallery thumbs are only
 // decoded in walking range; the full-resolution original is never a texture.
-export function print(url,max=1024,after) {
+export function print(url,max=1024,after,fallback) {
   const map=new T.Texture();
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=2;
   const image=new Image();image.decoding='async';
@@ -30,6 +30,7 @@ export function print(url,max=1024,after) {
     const c=document.createElement('canvas');map.image=c;c.width=Math.round(image.width*scale);c.height=Math.round(image.height*scale);
     c.getContext('2d').drawImage(image,0,0,c.width,c.height);map.needsUpdate=true;after?.();
   };
+  if(fallback)image.onerror=()=>{image.onerror=null;image.src=fallback;};
   image.src=url;return map;
 }
 export const sign=(parent,x,y,z,w,h,draw)=>mesh(parent,new T.PlaneGeometry(w,h),basic(paint(768,Math.round(768*h/w),draw)),x,y,z);

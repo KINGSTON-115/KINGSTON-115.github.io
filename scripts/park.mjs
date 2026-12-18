@@ -38,7 +38,7 @@ export function parkPage(){return `<!DOCTYPE html>
   <div class="shade"></div><div id="mist" aria-hidden="true" hidden></div><canvas id="transfer" aria-hidden="true" hidden></canvas>
   <header>
     <a href="index.html" class="wordmark" aria-label="" data-i18n-aria-label="common.home">${signature}</a>
-    <div id="here" hidden><span></span><small>${icon('star')}<b></b></small></div>
+    <div id="here" hidden><span></span><small>${icon('star')}${icon('shutter')}<b></b></small></div>
     <nav>${languagePicker()}${button('clockwork')}${musicButton}${button('shutter')}${button('full')}${button('pause')}</nav>
   </header>
   <main id="welcome">
@@ -67,6 +67,10 @@ export function parkPage(){return `<!DOCTYPE html>
     <button id="jump" type="button" class="round touch" aria-label="" data-i18n-aria-label="game.jump" hidden>${icon('jump')}</button>
     <div class="touch" id="swipe">‹　${text('swipe')}　›</div>
     <button id="rise" class="glass" hidden><kbd>Q</kbd>${text('rise')}</button>
+    <div id="film-dock" hidden>
+      <button id="to-wall" class="glass"><kbd>Q</kbd>${text('toWall')}</button>
+      <button id="turn-film" class="glass"><kbd>R</kbd><span></span>${icon('right')}</button>
+    </div>
     <button id="use" class="glass" aria-live="polite" hidden><kbd>E</kbd><span></span>${icon('right')}</button>
   </div>
   <section id="challenge" hidden>
@@ -101,6 +105,7 @@ export function parkPage(){return `<!DOCTYPE html>
     <div class="book"><div class="book-head"><small>CHARLES　/　ATLAS　✦　01 — 08</small><h2 data-i18n="game.journeys"></h2>
       ${button('close','journeys-close','close')}</div>
       <div class="leaves">${regions.map((id,i)=>`<button data-painting="${id}"><small>0${i+1}　/　${['STARRY NIGHT','SHAN SHUI','BIAN RIVER','FUJI','WATER LILIES','WHEATFIELD','RIVER SNOW','ARLES'][i]}</small><strong data-i18n="game.${id}"></strong>${text(id+'Info')}${icon('right')}</button>`).join('')}</div>
+      <button id="open-film"><i aria-hidden="true"></i><span><strong>${text('afterlight')}　·　${text('through')}</strong><small data-i18n="game.filmHelp"></small></span>${icon('right')}</button>
       <div class="book-foot">
         <button id="ticket"><b>✦　LP 01</b><span>${text('express')}<small data-i18n="game.itinerary"></small></span>${icon('right')}</button>
         <button class="journey-link" data-race><b>∞</b>${text('orbit')}${icon('right')}</button>
@@ -114,7 +119,8 @@ export function parkPage(){return `<!DOCTYPE html>
     <div><button class="glass" id="swap-print" hidden></button><a class="primary" download>${text('saveCard')}</a><button class="glass" id="postcard-close">${text('resume')}${icon('right')}</button></div>
   </section>
   <section id="viewer" class="overlay" hidden>${button('close','photo-close','close')}
-    <img alt=""><div>${button('prev','prev','left')}<span></span>${button('next','next','right')}</div><a data-i18n="game.original" target="_blank" rel="noopener"></a>
+    <img alt=""><div>${button('prev','prev','left')}<span class="caption"></span>${button('next','next','right')}</div>
+    <div><button id="through" class="glass" hidden><kbd>E</kbd>${text('through')}${icon('right')}</button><a data-i18n="game.original" target="_blank" rel="noopener"></a></div>
   </section>
   <section id="error" class="overlay" hidden><p data-i18n="game.error"></p><a href="game.html" data-i18n="game.retry"></a><a href="index.html" data-i18n="common.home"></a><a href="gallery.html" data-i18n="common.gallery"></a></section>
   <noscript><style>#welcome,#hints,header{display:none}</style><div class="overlay"><a href="index.html">返回作品集</a>　<a href="gallery.html">浏览摄影作品</a></div></noscript>

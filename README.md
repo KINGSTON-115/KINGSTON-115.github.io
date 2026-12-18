@@ -44,6 +44,10 @@
 
 [![在乐园里拍下的三联照：正午的环湖步道、暮色里的摩天轮和星夜下的十座岛。](docs/readme/park-film.webp)](https://kingston-115.github.io/game.html?lang=zh#flight)
 
+**[暮色三联](https://kingston-115.github.io/game.html?lang=zh#lens-dusk)**　摄影馆第 02 幅画框上方亮着一枚金色菱形。走近《海边暮色》，让画框退到身后。等脚下的木栈桥露出来，按 `E` 放飞海鸥。站在原地按 `R`，天空就换成了[蓝调时分](https://kingston-115.github.io/game.html?lang=zh#lens-blue)。再按一次，等[海上的灯](https://kingston-115.github.io/game.html?lang=zh#lens-harbor)亮起来。三个时刻各按一次 `P`，把这一晚带走。按 `Q` 回到画框前，看看自己站在第几幅。
+
+[![从三张摄影作品里拍回来的暮色三联：同一座栈桥上，海鸥掠过晚霞，帆船驶过蓝调天际线，海灯顺着倒影漂向夜色。](docs/readme/park-afterlight.webp)](https://kingston-115.github.io/game.html?lang=zh#lens-dusk)
+
 **入画漫游**　八幅画可以从入口直接选，也可以从展台走进去。04 号岛的时钟通向星夜，05 号岛的无人机飞向富士山，07 号岛的监测船驶入青绿山水，08 号岛的织锦展开成汴河灯市。再往前，09 号岛的琴键浮成一池睡莲，10 号岛的纸飞机落在金色麦田。画里各有三枚金色画印，找到它们，再拍一张明信片，看看落款旁边多了什么。
 
 [![从画里寄回的三张明信片：星夜之上、千山行舟、汴河灯市。](docs/readme/park-atlas.webp)](https://kingston-115.github.io/game.html?lang=zh)

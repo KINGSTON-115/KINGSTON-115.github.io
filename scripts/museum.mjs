@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { hanging } from '../js/exhibition.mjs';
+import { hanging, negative } from '../js/exhibition.mjs';
 import { languagePicker } from './i18n-markup.mjs';
 import { signature } from './charles-mark.mjs';
 import { assetUrl } from './asset-url.mjs';
@@ -13,7 +13,7 @@ const collection = manifest.map(photo=>{
   const [,category,,,description] = hanging[index] ?? [key,'life'];
   const title = index===-1 ? 'gallery.untitled' : `photograph.${key}`;
   const alt = description ? `home.photo${description}Alt` : title;
-  return {...photo,category,alt,title,order:index===-1 ? Infinity : index};
+  return {...photo,category,alt,title,film:negative(key),order:index===-1 ? Infinity : index};
 }).sort((a,b)=>a.order-b.order);
 
 const numeral = i => String(i+1).padStart(2,'0');
@@ -38,7 +38,7 @@ function hang(photo,i) {
   return `<a class="photo-card" href="${encodeURI(photo.src)}" data-category="${photo.category}" style="--ratio:${ratio}"${photo.order===1?' data-dusk':''}>
     <span class="spot" aria-hidden="true"></span><span class="fixture" aria-hidden="true"></span>
     <span class="mount"><span class="mat"><span class="print-window">${image(photo)}</span></span></span>
-    <span class="plaque"><small>${numeral(i)}</small><span data-i18n="${photo.title}"></span></span>
+    <span class="plaque"><small>${numeral(i)}</small><span data-i18n="${photo.title}"></span>${photo.film?'<em data-i18n="game.through"></em>':''}</span>
   </a>`;
 }
 
@@ -76,7 +76,7 @@ export function museum(full=false) {
 export const lightbox = `<dialog class="photo-view" aria-labelledby="photo-title" data-lenis-prevent>
   <div class="viewer-head">${languagePicker()}${musicButton}<button type="button" class="close-view" aria-label="" data-i18n-aria-label="gallery.close" autofocus>×</button></div>
   <div class="viewer-image"><img alt=""></div>
-  <div class="viewer-foot"><span id="photo-title" aria-live="polite"></span><a class="original" target="_blank" rel="noopener"><span data-i18n="gallery.original"></span> ↗</a><div class="stepper">${buttons}</div></div>
+  <div class="viewer-foot"><span id="photo-title" aria-live="polite"></span><a class="walk-print" hidden><span data-i18n="game.through"></span> ↗</a><a class="original" target="_blank" rel="noopener"><span data-i18n="gallery.original"></span> ↗</a><div class="stepper">${buttons}</div></div>
 </dialog>`;
 
 export function galleryPage() {

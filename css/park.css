@@ -335,3 +335,21 @@ h2{font:400 32px/1.25 var(--song);margin-top:5px}
   @keyframes swim{0%{transform:translate(-50%,-130%) rotate(-12deg)}38%{transform:translate(-90%,-245%) rotate(12deg)}72%{transform:translate(115%,-290%) rotate(-35deg) scale(.7)}100%{transform:translate(175%,-355%) rotate(-65deg) scale(0)}}
   @keyframes glimmer{0%{opacity:.09}68%{opacity:.6}82%{filter:blur(12px) brightness(2.3);opacity:.95}100%{filter:blur(0);opacity:1}}
 }
+/* A second strip of film, distinct from the painted leaves and rail ticket. */
+#open-film{display:flex;width:100%;min-height:74px;gap:20px;padding:9px 19px;margin-top:14px;background:linear-gradient(111deg,#51333788,#1b3449 56%,#121f38);border:1px solid #edbe7954;border-radius:12px;text-align:left;white-space:normal;color:var(--gold)}
+#open-film i{flex:none;width:204px;height:55px;background:url('../photos/thumbs/IMG_5069.webp') left center/32% auto no-repeat,url('../photos/thumbs/1000040333.webp') center/32% auto no-repeat,url('../photos/thumbs/IMG_6443.webp') right center/32% auto no-repeat;border-block:3px dotted #ebce9b73}
+#open-film>span{margin-right:auto}#open-film strong{font:20px var(--song)}#open-film small{display:block;color:#f7ebd9;margin-top:4px}
+#passage.negative{display:flex;align-items:center;justify-content:center;background:#050c11}
+#passage.negative:before{display:none}#passage.negative img{flex:none;height:100%;width:auto;max-width:none;aspect-ratio:4/3;object-fit:contain}
+#viewer:has(#through:not([hidden])) img{max-height:calc(100dvh - 166px)}
+#through{min-height:42px;font-size:14px;border-color:#ffdb93ae}#through kbd,#film-dock kbd{margin:0}
+body:not([data-film]) #here svg+svg,[data-film] #here svg:first-child,[data-film] #aim{display:none}
+#film-dock{position:fixed;bottom:max(4vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:9px}
+#film-dock button{padding:0 16px;min-height:42px;font-size:13px;gap:7px}
+[data-film] #hud #use{bottom:calc(max(4vh,env(safe-area-inset-bottom)) + 52px)}
+@media(pointer:coarse),(hover:none){#through kbd{display:none}}
+@media(max-width:680px){#open-film{gap:10px;padding:8px 12px}#open-film strong{font-size:16px}#open-film small{font-size:12px}#open-film i{width:52px;height:60px;background-size:cover;background-position:center}#film-dock button{font-size:12px;padding:0 11px}}
+@media(max-width:580px) and (orientation:portrait){#film-dock{bottom:calc(10vh + 108px)}[data-film] #hud #use{bottom:calc(10vh + 159px)}}
+#passage.match-cut canvas{width:100%;height:100%}
+[data-film] #here svg{fill:none;stroke-width:1.85}
+@media(max-width:580px) and (orientation:portrait){[data-film] #toast{top:21%;font-size:12px;max-width:90%;padding:8px 12px}}

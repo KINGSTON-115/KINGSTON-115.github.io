@@ -1,6 +1,8 @@
 import * as T from 'three';
 import { group,workshop,mesh,random,lights } from './art.mjs';
 import { riverSnow } from './river-snow.mjs';
+import { onFilm } from '../exhibition.mjs';
+import { afterlight } from './afterlight.mjs';
 import { terrace } from './arles.mjs';
 import { impression } from './impressions.mjs';
 import { circuit } from './circuit.mjs';
@@ -80,6 +82,8 @@ function release(scene){
 }
 export function journey(id){
   const scene=new T.Scene(),jade=id==='jade',night=id==='night';
+  const film=onFilm(id);
+  if(film)return {id,scene,dispose:()=>release(scene),draw:afterlight(scene,film)};
   if(id==='snow'||id==='arles'){
     const winter=id==='snow';
     scene.fog=new T.FogExp2(winter?0xd9e2de:0x1c3672,winter?.021:.019);

@@ -35,3 +35,11 @@ export const hanging = [
   ['7CD650E5A1EAB187FB1FAFA272CC7822','life','月上林梢','Moon over the trees'],
   ['IMG_8510','coast','天光入海','Sky meets sea'],
 ];
+// Public links and both galleries follow the negative, not its display order.
+export const coastRoll = [
+  {id:'lens-dusk',   stem:'IMG_5069',   horizon:.782, action:'gulls'},
+  {id:'lens-blue',   stem:'1000040333', horizon:.673, action:'regatta'},
+  {id:'lens-harbor', stem:'IMG_6443',   horizon:.624, action:'seaLights'},
+];
+export const onFilm = id => coastRoll.find(frame=>frame.id===id);
+export const negative = stem => coastRoll.find(frame=>frame.stem===stem);

@@ -1,3 +1,5 @@
+import {onFilm} from '../exhibition.mjs';
+import {onDeck} from './pier.mjs';
 import {trail,stages,legSize,fujiStart,padAt} from './course.mjs';
 
 // The map, camera and renderer share the same surveyed banks and arch profiles.
@@ -75,6 +77,7 @@ for(const side of [-1,1]){
 buildings.night.push({x:4,z:-16,w:7,d:10,h:7,church:true},{x:-36,z:-38,w:5,d:5,h:9,mill:true});
 for(const [x,z,floors] of [[24,-20,5],[-28,9,2],[-19,-49,3],[32,38,2]])buildings.jade.push({x,z,w:6,d:6,floors});
 export function allowed(id,x,z,air=false){
+  if(onFilm(id))return onDeck(x,z);
   if(id==='fuji')return !!padAt(x,z);
   if(Math.abs(x)>51||Math.abs(z)>66)return false;
   if(id==='gold'||(air&&id==='night'))return true;

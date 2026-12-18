@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {negative} from '../exhibition.mjs';
 import { group,mesh,workshop,paint,basic,print,sign,updateSign,tau } from './art.mjs';
 import { exhibits,plaza,distance,photos,photoGrid,backWall,bays } from './plan.mjs';
 import { createModel } from '../spatial-models.js';
@@ -202,6 +203,16 @@ export function museum(scene,t) {
     }
     const image=mesh(g,tile,sheet,0,0,.065);
     const detail=group(g);
+    if(negative(item.id)){
+      // The brass corners and a lit diamond distinguish the three portals.
+      const brass=workshop(g);
+      for(const side of [-1,1])for(const edge of [-1,1]){
+        brass.add('box','!#ffd375',side*(w/2+.01),edge*(h/2+.13),.103,.34,.037,.02);
+        brass.add('box','!#ffd375',side*(w/2+.16),edge*(h/2-.02),.103,.036,.34,.02);
+      }
+      brass.add('box','!#ffe69e',0,h/2+.31,.14,.18,.18,.045,0,0,.785);
+      brass.bulb(0,h/2+.31,.16,.041,1.18);brass.finish();
+    }
     plaque(detail,-1.82,.07,2.48,.37,()=>`${item.number}     ${t('photograph.'+item.id)}`,'#ffe6ba',labels);
     let requested=false;
     return p=>{
