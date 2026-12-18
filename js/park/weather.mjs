@@ -3,7 +3,7 @@ import {random,mesh,group,tau} from './art.mjs';
 
 // One instanced shower in camera-relative coordinates. Its grid is anchored in
 // the park, so a flake goes past the lens, not along for the ride.
-function shower(scene,mobile){
+export function shower(scene,mobile){
   const r=random(721),n=mobile?1250:2400;
   const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));
   geo.instanceCount=n;

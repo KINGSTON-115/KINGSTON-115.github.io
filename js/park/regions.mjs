@@ -1,9 +1,11 @@
 import {trail,stages,legSize,fujiStart,padAt} from './course.mjs';
 
 // The map, camera and renderer share the same surveyed banks and arch profiles.
-export const regions=['night','jade','bian','fuji','garden','gold'];
-export const doors={clock:'night',ship:'jade',culture:'bian',drone:'fuji',piano:'garden',web:'gold'};
+export const regions=['night','jade','bian','fuji','garden','gold','snow','arles'];
+export const doors={clock:'night',ship:'jade',culture:'bian',drone:'fuji',piano:'garden',web:'gold',signal:'snow',knowledge:'arles'};
 export const starts={
+  snow:{x:-11.84,z:20,angle:.48,pitch:.035},
+  arles:{x:1.26,z:14.8,angle:-.245,pitch:.125},
   garden:{x:-9.95,z:21,angle:.54,pitch:-.027},
   gold:{x:0,z:34,angle:0,pitch:.035},
   fuji:fujiStart,
@@ -12,15 +14,17 @@ export const starts={
   bian:{x:-12,z:23,angle:.46,pitch:.09},
 };
 export const stallsAt=[-59,-36,-24,-13,12,24,36,59];
-export const crossings={garden:[-42,0,43],gold:[],night:[],jade:[-47,-8,43],bian:[-47,0,47]};
+export const crossings={snow:[-44,47],arles:[],garden:[-42,0,43],gold:[],night:[],jade:[-47,-8,43],bian:[-47,0,47]};
 export const channel=(id,z)=>id==='jade'?5*Math.sin(z*.081)+2.5*Math.cos(z*.115):0;
-export const width=id=>id==='jade'?7:9;
+export const width=id=>id==='snow'?11:id==='jade'?7:9;
 export const span=id=>id==='jade'?12:15;
-export const rise=(id,dx)=>Math.max(0,1-(dx/span(id))**2)*(id==='jade'?3.2:4.15);
+export const rise=(id,dx)=>Math.max(0,1-(dx/span(id))**2)*(id==='snow'?2.3:id==='jade'?3.2:4.15);
 
 export const wheatPath=z=>2.25*Math.sin(z*.135);
 export const wheatHill=(x,z)=>.86*Math.sin(x*.12+z*.062)+.58*Math.cos(z*.17)+.67*Math.sin(x*.08-z*.084);
 export const marks={
+  snow:[[-13,-12,'plum'],[0,-44,'snowBridge'],[16,23,'watchTower']],
+  arles:[[-1,1,'terrace'],[3,-27,'belfry'],[22,-12,'starCourt']],
   garden:[[0,0,'arch'],[13,-30,'iris'],[-13,43,'wisteria']],
   gold:[[1,9,'fork'],[-21,-25,'cypress'],[27,29,'poppy']],
   fuji:stages.map((label,i)=>{const {x,z}=trail[(i+1)*legSize];return [x,z,label];}),
@@ -45,7 +49,19 @@ export function hill(x,z){
   return ground+(6.85-ground)*blend*blend*(3-2*blend)-Math.min(1.5,Math.max(0,z-51)*1.13);
 }
 // Positions are shared with collision detection, not estimated from screenshots.
-export const buildings={night:[],jade:[],bian:[],garden:[],gold:[]};
+export const buildings={snow:[],arles:[],night:[],jade:[],bian:[],garden:[],gold:[]};
+// Align the walkable street, cafe furniture and the side plaza with the map.
+export const tables=[-6,-2,3.2,7.4];
+for(const side of [-1,1]){
+  for(const z of [-30,-21,-3,6,15,24]){
+    buildings.arles.push({x:side*12,z,w:9,d:9,h:9+Math.abs(z+side)%4,cafe:side===-1&&(z===-3||z===6)});
+  }
+  for(let i=0;i<2;i++)for(const z of [-21,-3])buildings.arles.push({x:side*(20.5+i*8),z,w:8,d:9,h:8+i});
+}
+buildings.arles.push({x:0,z:-36,w:18,d:8,h:11,tower:true},{x:0,z:31,w:17,d:8,h:10});
+buildings.arles.push({x:25,z:-12,w:2.7,d:2.7,orrery:true});
+for(const z of tables)buildings.arles.push({x:-4.55,z,w:2.15,d:2.22,table:true});
+buildings.snow.push({x:20,z:23,w:5,d:5},{x:-22,z:-25,w:6,d:6});
 for(const side of [-1,1]){
   for(let i=0;i<6;i++)for(let j=0;j<3;j++){
     const x=side*(10+j*14+2.6*Math.cos(i*4+j*2)),z=9-i*12+j*1.6+Math.cos(i*j+side)*2.2;
@@ -71,7 +87,9 @@ export function allowed(id,x,z,air=false){
     if(dx>=2.12&&dx<2.92&&z<54.45)return false;
   }
   if(id==='bian'&&Math.abs(Math.abs(x)-17)<1.77&&stallsAt.some(v=>Math.abs(z-v)<3.7))return false;
-  if(id!=='night'){
+  if(id==='arles'&&!(Math.abs(x)<7.6&&z>=-32&&z<=27||Math.abs(x)<29&&z>=-16.5&&z<=-7.5))return false;
+  if(id==='snow'&&Math.abs(x)>30)return false;
+  if(id!=='night'&&id!=='arles'){
     const bridge=crossings[id].find(v=>Math.abs(z-v)<2.15);
     if(bridge==null && Math.abs(x-channel(id,z))<width(id)+.46)return false;
     // Stop at the balustrade; walk off only at a bridge landing.

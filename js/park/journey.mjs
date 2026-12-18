@@ -1,5 +1,7 @@
 import * as T from 'three';
 import { group,workshop,mesh,random,lights } from './art.mjs';
+import { riverSnow } from './river-snow.mjs';
+import { terrace } from './arles.mjs';
 import { impression } from './impressions.mjs';
 import { circuit } from './circuit.mjs';
 import { orbit } from './orbit.mjs';
@@ -78,6 +80,24 @@ function release(scene){
 }
 export function journey(id){
   const scene=new T.Scene(),jade=id==='jade',night=id==='night';
+  if(id==='snow'||id==='arles'){
+    const winter=id==='snow';
+    scene.fog=new T.FogExp2(winter?0xd9e2de:0x1c3672,winter?.021:.019);
+    scene.add(new T.HemisphereLight(winter?0xe0f1ff:0xd8dfff,winter?0xa2b8bc:0xb2737f,1.96));
+    const sun=new T.DirectionalLight(winter?0xffead9:0xffd99b,1.37);
+    sun.position.set(9,15,6);scene.add(sun);
+    const sky=panorama(scene,id),animate=winter?riverSnow(scene):terrace(scene),tokens=discoveries(scene,id);
+    return {id,scene,dispose:()=>release(scene),draw(renderer,camera,p,state,time,dt,bob,reduced){
+      const s=state.seated,eye=s??p;
+      camera.position.set(eye.x,s?(winter?1.5:1.26):floorAt(id,p.x,p.z)+state.stride.y+1.74+bob,eye.z);
+      // Keep the cup inside the frame through a portrait / landscape turn.
+      const framing=s&&!winter?T.MathUtils.clamp((1-camera.aspect)*.65,0,.4):0;
+      camera.rotation.set(eye.pitch,framing-eye.angle,0,'YXZ');
+      const ready=sky(camera,reduced?0:time);
+      animate(s,time,reduced,state.music?.beat());tokens(state,reduced?0:time,!s);
+      renderer.render(scene,camera);return ready;
+    }};
+  }
   if(id==='lab')return {id,scene,dispose:()=>release(scene),draw:circuit(scene)};
   if(id==='orbit'){
     const draw=orbit(scene);

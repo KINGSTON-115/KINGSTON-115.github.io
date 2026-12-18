@@ -5,7 +5,7 @@ import {messages} from '../js/locales.mjs';
 import {advance,projects} from '../js/park/plan.mjs';
 import {allowed,buildings,channel,crossings,cruise,dock,doors,floorAt,marks,regions,span,starts,width} from '../js/park/regions.mjs';
 
-test('six project portals lead to distinct illustrated worlds with translated signposts',async()=>{
+test('eight project portals lead to distinct illustrated worlds with translated signposts',async()=>{
   assert.deepEqual(Object.values(doors),regions);
   for(const [project,id] of Object.entries(doors)){
     assert.ok(projects.some(p=>p.id===project));
@@ -31,7 +31,7 @@ for(const id of regions.filter(id=>id!=='fuji'))test(`${id}: every seal is reach
 });
 
 test('the arches connect both banks; no walk-throughs into the river',()=>{
-  for(const id of ['jade','bian']){
+  for(const id of ['jade','bian','snow']){
     for(const z of crossings[id]){
       const center=channel(id,z);
       let previous=0;
@@ -39,7 +39,7 @@ test('the arches connect both banks; no walk-throughs into the river',()=>{
         assert.ok(allowed(id,x+center,z),`${id} ${x} ${z}`);
         const y=floorAt(id,x+center,z);assert.ok(Math.abs(y-previous)<.21);previous=y;
       }
-      assert.ok(floorAt(id,center,z)>3);
+      assert.ok(floorAt(id,center,z)>(id==='snow'?2:3));
     }
     const start=channel(id,21),p={x:start-12,z:21};
     advance(p,35,0,(x,z)=>allowed(id,x,z));

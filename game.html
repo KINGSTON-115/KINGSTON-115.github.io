@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title data-i18n="game.title">浮光乐园 · Charles</title>
-  <meta name="description" content="在莫比乌斯环上竞速，走进六幅画境，漫游 Charles 的十座作品岛与水上摄影馆。" data-i18n-content="game.description">
+  <meta name="description" content="在莫比乌斯环上竞速，走进八幅画境，漫游 Charles 的十座作品岛与水上摄影馆。" data-i18n-content="game.description">
   <meta name="theme-color" content="#101b21">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/charles-32.png">
   <link rel="icon" type="image/svg+xml" href="assets/charles.svg">
   <link rel="apple-touch-icon" href="assets/charles-touch.png">
   <link rel="canonical" href="https://kingston-115.github.io/game.html">
   <meta property="og:title" content="浮光乐园 · Charles" data-i18n-content="game.title">
-  <meta property="og:description" content="在莫比乌斯环上竞速，走进六幅画境，漫游 Charles 的十座作品岛与水上摄影馆。" data-i18n-content="game.description">
+  <meta property="og:description" content="在莫比乌斯环上竞速，走进八幅画境，漫游 Charles 的十座作品岛与水上摄影馆。" data-i18n-content="game.description">
   <meta property="og:image" content="https://kingston-115.github.io/assets/overture-valley.webp">
   <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/park.css?v=2270b987b2aa">
-  <script src="js/i18n.min.js?v=5bbb190bd39d"></script>
-  <script defer src="js/park.min.js?v=d5d1340684fc"></script>
+  <link rel="stylesheet" href="css/park.css?v=c93a10376cc7">
+  <script src="js/i18n.min.js?v=53d245880ee6"></script>
+  <script defer src="js/park.min.js?v=44d60dc0dbf8"></script>
 </head>
 <body data-mode="intro">
   <canvas id="world" aria-label="第一人称三维主题乐园" data-i18n-aria-label="game.canvas"></canvas>
@@ -35,7 +35,7 @@
   <main id="welcome">
     <div class="kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><i></i> CHARLES &nbsp; / &nbsp; LUMEN PARK</div>
     <h1 data-i18n="game.name">浮光乐园</h1>
-    <p data-i18n="game.lead">十座作品岛，一间水上美术馆，六幅能走进去的画。</p>
+    <p data-i18n="game.lead">十座作品岛，一间水上美术馆，八幅能走进去的画。</p>
     <div class="actions"><button class="primary" id="enter" disabled><span data-i18n="game.loading">正在布展…</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
     <button class="glass" id="open-map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17"/></svg><span data-i18n="game.map">导览图</span></button></div>
     <div class="excursions"><button class="journey-link" id="open-journeys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><span data-i18n="game.journeys">入画漫游</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
@@ -57,7 +57,8 @@
     <div id="pad" class="touch" role="group" aria-label="移动摇杆" data-i18n-aria-label="game.stick"><i></i></div>
     <button id="jump" type="button" class="round touch" aria-label="跳跃" data-i18n-aria-label="game.jump" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L12 3L20 11M12 4V17M5 21H19"/></svg></button>
     <div class="touch" id="swipe">‹　<span data-i18n="game.swipe">滑动转向</span>　›</div>
-    <button id="use" class="glass" hidden><kbd>E</kbd><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
+    <button id="rise" class="glass" hidden><kbd>Q</kbd><span data-i18n="game.rise">回到岸上</span></button>
+    <button id="use" class="glass" aria-live="polite" hidden><kbd>E</kbd><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
   </div>
   <section id="challenge" hidden>
     <div id="bench" hidden>
@@ -91,9 +92,9 @@
     </div>
   </section>
   <section id="journeys" class="overlay" hidden>
-    <div class="book"><div class="book-head"><small>CHARLES　/　ATLAS　✦　01 — 06</small><h2 data-i18n="game.journeys">入画漫游</h2>
+    <div class="book"><div class="book-head"><small>CHARLES　/　ATLAS　✦　01 — 08</small><h2 data-i18n="game.journeys">入画漫游</h2>
       <button id="journeys-close" class="round" type="button" aria-label="关闭" data-i18n-aria-label="game.close" title="关闭" data-i18n-title="game.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
-      <div class="leaves"><button data-painting="night"><small>01　/　STARRY NIGHT</small><strong data-i18n="game.night">星夜之上</strong><span data-i18n="game.nightInfo">循着《星空》的笔触，飞越麦田和钟楼。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="jade"><small>02　/　SHAN SHUI</small><strong data-i18n="game.jade">千山行舟</strong><span data-i18n="game.jadeInfo">走进青绿山水，乘一叶小舟穿过群山。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="bian"><small>03　/　BIAN RIVER</small><strong data-i18n="game.bian">汴河灯市</strong><span data-i18n="game.bianInfo">过《清明上河图》的虹桥，放飞天灯。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="fuji"><small>04　/　FUJI</small><strong data-i18n="game.fuji">浪上富岳</strong><span data-i18n="game.fujiInfo">踏上北斋笔下的浪，或随无人机看海。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="garden"><small>05　/　WATER LILIES</small><strong data-i18n="game.garden">睡莲回响</strong><span data-i18n="game.gardenInfo">走入莫奈的《睡莲》，接奏花开的旋律。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="gold"><small>06　/　WHEATFIELD</small><strong data-i18n="game.gold">麦浪飞书</strong><span data-i18n="game.goldInfo">飞入梵高的《麦田群鸦》，穿越金环。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div>
+      <div class="leaves"><button data-painting="night"><small>01　/　STARRY NIGHT</small><strong data-i18n="game.night">星夜之上</strong><span data-i18n="game.nightInfo">循着《星空》的笔触，飞越麦田和钟楼。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="jade"><small>02　/　SHAN SHUI</small><strong data-i18n="game.jade">千山行舟</strong><span data-i18n="game.jadeInfo">走进青绿山水，乘一叶小舟穿过群山。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="bian"><small>03　/　BIAN RIVER</small><strong data-i18n="game.bian">汴河灯市</strong><span data-i18n="game.bianInfo">过《清明上河图》的虹桥，放飞天灯。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="fuji"><small>04　/　FUJI</small><strong data-i18n="game.fuji">浪上富岳</strong><span data-i18n="game.fujiInfo">踏上北斋笔下的浪，或随无人机看海。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="garden"><small>05　/　WATER LILIES</small><strong data-i18n="game.garden">睡莲回响</strong><span data-i18n="game.gardenInfo">走入莫奈的《睡莲》，接奏花开的旋律。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="gold"><small>06　/　WHEATFIELD</small><strong data-i18n="game.gold">麦浪飞书</strong><span data-i18n="game.goldInfo">飞入梵高的《麦田群鸦》，穿越金环。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="snow"><small>07　/　RIVER SNOW</small><strong data-i18n="game.snow">江雪</strong><span data-i18n="game.snowInfo">独钓寒江，等一尾金鱼带你入夜。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="arles"><small>08　/　ARLES</small><strong data-i18n="game.arles">阿尔勒之夜</strong><span data-i18n="game.arlesInfo">走进梵高笔下的咖啡座，听街灯演奏。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div>
       <div class="book-foot">
         <button id="ticket"><b>✦　LP 01</b><span><span data-i18n="game.express">星夜列车</span><small data-i18n="game.itinerary">星夜站　—　千山渡　—　汴河　—　浮光乐园</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
         <button class="journey-link" data-race><b>∞</b><span data-i18n="game.orbit">莫比乌斯竞速</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>

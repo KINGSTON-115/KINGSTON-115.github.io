@@ -35,7 +35,7 @@ function instruments(ctx){
   return {wind,rain,water,motor,engine,step,bell,master:bus.gain};
 }
 export function soundscape(){
-  let ctx,fx,last=-1,stepAt=0,bellAt=0,failed=false,muted=false;
+  let ctx,fx,last=-1,phase,stepAt=0,bellAt=0,failed=false,muted=false;
   return (state,p,mode,stride)=>{
     if(failed)return;
     const audio=state.music?.();
@@ -50,7 +50,12 @@ export function soundscape(){
       if(now-last<.078)return;last=now;
       const race=state.contest?.id==='orbit',lab=state.contest?.id==='lab';
       const playing=mode==='play'||mode==='ride',drive=(race||lab)&&state.contest.phase==='play';
-      const eye=state.drone??p;
+      const eye=state.drone??state.seated??p;
+      if(phase!==state.seated?.phase){
+        phase=state.seated?.phase;
+        if(playing&&phase==='bite')fx.bell(739.99,-.15);
+        if(playing&&phase==='caught')fx.bell(880,.15);
+      }
       const park=!p.realm&&!race&&!lab,indoor=park&&p.z< -31&&Math.abs(p.x)<7&&!state.drone;
       const outside=!indoor&&!race&&!lab&&(playing||mode==='clock'||mode==='intro'||mode==='card');
       const set=(param,v)=>param?.setTargetAtTime(v,now,.14);
@@ -60,13 +65,13 @@ export function soundscape(){
       set(fx.wind.filter.frequency,300+gust*190);
       set(fx.wind.pan,.42*Math.sin(now*.42));
       set(fx.rain.gain,outside&&park ? .16*state.sky.rain : 0);
-      const waves=outside&&(park||['jade','bian','garden','fuji'].includes(p.realm));
+      const waves=outside&&(park||['jade','bian','garden','fuji','snow'].includes(p.realm));
       const angle=Math.atan2(-eye.x,eye.z)-eye.angle;
       set(fx.water.gain,waves?(.047+.021*Math.cos(now*1.42))*(p.sailing ? 2 : state.drone ? .18 : 1):0);
       set(fx.water.pan,Math.sin(angle)*.65);
       set(fx.motor.gain,drive ? .059 : playing&&state.drone ? .021 : 0);
       set(fx.engine.frequency,drive?57+4*state.contest.speed:149);
-      if(playing&&!p.air&&!p.sailing&&!state.drone&&stride>stepAt+1.65){fx.step(!p.realm);stepAt=stride;}
+      if(playing&&!p.air&&!p.sailing&&!state.drone&&stride>stepAt+1.65){fx.step(!p.realm||p.realm==='arles');stepAt=stride;}
       if(playing&&!indoor&&park&&now>bellAt&&Math.hypot(eye.x-28,eye.z+28)<19){
         fx.bell(587.33,Math.sin(Math.atan2(28-eye.x,eye.z+28)-eye.angle));bellAt=now+13;
       }

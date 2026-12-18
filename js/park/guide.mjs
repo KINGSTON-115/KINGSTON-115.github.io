@@ -9,7 +9,7 @@ const tau=Math.PI*2;
 const markers=[...projects,plaza,wheel,entrance,gallery];
 const symbols=new Map([[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥']]);
 export const name=site=>t(site.index==null?'game.'+site.id:'photograph.'+site.id);
-export function mapGuide(player,found,travel,visited,enter) {
+export function mapGuide(player,found,travel,visited,enter,eye) {
   const canvas=$('#plan'),mini=$('#compass canvas');
   const positions=markers.map(s=>s===gallery?{x:0,z:-34}:s);
   const show=(el,large)=>{
@@ -26,7 +26,7 @@ export function mapGuide(player,found,travel,visited,enter) {
       c.save();c.rotate(i*tau/48);c.fillStyle='#f1d39c';c.fillRect(-.14,-44,.28,i%4?1.1:2.1);c.restore();
     }
     const id=player.realm;
-    const climbing=id==='fuji',factor=climbing?mapScale:.45,offset=climbing?36:0;
+    const climbing=id==='fuji',factor=climbing?mapScale:id==='arles'?1.05:.45,offset=climbing?36:0;
     if(id){
       if(climbing){
         c.strokeStyle='#cea267';c.lineWidth=.66;
@@ -36,20 +36,23 @@ export function mapGuide(player,found,travel,visited,enter) {
           ring(p.x*factor,p.z*factor+offset,p.r*factor,'#ffe6af');
         }
       }else{
-        c.save();c.scale(.45,.45);
-        c.fillStyle='#56877835';c.fillRect(-51,-66,102,132);
+        c.save();c.scale(factor,factor);
+        c.fillStyle='#56877835';
+        if(id==='arles'){c.fillRect(-7.5,-32,15,59);c.fillRect(-29,-16.5,58,9);}
+        else if(id==='snow')c.fillRect(-30,-66,60,132);
+        else c.fillRect(-51,-66,102,132);
         c.fillStyle='#ffc27d77';
-        for(const {x,z,w,d} of buildings[id])c.fillRect(x-w/2,z-d/2,w,d);
+        for(const {x,z,w,d} of buildings[id])if(id!=='arles'||Math.hypot(x,z)<31)c.fillRect(x-w/2,z-d/2,w,d);
         const path=id==='night'||id==='gold';
         c.strokeStyle=path?'#b7934f':'#31808d';c.lineWidth=path?4:width(id)*2;
-        c.beginPath();for(let z=-66;z<=66;z++)c.lineTo(id==='night'?Math.sin(z*.21)*2:id==='gold'?wheatPath(z):channel(id,z),z);c.stroke();
+        if(id!=='arles'){c.beginPath();for(let z=-66;z<=66;z++)c.lineTo(id==='night'?Math.sin(z*.21)*2:id==='gold'?wheatPath(z):channel(id,z),z);c.stroke();}
         if(id==='gold')for(const side of [-1,1])line({x:side*51,z:-58},{x:0,z:10});
         c.strokeStyle='#d8a774';c.lineWidth=4;
         for(const z of crossings[id])line({x:channel(id,z)+13,z},{x:channel(id,z)-13,z});
         c.restore();
         if(departures[id]){
           const {x,z}=departures[id];
-          c.save();c.translate(x*.45,z*.45);c.rotate(tau/8);
+          c.save();c.translate(x*factor,z*factor);c.rotate(tau/8);
           c.fillStyle='#ff8956';c.fillRect(-2,-2,4,4);c.restore();
         }
       }
@@ -70,7 +73,8 @@ export function mapGuide(player,found,travel,visited,enter) {
         if(large) {c.fillStyle=ink;c.font=`bold ${s.number?3.4:5.6}px sans-serif`;c.fillText(s.number??symbols.get(s),x,z+.26);}
       });
     }
-    c.save();c.translate(id?player.x*factor:player.x,id?player.z*factor+offset:Math.max(-34,player.z));c.rotate(player.angle);
+    const view=eye();
+    c.save();c.translate(id?view.x*factor:view.x,id?view.z*factor+offset:Math.max(-34,view.z));c.rotate(view.angle);
     c.fillStyle='#caff5b57';c.beginPath();c.moveTo(0,0);c.arc(0,0,11,-2.27,-.87);c.closePath();c.fill();
     c.beginPath();c.moveTo(0,-4.3);c.lineTo(-2.66,2.7);c.lineTo(0,1.55);c.lineTo(2.66,2.7);c.closePath();
     c.strokeStyle='#101911';c.lineWidth=1.2;c.stroke();c.fillStyle='#d1ff54';c.fill();c.restore();

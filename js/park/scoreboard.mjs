@@ -138,5 +138,5 @@ export function scoreboard(state,keys,axis,touch,clear,exit){
   boost.onpointerdown=e=>{e.preventDefault();turbo(state.contest);};
   boost.onclick=e=>{if(!e.detail)turbo(state.contest);};
   hold.onclick=pause;go.onclick=start;$('#leave').onclick=close;
-  return {open,advance,pause,render,keydown,note};
+  return {open,close,advance,pause,render,keydown,note};
 }

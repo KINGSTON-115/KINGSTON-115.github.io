@@ -9,6 +9,7 @@ import { scoreboard } from './park/scoreboard.mjs';
 import { setupSoundtrack } from './soundtrack.mjs';
 import { buildWorld } from './park/motion.mjs';
 import { advance,arrival,entrance,plaza,gallery,wheel,projects,photos,nearby,inGallery } from './park/plan.mjs';
+import { sit,seatAction,pull,advanceSeat } from './park/interludes.mjs';
 import { mapGuide,guideCard,name } from './park/guide.mjs';
 
 const $=q=>document.querySelector(q),t=k=>window.siteI18n.t(k);
@@ -35,7 +36,7 @@ try{
 }catch{}
 let beforeBook='intro',parkPose,coverUntil=0;
 const curtain=$('#passage');
-const map=mapGuide(player,found,travel,visited,enterRegion);
+const map=mapGuide(player,found,travel,visited,enterRegion,()=>state.seated??player);
 function book(){
   beforeBook=mode;$('#to-park').hidden=!player.realm;show('journeys');
 }
@@ -45,18 +46,23 @@ function placeInRegion(id,start){
   ride=null;returnPose=null;active=target=null;state.release=null;
   resetLine();
   Object.assign(player,id?start:parkPose||arrival(entrance),{realm:id,air:false,sailing:false,heading:0});
+  // A few steps farther back let the café sign and clock share a narrow frame.
+  if(id==='arles'&&innerWidth<innerHeight){player.z+=2.1;player.angle=-.35;}
 }
-function enterRegion(id,start=starts[id]){
+function enterRegion(id,start=starts[id],fromLink=false){
+  const following=state.seated?.phase==='lantern'&&id==='arles'&&mode==='play';
   if(!id&&!player.realm)return;
+  if(following)dissolve(true);
   placeInRegion(id,start);
   if(touch.matches&&!document.fullscreenElement&&beforeBook==='intro'&&mode==='journeys')fullscreen();
   $('#toast').hidden=true;
-  resume();
+  if(fromLink)show('play');else resume();
   if(id==='fuji')toast(t(touch.matches?'game.tapHint':'game.jumpHint'));
   // The cover matches the first view. Keep it over slow-loading skies, but
   // always let the traveller through even if the panorama fails to load.
   curtain.textContent=t('game.'+(id||'name'));
   curtain.dataset.cover=id||'park';
+  curtain.classList.toggle('via-fish',following);
   curtain.style.opacity=1;coverUntil=performance.now()+2450;
 }
 const veil=$('#mist'),way=$('#wayfinder');
@@ -93,7 +99,7 @@ function clearMist(){
 }
 function resetStride(){state.stride=stride=newStride();}
 function resetLine(){
-  state.drone=null;resetStride();
+  state.seated=state.drone=null;resetStride();
   negatives=pendingPrint=null;
   player.trip=null;delete player.eye;clearMist();
 }
@@ -116,17 +122,17 @@ function finishLeg(){
   toast(t('game.'+({train:'disembark',river:'riverside',ascent:'arrival'})[leg]));
   hud();
 }
-function dissolve(){
+function dissolve(above=false){
   if(reduced.matches)return;
   const sheet=$('#transfer');
   for(const a of sheet.getAnimations())a.cancel();
-  world.imprint(sheet);sheet.hidden=false;
+  world.imprint(sheet);sheet.hidden=false;sheet.style.zIndex=above?'10':'';
   const fade=sheet.animate([{opacity:1},{opacity:1,offset:.11},{opacity:0}],{duration:650,easing:'ease-in-out'});
   fade.onfinish=()=>{sheet.hidden=true;sheet.width=sheet.height=1;};
 }
 function routeGuide(){
   const {realm,trip,x,z,angle}=player;
-  if(realm==='garden'||realm==='gold'){
+  if(['garden','gold','snow','arles'].includes(realm)){
     way.hidden=true;document.body.removeAttribute('data-transit');return;
   }
   const fuji=realm==='fuji',tour=stride.tour!=null;
@@ -151,6 +157,7 @@ function routeGuide(){
   if(trip)way.style.setProperty('--distance',`${100*trip.t/legs[trip.leg].duration}%`);
 }
 function action(){
+  if(player.realm==='snow'||player.realm==='arles')return seatAction(player.realm,state.seated);
   if(player.realm==='garden'||player.realm==='gold')return player.realm+'Play';
   if(player.trip)return 'skip';
   if(player.realm==='fuji'){
@@ -163,7 +170,22 @@ function action(){
   if(player.realm==='jade')return player.sailing?'dock':'embark';
   return 'release';
 }
+function stand(){
+  if(mode!=='play'||!state.seated)return;
+  dissolve();clearInput();state.seated=null;$('#toast').hidden=true;hud();
+}
+$('#rise').onclick=stand;
 function inkAction(){
+  if(player.realm==='snow'||player.realm==='arles'){
+    const s=state.seated;
+    if(!s){
+      dissolve();clearInput();resetStride();state.seated=sit(player.realm);
+      if(player.realm==='arles')toast(t('game.serenade'));else $('#toast').hidden=true;
+    }else if(s.phase==='listening')stand();
+    else if(s.phase==='lantern')enterRegion('arles');
+    else if(pull(s)){prefetch('arles');$('#toast').hidden=true;}
+    hud();return;
+  }
   if(player.realm==='garden'||player.realm==='gold'){challenge(player.realm);return;}
   if(player.realm==='fuji'){
     const what=action();if(!what)return;
@@ -232,6 +254,11 @@ async function fullscreen() {
   }catch{/* iOS and embedded browsers can still play in the viewport. */}
 }
 function hud() {
+  const phase=state.seated?.phase;
+  document.body.toggleAttribute('data-seated',!!phase);
+  $('#rise').hidden=!phase||phase==='listening';
+  trigger.classList.toggle('strike',phase==='bite'||phase==='lantern');
+  if(trigger.disabled!==(phase==='waiting'))trigger.disabled=phase==='waiting';
   const drone=state.drone;
   $('#clockwork').hidden=!!player.realm||!!player.trip;
   $('#finder').hidden=!drone;
@@ -354,7 +381,7 @@ function photo(i) {
 function disembark() {ride=null;Object.assign(player,arrival(wheel));player.angle+=Math.PI;player.pitch=0;show('play');}
 function interact() {
   if(mode==='ride'){disembark();return;}
-  if(mode!=='play')return;
+  if(mode!=='play'||coverUntil)return;
   if(state.drone){land();return;}
   if(player.trip){finishLeg();return;}
   if(player.realm){inkAction();return;}
@@ -370,7 +397,7 @@ function interact() {
   guideCard(site,state,()=>time,enterRegion,{challenge,adjustSky,launch});show('card');
 }
 function rotate(dx,dy,multiplier) {
-  const eye=state.drone??player;
+  const eye=state.drone??state.seated??player;
   eye.angle+=dx*multiplier;
   eye.pitch=Math.max(state.drone?-Math.PI/2:-1.28,Math.min(1.31,eye.pitch-dy*multiplier));
 }
@@ -403,7 +430,7 @@ function steer(e) {
 pad.onpointerdown=e=>{if(stick==null){stick=e.pointerId;pad.setPointerCapture(stick);steer(e);}};
 pad.onpointermove=steer;pad.onlostpointercapture=center;
 const jump=$('#jump');let jumpId=null,thumbX=0,thumbY=0;
-function canJump(){return mode==='play'&&!state.drone&&!player.trip&&!player.air&&!player.sailing&&stride.tour==null;}
+function canJump(){return mode==='play'&&!state.seated&&!state.drone&&!player.trip&&!player.air&&!player.sailing&&stride.tour==null;}
 jump.onpointerdown=e=>{
   if(!canJump()||jumpId!=null)return;
   e.preventDefault();thumbX=e.clientX;thumbY=e.clientY;jumpId=e.pointerId;jump.setPointerCapture(jumpId);pushOff(stride);
@@ -497,6 +524,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyM'&&!e.repeat){if(mode==='map')back();else if(['play','ride','pause','intro'].includes(mode))atlas();return;}
   if(e.code==='KeyE'&&!e.repeat){if(mode==='photo'||mode==='card')back();else interact();return;}
   if(!['play','ride'].includes(mode))return;
+  if(e.code==='KeyQ'&&!e.repeat){stand();return;}
   if(e.code==='Space'){e.preventDefault();if(state.drone)keys.add(e.code);else if(!e.repeat&&canJump())pushOff(stride);return;}
   if(/^(Arrow|Key[WASD]|Shift)/.test(e.code)){e.preventDefault();keys.add(e.code);}
 });
@@ -531,6 +559,11 @@ for(const id of ['atlas','viewer','journeys','postcard'])$('#'+id).onclick=e=>{i
 function move(dt) {
   const key=code=>Number(keys.has(code));
   rotate(key('ArrowRight')-key('ArrowLeft'),key('ArrowDown')-key('ArrowUp'),dt*1.7);
+  if(state.seated){
+    const cue=advanceSeat(state.seated,dt);
+    if(cue)hud();
+    return 0;
+  }
   if(mode==='ride'){ride+=dt/31;if(ride>=1)disembark();return 0;}
   if(player.trip){
     if(!waitForSky||performance.now()>waitForSky){
@@ -602,7 +635,10 @@ function frame(ts) {
   if(negatives&&playing){expose(ready);develop();}
   if(coverUntil&&(ready||ts>coverUntil)){
     coverUntil=0;curtain.style.opacity=0;
-    if(!reduced.matches)curtain.animate([{opacity:1},{opacity:1,offset:.2},{opacity:0}],{duration:935,easing:'ease-in-out'});
+    if(!reduced.matches){
+      const fish=curtain.classList.contains('via-fish');
+      curtain.animate([{opacity:1},{opacity:1,offset:fish?.57:.2},{opacity:0}],{duration:fish?2120:935,easing:'ease-in-out'});
+    }
   }
 }
 function error(){$('#challenge').hidden=true;show('error');}
@@ -613,6 +649,8 @@ try {
   state.music=setupSoundtrack(()=>{
     if(state.contest?.id==='garden')return 'duet';
     if(['orbit','lab'].includes(state.contest?.id))return 'workshop';
+    if(player.realm==='snow')return 'winter';
+    if(player.realm==='arles')return state.seated?'cafe':'paper';
     if(player.realm==='garden')return 'water';
     if(player.realm==='gold')return state.contest?'flight':'paper';
     if(player.trip)return player.trip.leg==='ascent'?'flight':player.trip.leg==='train'?'paper':'water';
@@ -624,8 +662,16 @@ try {
   });
   world.draw(player,mode,0,0,null,0);
   show('intro');$('#enter').disabled=false;
-  const link=location.hash.slice(1);
-  if(link==='flight')launch(true);
-  else if(['orbit','garden','gold','lab'].includes(link))challenge(link,true);
+  function followLink(){
+    const link=location.hash.slice(1);
+    if(link==='snow'||link==='arles'){
+      if(mode==='contest')matches.close();
+      state.clockView=null;
+      enterRegion(link,starts[link],true);
+    }else if(link==='flight'&&mode==='intro')launch(true);
+    else if(['orbit','garden','gold','lab'].includes(link)&&mode==='intro')challenge(link,true);
+  }
+  followLink();
+  window.addEventListener('hashchange',followLink);
   requestAnimationFrame(frame);
 }catch(e){console.error(e);error();}

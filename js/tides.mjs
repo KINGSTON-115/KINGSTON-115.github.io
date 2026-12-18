@@ -103,6 +103,8 @@ export function notes(index) {
 
 // Fader levels for the same ensemble. No seeking or retriggering on scroll.
 export const scenes = {
+  winter:   {felt:.44, bass:.42, bow:.89, pick:0, chip:0, glass:.8},
+  cafe:     {felt:1, bass:.82, bow:.23, pick:.56, chip:0, glass:.53},
   opening:  {felt:1, bass:.86, bow:.74, pick:.08, chip:0, glass:.32},
   workshop: {felt:.9, bass:1, bow:.54, pick:1, chip:0, glass:.08},
   keys:     {felt:.76, bass:.93, bow:.54, pick:.66, chip:1, glass:.2},
@@ -112,3 +114,31 @@ export const scenes = {
   paper:    {felt:1, bass:.68, bow:.44, pick:.2, chip:0, glass:.2},
   flight:   {felt:.84, bass:.85, bow:1, pick:.28, chip:0, glass:.92},
 };
+// 街灯小夜曲 / A Table for One. The same pulse but new harmony every bar.
+// Four answering couplets: high on the second pass, then an empty last bar.
+const serenade = [
+  ['G6','A',  'B4 - D5 E5 - D5  C#5 - - A4 - -'],
+  ['F','Bm',  'A4 - F#4 - E4 -  F#4 - B4 - - A4'],
+  ['Em','S',  'G4 - E4 B4 - -   A4 - G4 E4 - -'],
+  ['Am','D',  'F#4 - - A4 - E4  D4 - - - - A4'],
+  ['G','A',   'B4 - D5 E5 - D5  E5 - - A5 - G5'],
+  ['F','B',   'F#5 - - E5 - C#5 D5 - B4 - A4 -'],
+  ['Em','A',  'G4 - B4 E5 - D5  C#5 - A4 E4 - -'],
+  ['D','D5',  'F#4 - A4 D5 - -  - - - - - -'],
+];
+export function cafeNotes(index){
+  const [a,b,line]=serenade[index%serenade.length],events=[];
+  function put(part,step,note,level,length){
+    events.push({part,at:step*eighth,hz:pitch(note),level,duration:length*eighth});
+  }
+  for(const [i,id] of [a,b].entries()){
+    const [root,fifth,low,high]=chords[id].split(' '),t=i*6;
+    put('bass',t,root,.74,5.5);put('felt',t+1.04,fifth,.41,4);
+    put('felt',t+2,low,.44,3);put('pick',t+3.03,high,.59,3);
+    if(index%2||i)put('glass',t+4.96,low.replace('3','5'),.34,5);
+  }
+  line.split(/\s+/).forEach((note,i)=>{
+    if(note!=='-')put('felt',i+(i%3===2?.052:0),note,touch[i]*.95,4.7);
+  });
+  return events;
+}

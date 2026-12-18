@@ -50,18 +50,18 @@ export function setupSoundtrack(getScene, createBand=ensemble) {
   // is busy. Queue whole phrases, never use a JS timer to trigger a note.
   function queue() {
     const now = context.currentTime;
+    const cue = sceneAt();
+    if(scene!==cue)band.arrange(cue);
     if (next < now+.016) next = now+.045;
     if (next < now+.85) {
       band.playPhrase(index++,next);
       next += phrase;
     }
-    const cue = sceneAt();
     if (!reduced.matches && !document.documentElement.classList.contains('motion-paused')) {
       const levels = band.spectrum();
       for (const bars of meters) bars.forEach((bar,i)=>bar.style.setProperty('--level',(.16+.84*levels[i]).toFixed(2)));
     }
     if (scene===cue) return;
-    band.arrange(cue);
     if (cue==='flight' && scene && now-lastLift>phrase*2) {
       // Align to the next eighth. A second phrase may already be queued.
       const at = next - Math.floor((next-now-.06)/eighth)*eighth;
@@ -159,5 +159,8 @@ export function setupSoundtrack(getScene, createBand=ensemble) {
   sync();
   restore();
   // Interactive cues may borrow the unlocked clock, but never bypass mute.
-  return ()=>timer ? context : null;
+  const audio=()=>timer ? context : null;
+  // Share the scheduled downbeat, not the canvas frame clock, with the streetlights.
+  audio.beat=()=>timer ? (12+Math.floor((context.currentTime-next)/eighth)%12)%12 : null;
+  return audio;
 }

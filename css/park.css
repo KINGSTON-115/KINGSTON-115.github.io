@@ -313,3 +313,25 @@ h2{font:400 32px/1.25 var(--song);margin-top:5px}
 @media(max-height:360px){#challenge[data-id=lab] #brief{padding:10px 13px}#challenge[data-id=lab] #brief strong{margin-top:6px}#go{margin-top:6px}}
 @media(orientation:landscape) and (min-height:531px) and (max-width:920px){#challenge[data-id=lab] #brief{width:36vw;padding:20px 22px;max-height:78dvh;overflow:auto}}
 @media(max-width:540px){#postcard div :is(a,button){font-size:11px;padding:0 8px}#postcard div{max-width:100%;flex-wrap:wrap;justify-content:center}}
+/* Two nocturnes. Keep the touch map accessible while sitting. */
+[data-painting=snow],[data-cover=snow]{--painting:url('../assets/journey-snow.webp')}
+[data-painting=arles],[data-cover=arles]{--painting:url('../assets/journey-arles.webp')}
+@media(min-width:1050px){.leaves{grid-template-columns:repeat(4,minmax(0,1fr))}.leaves button{padding:16px}.leaves span{font-size:13px}}
+@media(min-width:761px) and (max-width:1049px){.leaves{grid-template-columns:repeat(2,minmax(0,1fr))}}
+[data-mode=play][data-seated] #hud :is(#pad,#aim,#swipe,#compass canvas){display:none!important}
+[data-seated] #compass{top:auto;background:#0d2536bf;border-radius:30px;min-height:42px;padding:6px 13px;bottom:6vh}
+#rise{position:fixed;bottom:6vh;right:var(--safe);min-height:42px;font-size:13px}
+#rise kbd{margin:0}
+[data-seated] #hud #use{bottom:6vh}
+#use:disabled{cursor:default;opacity:1;color:#fff6de;background:#10293bcc}
+#use:disabled :is(svg,kbd){display:none}
+#use.strike{color:#3b221b;background:linear-gradient(105deg,#fff9cd,#ffb54d);box-shadow:0 0 38px #ffa52894}
+#use.strike kbd{background:#632a16;color:#ffe7be}
+@media(max-width:560px){[data-seated] #hud #use{bottom:calc(6vh + 57px);font-size:13px;max-width:92vw}}
+@media(prefers-reduced-motion:no-preference){
+  #passage.via-fish{padding-top:22vh;background:radial-gradient(ellipse at 67% 28%,#986133,#172f48 28%,#061018 75%)}
+  #passage.via-fish:after{content:'';position:absolute;top:50%;left:50%;width:12vmin;height:7vmin;background:#ffdc84;clip-path:polygon(0 8%,29% 49%,51% 24%,75% 21%,100% 48%,77% 74%,55% 75%,29% 53%,0 91%,10% 50%);animation:swim 1.75s ease-in-out both}
+  #passage.via-fish:before{animation:glimmer 1.95s ease-out both}
+  @keyframes swim{0%{transform:translate(-50%,-130%) rotate(-12deg)}38%{transform:translate(-90%,-245%) rotate(12deg)}72%{transform:translate(115%,-290%) rotate(-35deg) scale(.7)}100%{transform:translate(175%,-355%) rotate(-65deg) scale(0)}}
+  @keyframes glimmer{0%{opacity:.09}68%{opacity:.6}82%{filter:blur(12px) brightness(2.3);opacity:.95}100%{filter:blur(0);opacity:1}}
+}

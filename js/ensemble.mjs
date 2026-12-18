@@ -1,4 +1,4 @@
-import { eighth, notes, scenes, takeoff } from './tides.mjs';
+import { eighth, notes, cafeNotes, scenes, takeoff } from './tides.mjs';
 
 // A short stereo room made entirely from decaying diffuse reflections.
 // A fixed seed gives the same space on each visit. No sampled instruments,
@@ -124,6 +124,7 @@ export function ensemble(context) {
     }
   }
 
+  let bar=0;
   return {
     output: output.gain,
     spectrum() {
@@ -135,10 +136,12 @@ export function ensemble(context) {
       for (const [part,value] of Object.entries(scenes[name])) {
         parts[part].gain.setTargetAtTime(value,time,scene ? .44 : .01);
       }
+      if(name==='cafe')bar=0;
       scene = name;
     },
     playPhrase(index, time) {
-      for (const note of notes(index)) play(note,time);
+      const line=scene==='cafe'?cafeNotes(bar++):notes(index);
+      for (const note of line) play(note,time);
     },
     lift(index,time) {
       for (const note of takeoff(index)) play(note,time);

@@ -44,9 +44,13 @@
 
 [![在乐园里拍下的三联照：正午的环湖步道、暮色里的摩天轮和星夜下的十座岛。](docs/readme/park-film.webp)](https://kingston-115.github.io/game.html?lang=zh#flight)
 
-**入画漫游**　04 号岛的时钟通向星夜，05 号岛的无人机飞向富士山，07 号岛的监测船驶入青绿山水，08 号岛的织锦展开成汴河灯市。再往前，09 号岛的琴键浮成一池睡莲，10 号岛的纸飞机落在金色麦田。也可以在入口直接选画。画里各有三枚金色画印，找到它们，再拍一张明信片，看看落款旁边多了什么。
+**入画漫游**　八幅画可以从入口直接选，也可以从展台走进去。04 号岛的时钟通向星夜，05 号岛的无人机飞向富士山，07 号岛的监测船驶入青绿山水，08 号岛的织锦展开成汴河灯市。再往前，09 号岛的琴键浮成一池睡莲，10 号岛的纸飞机落在金色麦田。画里各有三枚金色画印，找到它们，再拍一张明信片，看看落款旁边多了什么。
 
 [![从画里寄回的三张明信片：星夜之上、千山行舟、汴河灯市。](docs/readme/park-atlas.webp)](https://kingston-115.github.io/game.html?lang=zh)
+
+**[江雪](https://kingston-115.github.io/game.html?lang=zh#snow)　→　[阿尔勒之夜](https://kingston-115.github.io/game.html?lang=zh#arles)**　01 号岛还有一种信号，藏在浮漂里。登舟后等它沉下去，按 `E` 提竿。跟着那尾金鱼，就会来到 03 号岛通往的街角。坐到黄篷底下，杯里的咖啡还冒着热气。抬头看，有十二盏小灯在替《街灯小夜曲》数拍子。
+
+<a href="https://kingston-115.github.io/game.html?lang=zh#snow"><img src="assets/journey-snow.webp" width="49%" alt="江雪：一枝红梅探过雪岸，渔舟停在朱砂色的太阳下。"></a> <a href="https://kingston-115.github.io/game.html?lang=zh#arles"><img src="assets/journey-arles.webp" width="49%" alt="阿尔勒之夜：沿露天咖啡座向前，灯光一直铺到远处的钟楼。"></a>
 
 想一路走完，不翻地图？在「入画漫游」里选 **星夜列车**，从麦田走到站台。车窗外的星旋渐渐变成金线勾勒的山。到千山渡，换一叶小舟顺流去汴河，再从灯市乘一盏大天灯回家。回到湖畔，打开相机，里面有一张用这一路的风景印成的纪念车票。
 

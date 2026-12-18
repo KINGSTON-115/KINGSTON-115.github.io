@@ -1,3 +1,4 @@
+import { regions } from '../js/park/regions.mjs';
 import { skies } from '../js/park/almanac.mjs';
 import { signature } from './charles-mark.mjs';
 import { musicButton } from './music-markup.mjs';
@@ -65,7 +66,8 @@ export function parkPage(){return `<!DOCTYPE html>
     <div id="pad" class="touch" role="group" aria-label="" data-i18n-aria-label="game.stick"><i></i></div>
     <button id="jump" type="button" class="round touch" aria-label="" data-i18n-aria-label="game.jump" hidden>${icon('jump')}</button>
     <div class="touch" id="swipe">‹　${text('swipe')}　›</div>
-    <button id="use" class="glass" hidden><kbd>E</kbd><span></span>${icon('right')}</button>
+    <button id="rise" class="glass" hidden><kbd>Q</kbd>${text('rise')}</button>
+    <button id="use" class="glass" aria-live="polite" hidden><kbd>E</kbd><span></span>${icon('right')}</button>
   </div>
   <section id="challenge" hidden>
     <div id="bench" hidden>
@@ -96,9 +98,9 @@ export function parkPage(){return `<!DOCTYPE html>
     </div>
   </section>
   <section id="journeys" class="overlay" hidden>
-    <div class="book"><div class="book-head"><small>CHARLES　/　ATLAS　✦　01 — 06</small><h2 data-i18n="game.journeys"></h2>
+    <div class="book"><div class="book-head"><small>CHARLES　/　ATLAS　✦　01 — 08</small><h2 data-i18n="game.journeys"></h2>
       ${button('close','journeys-close','close')}</div>
-      <div class="leaves">${['night','jade','bian','fuji','garden','gold'].map((id,i)=>`<button data-painting="${id}"><small>0${i+1}　/　${['STARRY NIGHT','SHAN SHUI','BIAN RIVER','FUJI','WATER LILIES','WHEATFIELD'][i]}</small><strong data-i18n="game.${id}"></strong>${text(id+'Info')}${icon('right')}</button>`).join('')}</div>
+      <div class="leaves">${regions.map((id,i)=>`<button data-painting="${id}"><small>0${i+1}　/　${['STARRY NIGHT','SHAN SHUI','BIAN RIVER','FUJI','WATER LILIES','WHEATFIELD','RIVER SNOW','ARLES'][i]}</small><strong data-i18n="game.${id}"></strong>${text(id+'Info')}${icon('right')}</button>`).join('')}</div>
       <div class="book-foot">
         <button id="ticket"><b>✦　LP 01</b><span>${text('express')}<small data-i18n="game.itinerary"></small></span>${icon('right')}</button>
         <button class="journey-link" data-race><b>∞</b>${text('orbit')}${icon('right')}</button>
