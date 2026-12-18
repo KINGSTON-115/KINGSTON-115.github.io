@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { group,mesh,workshop,lights,paint,basic,random,tau } from './art.mjs';
 import { aerostats } from './aerial.mjs';
-import { polar,spokes,projects,pierAngle,turn,wheel } from './plan.mjs';
+import { polar,spokes,projects,pierAngle,coveAngle,turn,wheel } from './plan.mjs';
 
 const gold='#dfa567',metal='#234657',light='!#ffce77';
 function brassDeck() {
@@ -75,14 +75,15 @@ function bridge(scene,b,tex,angle,from,to,width,lamps=true) {
   b.add('box',metal,mid.x,-.35,mid.z,width,.65,length,-angle);
   const at=(r,k)=>[Math.sin(angle)*r+Math.cos(angle)*k,-Math.cos(angle)*r+Math.sin(angle)*k];
   for(const d of [-1,1]) {
-    const edge=width/2-.1, [x,z]=at((from+to)/2,d*edge);
+    const span=angle===coveAngle&&d===-1?length-1.45:length;
+    const edge=width/2-.1, [x,z]=at(from+span/2,d*edge);
     for(const [k,h,w,col] of [[0,.09,.18,gold],[0,.85,.09,metal],[0,.90,.04,light],[0,.4,.045,gold],[-.34,.012,.05,light],[-.42,.012,.02,gold]]) {
       const px=x+d*k*Math.cos(angle),pz=z+d*k*Math.sin(angle);
-      b.add('box',col,px,h,pz,w,w,length,-angle);
+      b.add('box',col,px,h,pz,w,w,span,-angle);
     }
-    const count=Math.round(length/1.65);
+    const count=Math.round(span/1.65);
     for(let i=0;i<=count;i++) {
-      const [x,z]=at(from+i*length/count,d*edge);
+      const [x,z]=at(from+i*span/count,d*edge);
       b.add('box',metal,x,.54,z,.16,1.08,.16,-angle);
       b.add('box',gold,x,1.04,z,.2,.08,.2,-angle);b.bulb(x,1.134,z,.062,.86);
       if(lamps && i%3===0 && i!==count)lantern(b,x,z,1.89);
@@ -92,7 +93,7 @@ function bridge(scene,b,tex,angle,from,to,width,lamps=true) {
 // A chain of hamlets runs along the forest edge. The windows share a
 // single points buffer and disappear in daylight; the houses stay put.
 function lakeshore(scene,b){
-  const r=random(64091),windows=[];
+  const r=random(64091),windows=[],panes=workshop(scene),delays=[];
   for(let j=0;j<15;j++){
     const a=(j+.5)*tau/15;
     if(Math.cos(a)>.95)continue;
@@ -105,7 +106,8 @@ function lakeshore(scene,b){
       for(let k=0;k<2;k++){
         const lamp=polar(angle+(k-.5)*.015,rad-1.05);
         windows.push([lamp.x,h-.5,lamp.z,1.68,'#ffb258']);
-        b.add('box','!#ffda89',lamp.x,h-.5,lamp.z,.27,.49,.09,-angle);
+        delays.push((Math.cos(a)*.5+.5)*.68+r()*.32);
+        panes.add('box','!#ffda89',lamp.x,h-.5,lamp.z,.27,.49,.09,-angle);
       }
       if(!i){
         b.add('post','#ce9565',x,h+2,z,.6,4,.6);
@@ -114,7 +116,22 @@ function lakeshore(scene,b){
       }
     }
   }
-  return lights(scene,windows,114);
+  const glow=lights(scene,windows,114),sizes=glow.geometry.attributes.diameter;
+  let glass,last;
+  panes.finish((kind,m)=>glass=m);
+  const tint=new T.Color(),gold=new T.Color(0xffda89),blue=new T.Color(0x568094);
+  return s=>{
+    const level=Math.round(42*T.MathUtils.clamp(1.18-s.day*1.6+s.rain*.64,0,1))/42;
+    if(level===last)return;
+    last=level;glow.visible=level>0;
+    for(let i=0,j=0;i<windows.length;i++){
+      const lighthouse=windows[i][3]>2;
+      const fade=lighthouse?.3+.7*level:T.MathUtils.smoothstep(level,delays[j]*.76,delays[j]*.76+.23);
+      sizes.setX(i,windows[i][3]*fade);
+      if(!lighthouse)glass.setColorAt(j++,tint.copy(blue).lerp(gold,fade));
+    }
+    sizes.needsUpdate=glass.instanceColor.needsUpdate=true;
+  };
 }
 export function landscape(scene) {
   const b=workshop(scene),rng=random(76001),deck=basic(brassDeck()),wood=planks();
@@ -178,6 +195,7 @@ export function landscape(scene) {
   for(const a of spokes) bridge(scene,b,wood,a,10.56,21.42,5.55);
   bridge(scene,b,wood,0,26.68,32.4,5.55);
   bridge(scene,b,wood,pierAngle,26.68,40.3,4.45);
+  bridge(scene,b,wood,coveAngle,26.68,40.51,3.4,false);
   // The garden beds sit between the six open bridge landings.
   for(let i=0;i<12;i++) {
     const a=i*turn;
@@ -188,7 +206,7 @@ export function landscape(scene) {
     b.add('circle',metal,q.x,-.43,q.z,2.2,1.16,2.2);flowerbed(b,q.x,q.z,1.8,rng);
     if(i%3!==1 && i!==6 && i!==5)blossom(b,q.x,q.z,1.33,rng,i%2===0);
     const lamp=polar((i+.5)*turn,20.83);lantern(b,lamp.x,lamp.z,2.07);
-    if(i!==1){const post=polar((i+.5)*turn,27.15);lantern(b,post.x,post.z,2.6);}
+    if(i!==1&&i!==3){const post=polar((i+.5)*turn,27.15);lantern(b,post.x,post.z,2.6);}
   }
   for(const p of projects) {
     b.add('circle',metal,p.x,-.5,p.z,6,1,6);
@@ -249,7 +267,7 @@ export function landscape(scene) {
       }
       for(const m of leaves)m.instanceColor.needsUpdate=true;
     }
-    village.visible=s.day<.7;flies.visible=s.day<.7;flies.rotation.y=t*.016;flies.position.y=.32*Math.sin(t*.7);
+    village(s);flies.visible=s.day<.7;flies.rotation.y=t*.016;flies.position.y=.32*Math.sin(t*.7);
     balloons.forEach(({g,y},i)=>{g.position.y=y+Math.sin(t*.25+i)*.88;g.rotation.y=t*.06;});};
 }
 

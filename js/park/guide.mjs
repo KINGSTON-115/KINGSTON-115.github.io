@@ -1,6 +1,6 @@
 import { onFilm,coastRoll } from '../exhibition.mjs';
 import { deck } from './pier.mjs';
-import { projects,plaza,entrance,gallery,wheel,destinations,spokes,polar } from './plan.mjs';
+import { projects,plaza,entrance,gallery,wheel,lakeside,destinations,spokes,polar } from './plan.mjs';
 import { marks,stampKey,doors,channel,crossings,buildings,width,wheatPath } from './regions.mjs';
 import { trail,mapScale } from './course.mjs';
 import { departures } from './line.mjs';
@@ -8,8 +8,8 @@ import { simulateResponse,initialKd } from '../pid-response.mjs';
 
 const $=q=>document.querySelector(q), t=k=>window.siteI18n.t(k);
 const tau=Math.PI*2;
-const markers=[...projects,plaza,wheel,entrance,gallery];
-const symbols=new Map([[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥']]);
+const markers=[...projects,plaza,wheel,entrance,gallery,lakeside];
+const symbols=new Map([[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥'],[lakeside,'☼']]);
 export const name=site=>t(site.index==null?'game.'+site.id:'photograph.'+site.id);
 export function mapGuide(player,found,travel,visited,enter,eye,toWall,negatives) {
   const canvas=$('#plan'),mini=$('#compass canvas');
@@ -71,7 +71,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,toWall,negatives)
       });
     }else{
       c.strokeStyle='#466b68';c.lineWidth=3.1;
-      spokes.forEach(a=>line(polar(a,a?24:34)));line(wheel,polar(wheel.angle,24));
+      spokes.forEach(a=>line(polar(a,a?24:34)));line(wheel,polar(wheel.angle,24));line(lakeside,polar(lakeside.angle,24));
       ring(0,0,24,null,'#59817a',4);ring(0,0,9,'#466b68','#e5be79');
       c.fillStyle='#ffdc98';c.font='bold 3.8px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText('N',0,-40);
       markers.forEach((s,i)=>{
@@ -149,7 +149,7 @@ function play(i,state){
   release=setTimeout(()=>{state.key=null;buttons[i]?.classList.remove('on');},260);
 }
 const toggles={hero:['race','race','fold'],pcb:['spread','spread','join'],drone:['fly','launch','land'],laser:['fast','scan','slow']};
-export function guideCard(site,state,now,enter,{challenge,adjustSky,launch}) {
+export function guideCard(site,state,now,enter,{challenge,adjustSky,launch,rest}) {
   const toy=$('#toy');toy.replaceChildren();
   $('#card small').textContent=site.number?`✦  ${site.number}  /  10  ·  ${t('game.stars')}`:'∞  /  LUMEN PARK';
   $('#card h2').textContent=name(site);$('#card p').textContent=t(site.summary??'game.heroText');
@@ -184,6 +184,7 @@ export function guideCard(site,state,now,enter,{challenge,adjustSky,launch}) {
     add('label',t('game.pianoPlay'));
     Array.from('CDEFGAB',(letter,i)=>button(letter,()=>play(i,state),'ivory'));
   }
+  if(id==='ship')button(t('game.lakeLink')+' ↗',()=>rest(),'journey-link');
   if(id==='clock')button(t('game.clockwork')+' ↗',adjustSky);
   if(id==='signal'||id==='pcb')button(t('game.labLink')+' ↗',()=>challenge('lab'),'journey-link');
   if(id==='hero')button('∞　'+t('game.orbit')+' ↗',()=>challenge('orbit'),'journey-link');

@@ -1,5 +1,13 @@
 // Names on the map, brass signs, and the field guide share one key.
 export const parkWords = {
+  'game.lakeside':['湖畔长椅','Lake bench'],'game.lakeLink':['借一天给湖','A day by the lake'],
+  'game.lakeSit':['坐下，看湖上的一天','Sit for a day by the lake'],
+  'game.lakeStill':['留住此刻','Hold the light'],'game.lakeContinue':['让时间走','Let time run'],
+  'game.lakeSkip':['下一刻','Next hour'],'game.lakeReplay':['再看一天','Another day'],
+  'game.lakeCat':['唤猫','Call the cat'],'game.lakeMist':['雾从湖心来','Mist on the water'],
+  'game.lakeTrain':['列车穿过晴空','Train across the sky'],'game.lakeRain':['雨落一湖','Rain on the lake'],
+  'game.lakeBow':['雨停，虹起','After the rain'],'game.lakeBoat':['等一艘归舟','A boat heading home'],
+  'game.lakeLights':['山那边亮灯了','Lights on the hills'],'game.lakeStars':['星星睡在水里','Stars asleep in water'],
   'game.aerial':['航拍','Drone'], 'game.flightLink':['无人机航拍','Fly a drone'], 'game.ground':['返航','Land'],
   'game.reframe':['换机位','Next view'], 'game.climbAir':['上升','Ascend'], 'game.sinkAir':['下降','Descend'],
   'game.flightKeys':['空格升 · Shift 降　/　T 调光阴　/　P 拍摄','Space rise · Shift descend  /  T time  /  P shutter'],

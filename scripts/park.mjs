@@ -5,7 +5,9 @@ import { musicButton } from './music-markup.mjs';
 import { languagePicker } from './i18n-markup.mjs';
 import { assetUrl } from './asset-url.mjs';
 
-const paths={aerial:'M4 4L20 20M4 20L20 4M1 6V2H7M17 2H23V6M1 18V22H7M17 22H23V18M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z',clockwork:'M12 2V4 M12 20V22 M2 12H4 M20 12H22 M5 5L6.5 6.5 M17.5 17.5L19 19 M5 19L6.5 17.5 M17.5 6.5L19 5 M12 6A6 6 0 1 0 12 18A6 6 0 1 0 12 6 M12 9V12L14.5 13.5',
+const paths={lake:'M2 14H22M4 18Q8 16 12 18T20 18M8 21H16M6 14A6 6 0 0 1 18 14M12 3V5M3 6L5 8M21 6L19 8',
+  cat:'M4 11L4 4L10 8Q12 7 14 8L20 4V11Q25 21 12 21Q-1 21 4 11ZM8 14H9M15 14H16M11 17H13',
+  aerial:'M4 4L20 20M4 20L20 4M1 6V2H7M17 2H23V6M1 18V22H7M17 22H23V18M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z',clockwork:'M12 2V4 M12 20V22 M2 12H4 M20 12H22 M5 5L6.5 6.5 M17.5 17.5L19 19 M5 19L6.5 17.5 M17.5 6.5L19 5 M12 6A6 6 0 1 0 12 18A6 6 0 1 0 12 6 M12 9V12L14.5 13.5',
   jump:'M4 11L12 3L20 11M12 4V17M5 21H19',shutter:'M2 7H7L9 4H15L17 7H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z',
   map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17',
   full:'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',pause:'M8 5V19M16 5V19',close:'M5 5L19 19M19 5L5 19',
@@ -49,7 +51,8 @@ export function parkPage(){return `<!DOCTYPE html>
     <button class="glass" id="open-map">${icon('map')}${text('map')}</button></div>
     <div class="excursions"><button class="journey-link" id="open-journeys">${icon('star')}${text('journeys')}${icon('right')}</button>
       <button class="journey-link" data-race><b>∞</b>${text('orbit')}${icon('right')}</button>
-      <button class="journey-link" data-lab><b>⌁</b>${text('labLink')}</button></div>
+      <button class="journey-link" data-lab><b>⌁</b>${text('labLink')}</button>
+      <button class="journey-link" id="open-lake">${icon('lake')}${text('lakeLink')}</button></div>
   </main>
   <footer id="hints"><div class="desktop"><kbd>W A S D</kbd>${text('keys')}<kbd data-i18n="game.mouse"></kbd>${text('look')}<kbd>Space</kbd>${text('jump')}<kbd>Shift</kbd>${text('run')}<kbd>E</kbd>${text('use')}<kbd>M</kbd>${text('map')}<kbd>F</kbd>${text('aerial')}<kbd>T</kbd>${text('clockwork')}<kbd>Esc</kbd>${text('pause')}</div>
     <span class="touch" data-i18n="game.touch"></span><a href="index.html">${icon('left')}<span data-i18n="common.home"></span></a></footer>
@@ -67,6 +70,10 @@ export function parkPage(){return `<!DOCTYPE html>
     <button id="jump" type="button" class="round touch" aria-label="" data-i18n-aria-label="game.jump" hidden>${icon('jump')}</button>
     <div class="touch" id="swipe">‹　${text('swipe')}　›</div>
     <button id="rise" class="glass" hidden><kbd>Q</kbd>${text('rise')}</button>
+    <div id="lake-actions" hidden>
+      <button class="glass" id="hold-day"><kbd>E</kbd><span></span></button>
+      <button class="glass" id="call-cat"><kbd>R</kbd>${icon('cat')}${text('lakeCat')}</button>
+    </div>
     <div id="film-dock" hidden>
       <button id="to-wall" class="glass"><kbd>Q</kbd>${text('toWall')}</button>
       <button id="turn-film" class="glass"><kbd>R</kbd><span></span>${icon('right')}</button>
@@ -96,7 +103,7 @@ export function parkPage(){return `<!DOCTYPE html>
   </section>
   <section id="atlas" class="overlay" hidden>
     <div class="map-frame"><div class="map-sheet">
-      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map"></h2><button class="journey-link" id="map-journeys">${icon('star')}${text('journeys')}${icon('right')}</button><button class="journey-link" id="map-flight">${icon('aerial')}${text('flightLink')}${icon('right')}</button></div><p data-i18n="game.help"></p></div>
+      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map"></h2><button class="journey-link" id="map-journeys">${icon('star')}${text('journeys')}${icon('right')}</button><button class="journey-link" id="map-flight">${icon('aerial')}${text('flightLink')}${icon('right')}</button><button class="journey-link" id="map-lake">${icon('lake')}${text('lakeLink')}</button></div><p data-i18n="game.help"></p></div>
       <canvas id="plan" width="820" height="820" aria-label="" data-i18n-aria-label="game.map"></canvas>
       <div id="stops"></div></div>${button('close','map-close','close')}
     </div>

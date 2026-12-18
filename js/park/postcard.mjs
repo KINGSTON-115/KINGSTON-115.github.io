@@ -3,6 +3,7 @@ import { regions } from './regions.mjs';
 
 // Small line engravings for the postmarks, in a 120-unit circle.
 const plates={
+  lakeside:'M-40 13Q-32 7 -19 13T3 13T26 13T40 13M-27 23Q-18 17 -5 23T24 23M-19 4A19 19 0 1 1 19 4M0 -38V-30M-31 -30L-25 -23M31 -30L25 -23M-40 -9H-30M30 -9H40M-12 32H11',
   'lens-dusk':'M-41 9Q-22 1 -1 9T40 9M-30 19Q-14 13 0 19T29 19M-18 -4A18 18 0 0 1 18 -4M-34 -26Q-26 -33 -17 -20Q-13 -31 -2 -32M15 -35Q24 -36 27 -29Q32 -35 38 -32',
   'lens-blue':'M-37 12H36L24 23H-24ZM-4 -36V7H-31ZM3 -23V7H24ZM-31 31Q-19 24 -3 31T31 31',
   'lens-harbor':'M-37 10H37M-29 10A30 30 0 1 1 29 10M-19 10A20 20 0 1 1 19 10M-26 19H27M-16 27H16M-8 35H8',
@@ -37,9 +38,9 @@ export function postcard(frame,id,title,count){
   c.fillText(title,57,y+99,940);
   const date=new Date(),two=n=>String(n).padStart(2,'0');
   c.fillStyle='#846644';c.font='26px "JetBrains Mono", monospace';
-  const serial=onFilm(id)?`F0${coastRoll.indexOf(onFilm(id))+1}`:id==='flight'?'AIR':two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
+  const serial=onFilm(id)?`F0${coastRoll.indexOf(onFilm(id))+1}`:id==='flight'?'AIR':id==='lakeside'?'LAKE':two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
   c.fillText(`L U M E N   P A R K    /    ${serial}    ·    ${stamp}`,60,y+153,910);
-  const total=id==='park'?10:3;
+  const total=id==='park'||id==='lakeside'?10:3;
   c.translate(1190,y+106);c.strokeStyle='#a58351';c.lineWidth=2;
   for(let i=0;i<total;i++){
     c.save();c.translate((i-(total-1)/2)*(total===3?51:32),0);

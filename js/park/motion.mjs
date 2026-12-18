@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { landing } from './lakeside.mjs';
+import { life } from './life.mjs';
 import { weather } from './weather.mjs';
 import { pickLily } from './impressions.mjs';
 import { journey,lanterns } from './journey.mjs';
@@ -35,7 +37,7 @@ export function buildWorld(canvas,state,t) {
   const rim=new T.DirectionalLight(0x97defa,1.16);rim.position.set(12,4,-9);scene.add(rim);
   const sky=horizon(scene),park=landscape(scene),wheel=ferris(scene),models=showgrounds(scene,state,t),hall=museum(scene,t),flight=planes(scene,state);
   const rng=random(204);const fireworks=Array.from({length:6},()=>lights(scene,Array.from({length:106},()=>[(rng()-.5)*11,(rng()-.5)*10,(rng()-.5)*10,.91,['#ffcc66','#ceff6a','#ffc0bc'][Math.floor(rng()*3)]])));
-  const season=weather(scene,mobile,sun,hemi,rim);
+  const season=weather(scene,mobile,sun,hemi,rim),shore=landing(scene),lake=life(scene);
   let painting,balloon,homecoming;
   let quality=1,lift=1,focus=0;
   function resize() {
@@ -76,7 +78,10 @@ export function buildWorld(canvas,state,t) {
       }
       if(realm){
         lift=focus=0;
-        if(!painting&&camera.view?.enabled)camera.clearViewOffset();
+        if(!painting){
+          if(camera.view?.enabled)camera.clearViewOffset();
+          if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix();}
+        }
         painting??=journey(realm);
         return painting.draw(renderer,camera,p,state,time,dt,bob,reduced);
       }
@@ -90,11 +95,16 @@ export function buildWorld(canvas,state,t) {
       if(state.welcome)homecoming??=lanterns(scene,false);
       balloon?.(p,reduced?0:time,true);homecoming?.(time,state.welcome);
       const gondola=wheel(time,ride,state.sky.day);
-      const eye=state.drone??p;
+      const bench=state.seated?.phase==='lake'?state.seated:null;
+      const eye=state.drone??bench??p;
+      const zoom=bench?(portrait?.83:Math.max(.78,Math.min(1,1.81/camera.aspect))):1;
+      if(zoom!==camera.zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}
       if(state.drone)camera.position.set(eye.x,eye.y,eye.z);
+      else if(bench)camera.position.set(eye.x-(portrait?.66:0),1.26,eye.z);
       else if(gondola) camera.position.copy(gondola);
       else camera.position.set(p.x,p.trip?p.eye:1.76+state.stride.y+bob+.79*lift,p.z);
       camera.rotation.set(eye.pitch+(portrait?-.025:.055)*lift,-eye.angle+(portrait?0:.135)*lift,0,'YXZ');
+      if(bench&&portrait)camera.rotation.y+=.117;
       if(focus>.002) {
         // Give a narrow viewport room for the whole sculpture above its label.
         if(portrait)camera.translateZ(focus*Math.min(2.7,Math.max(0,4.1/camera.aspect-6)));
@@ -103,7 +113,10 @@ export function buildWorld(canvas,state,t) {
       }else if(camera.view?.enabled)camera.clearViewOffset();
       const indoors=p.z< -31&&Math.abs(p.x)<7&&!state.drone;
       season(state.sky,camera,time,reduced,indoors);
-      sky(camera,reduced?0:time,state.sky);park(time,state.sky);models(camera.position,time,dt);hall(camera.position);flight(time);
+      shore(camera,time,bench,reduced,state.sky);
+      lake(reduced?(bench?.elapsed??0):time-state.coveStart,state.sky,camera);
+      park(time,state.sky);models(camera.position,time,dt);hall(camera.position);flight(time);
+      sky(camera,reduced?0:time,state.sky,renderer,bench);
       fireworks.forEach((m,i)=>{
         const v=(time-state.finished-i*.87)/2.6;m.visible=v>=0&&v<1;
         if(m.visible){m.position.set(p.x+Math.sin(p.angle+(i%3-1)*.47)*18,6+Math.sin(v*3)*4,p.z-Math.cos(p.angle+(i%3-1)*.47)*18);m.scale.setScalar(v);}

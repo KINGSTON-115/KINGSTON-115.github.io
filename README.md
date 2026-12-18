@@ -40,6 +40,10 @@
 
 [![浮光乐园：星夜下，栈桥通往花树环抱的莫比乌斯广场，右侧升起一座金色摩天轮。](docs/readme/park.webp)](https://kingston-115.github.io/game.html?lang=zh)
 
+**[借一天给湖](https://kingston-115.github.io/game.html?lang=zh#lakeside)**　清晨五点二十四分，湖面有雾。沿 08、09 号岛之间的木桥走到底，长椅旁边有只三花猫。小火车从山里出来，07 号岛的北斗监测船也出来了。雨停的时候，记得往摩天轮上方看一眼。这里的一天只借你 96 秒，按一下 `E`，就可以多坐一会儿。
+
+[![湖畔长椅实景：早班列车穿过晨雾，三花猫看着一只金蝶在北斗监测船上方画出爱心。](docs/readme/park-lakeside.webp)](https://kingston-115.github.io/game.html?lang=zh#lakeside)
+
 **[浮光三景](https://kingston-115.github.io/game.html?lang=zh#flight)**　从 05 号岛借一架无人机。正午，垂直看下去，整座乐园像一枚表盘。按 `T` 把指针拨到傍晚，按 `R` 换个机位，等太阳落进摩天轮的辐条之间。第三次按下 `P`，三张照片就会排在一起，印上拍摄时刻、飞行高度和我的签名。
 
 [![在乐园里拍下的三联照：正午的环湖步道、暮色里的摩天轮和星夜下的十座岛。](docs/readme/park-film.webp)](https://kingston-115.github.io/game.html?lang=zh#flight)

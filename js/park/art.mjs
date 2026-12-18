@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { lakeMirror } from './mirror.mjs';
 export const tau = 2*Math.PI;
 export const vec = (x,y,z)=>new T.Vector3(x,y,z);
 export function random(seed) {
@@ -86,7 +87,7 @@ export function lights(parent,points,range=1000) {
     fragmentShader:`varying vec3 tint;void main(){float a=max(0.,1.-length(gl_PointCoord-.5)*2.);
       gl_FragColor=vec4(tint,a*a*a*.55+pow(a,15.)*.7);}`});
   const pointsMesh=new T.Points(geo,material);parent.add(pointsMesh);
-  pointsMesh.onBeforeRender=r=>{material.uniforms.height.value=r.domElement.height;};return pointsMesh;
+  pointsMesh.onBeforeRender=r=>{material.uniforms.height.value=r.getRenderTarget()?.height??r.domElement.height;};return pointsMesh;
 }
 export function horizon(scene) {
   const texture=print('assets/overture-valley.webp',2048);texture.colorSpace=T.NoColorSpace;
@@ -126,9 +127,12 @@ export function horizon(scene) {
       float line=pow(max(0.,cos((r-.09)*710.)),5.)*(1.-smoothstep(.09,.16,r))*step(.086,r);
       col+=line*vec3(.36,.24,.12);col*=1.-rain*.18;gl_FragColor=vec4(col,1.);}`
   }));sky.renderOrder=-10;
-  mesh(scene,new T.CircleGeometry(163,144),new T.ShaderMaterial({uniforms:air,
-    vertexShader:`varying vec3 pos;void main(){vec4 p=modelMatrix*vec4(position,1.);pos=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-    fragmentShader:`varying vec3 pos;uniform float time,day,dusk,rain;uniform vec3 sunDir;
+  const water=mesh(scene,new T.CircleGeometry(163,144),new T.ShaderMaterial({
+    uniforms:{...air,reflection:{value:null},reflecting:{value:false}},
+    vertexShader:`varying vec3 pos,screen;void main(){vec4 p=modelMatrix*vec4(position,1.);pos=p.xyz;
+      gl_Position=projectionMatrix*viewMatrix*p;screen=gl_Position.xyw;}`,
+    fragmentShader:`varying vec3 pos,screen;uniform float time,day,dusk,rain;uniform vec3 sunDir;
+    uniform bool reflecting;uniform sampler2D reflection;
     float hash(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
     void main(){vec2 v=pos.xz-cameraPosition.xz;float d=length(v);vec2 p=pos.xz;
       float a=sin(p.x*1.7+p.y*5.+time*.9)+sin(p.x*.9-p.y*9.+time*1.2);
@@ -138,6 +142,16 @@ export function horizon(scene) {
       col+=vec3(.03,.09,.1)*(rip+.38*a)+vec3(.3,.65,.64)*smoothstep(1.78,2.,a)*(.2+rip);
       col=mix(col,vec3(.07,.39,.49)+vec3(.16,.32,.28)*(rip+.19*a),day*.71);
       col+=vec3(.99,.55,.23)*(light+.32*dusk)*(.15+1.2*rip);
+      if(reflecting){
+        vec2 uv=.5+screen.xy/screen.z*vec2(.5,-.5);
+        // Break the reflected scene into short, overlapping brushstrokes.
+        float wave=.42*a+.75*(n-.5)+.34*sin(p.y*16.+time*1.8);
+        uv+=vec2(.0031*a+.005*(n-.5),.022*wave)*smoothstep(0.,.18,1.-uv.y);
+        vec3 paint=texture2D(reflection,clamp(uv,.001,.999)).rgb;
+        paint=mix(paint,sqrt(paint),.37)*vec3(.78,.88,.97);
+        col=mix(col,paint,.72-.44*rip);
+        col+=vec3(.87,.47,.16)*(.42*rip*light+.43*pow(max(0.,paint.r),3.));
+      }
       // Broken reflections from the twelve strings of brass lamps.
       float lamp=pow(max(0.,cos(atan(p.x,p.y)*12.+3.14+a*.22)),16.);
       col+=vec3(1.,.55,.16)*lamp*(.12+.91*rip)*(1.-smoothstep(.1,5.5,abs(length(p)-20.)))*(1.-day*.89);
@@ -159,10 +173,12 @@ export function horizon(scene) {
     const a=tau*rng(),b=rng()*1.42+.1,r=106*Math.cos(b);
     stars.push([Math.cos(a)*r,Math.sin(b)*106,Math.sin(a)*r,.45+rng()**5*1.4,'#ffefc2']);
   }
-  const field=lights(sky,stars);
-  return (camera,t,s)=>{
+  const field=lights(sky,stars),mirror=lakeMirror(scene,water);
+  return (camera,t,s,renderer,bench)=>{
     sky.position.copy(camera.position);time.value=t;dusk.value=s.dusk;day.value=s.day;rain.value=s.rain;
     bow.value=Math.min(1,s.bow*3)*(1-s.rain);field.visible=s.day<.65;
-    sunDir.value.set(.48+.69*s.day*Math.sin((s.hour-12)*.31),.42+s.day*.38-s.dusk*.21,-1);
+    // In morning light the disc climbs out of the gap in the painted hills.
+    sunDir.value.set(.266+.45*s.day*Math.sin((s.hour-12)*.255),.448+s.day*.26-s.dusk*.152,-1);
+    mirror(renderer,camera,t,bench,s);
   };
 }

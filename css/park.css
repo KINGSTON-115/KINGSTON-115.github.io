@@ -353,3 +353,19 @@ body:not([data-film]) #here svg+svg,[data-film] #here svg:first-child,[data-film
 #passage.match-cut canvas{width:100%;height:100%}
 [data-film] #here svg{fill:none;stroke-width:1.85}
 @media(max-width:580px) and (orientation:portrait){[data-film] #toast{top:21%;font-size:12px;max-width:90%;padding:8px 12px}}
+/* Daylight theatre. Keep the centre of the picture and the shore clear. */
+#open-lake{margin-top:14px;text-shadow:0 2px 6px #08121d}
+:is(#map-lake,#open-lake) svg:first-child{fill:none;stroke-width:1.7;width:20px}
+#lake-actions{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);display:flex;gap:10px}
+#lake-actions .glass{min-height:42px;padding:0 17px;font-size:13px}
+#lake-actions kbd{margin:0}
+[data-lake] #here{border-radius:12px;gap:14px;padding:9px 15px;font:16px var(--song);letter-spacing:.06em}
+[data-lake] #here small{order:-1;font:15px var(--mono);padding-right:13px;border-right:1px solid #ffdb9670}
+[data-lake] #here svg{display:none}
+[data-lake] #here b{font-weight:400}
+@media(max-width:760px),(max-height:530px){#open-lake{margin-top:3px}#lake-actions .glass{padding:0 12px;gap:6px}#map-lake,#map-flight{font-size:12px;gap:5px}}
+@media(max-width:560px){#lake-actions{bottom:calc(6vh + 51px)}[data-lake] #here span{display:none}[data-lake] #here small{border:0;padding:0;font-size:13px}}
+@media(pointer:fine) and (prefers-reduced-motion:no-preference){
+  [data-lake][data-mode=play] :is(#lake-actions,#rise,#compass,header nav){transition:opacity .24s}
+  [data-lake][data-mode=play][data-hushed] :is(#lake-actions,#rise,#compass,header nav){opacity:0;transition-duration:1.1s;pointer-events:none!important}
+}

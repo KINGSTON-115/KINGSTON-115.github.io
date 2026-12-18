@@ -38,14 +38,14 @@ export function advanceSky(s,dt,running,reduced){
   s.bow=Math.max(0,s.bow-dt/28);
 }
 
-export function bindAlmanac(s){
+export function bindAlmanac(s,onEdit=()=>{}){
   const panel=document.querySelector('#almanac'),dial=panel.querySelector('input');
   const clock=panel.querySelector('output'),auto=panel.querySelector('#cycle');
   const options=[...panel.querySelectorAll('[data-sky]')];
   const t=id=>window.siteI18n.t('game.'+id);
-  const pin=h=>{s.aim=h;sync();};
+  const pin=h=>{onEdit();s.aim=h;sync();};
   for(const b of panel.querySelectorAll('[data-hour]'))b.onclick=()=>pin(+b.dataset.hour);
-  for(const b of options)b.onclick=()=>{s.choice=b.dataset.sky;sync();};
+  for(const b of options)b.onclick=()=>{onEdit();s.choice=b.dataset.sky;sync();};
   auto.onclick=()=>{
     if(s.aim==null)pin(s.hour);
     else{s.hour=s.aim;pin(null);}
