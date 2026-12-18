@@ -3,7 +3,8 @@ import { musicButton } from './music-markup.mjs';
 import { languagePicker } from './i18n-markup.mjs';
 import { assetUrl } from './asset-url.mjs';
 
-const paths={map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17',
+const paths={jump:'M4 11L12 3L20 11M12 4V17M5 21H19',shutter:'M2 7H7L9 4H15L17 7H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z',
+  map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17',
   full:'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',pause:'M8 5V19M16 5V19',close:'M5 5L19 19M19 5L5 19',
   right:'M4 12H20M13 5L20 12L13 19',left:'M20 12H4M11 5L4 12L11 19',star:'M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z'};
 const icon=id=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id]}"/></svg>`;
@@ -31,11 +32,11 @@ export function parkPage(){return `<!DOCTYPE html>
 </head>
 <body data-mode="intro">
   <canvas id="world" aria-label="" data-i18n-aria-label="game.canvas"></canvas>
-  <div class="shade"></div>
+  <div class="shade"></div><div id="mist" aria-hidden="true" hidden></div><canvas id="transfer" aria-hidden="true" hidden></canvas>
   <header>
     <a href="index.html" class="wordmark" aria-label="" data-i18n-aria-label="common.home">${signature}</a>
     <div id="here" hidden><span></span><small>${icon('star')}<b></b></small></div>
-    <nav>${languagePicker()}${musicButton}${button('full')}${button('pause')}</nav>
+    <nav>${languagePicker()}${musicButton}${button('shutter')}${button('full')}${button('pause')}</nav>
   </header>
   <main id="welcome">
     <div class="kicker">${icon('star')}<i></i> CHARLES &nbsp; / &nbsp; LUMEN PARK</div>
@@ -43,25 +44,42 @@ export function parkPage(){return `<!DOCTYPE html>
     <p data-i18n="game.lead"></p>
     <div class="actions"><button class="primary" id="enter" disabled>${text('loading')}${icon('right')}</button>
     <button class="glass" id="open-map">${icon('map')}${text('map')}</button></div>
+    <button class="journey-link" id="open-journeys">${icon('star')}${text('journeys')}${icon('right')}</button>
   </main>
-  <footer id="hints"><div class="desktop"><kbd>W A S D</kbd>${text('keys')}<kbd data-i18n="game.mouse"></kbd>${text('look')}<kbd>Shift</kbd>${text('run')}<kbd>E</kbd>${text('use')}<kbd>M</kbd>${text('map')}<kbd>Esc</kbd>${text('pause')}</div>
+  <footer id="hints"><div class="desktop"><kbd>W A S D</kbd>${text('keys')}<kbd data-i18n="game.mouse"></kbd>${text('look')}<kbd>Space</kbd>${text('jump')}<kbd>Shift</kbd>${text('run')}<kbd>E</kbd>${text('use')}<kbd>M</kbd>${text('map')}<kbd>Esc</kbd>${text('pause')}</div>
     <span class="touch" data-i18n="game.touch"></span><a href="index.html">${icon('left')}<span data-i18n="common.home"></span></a></footer>
   <div id="hud" hidden>
     <button id="compass" aria-label="" data-i18n-aria-label="game.map"><canvas width="256" height="256"></canvas><span>${text('map')}<kbd>M</kbd></span></button>
     <i id="aim"></i>
+    <div id="wayfinder" hidden><i>${icon('right')}</i><span></span><small></small></div>
     <div id="pad" class="touch" role="group" aria-label="" data-i18n-aria-label="game.stick"><i></i></div>
+    <button id="jump" type="button" class="round touch" aria-label="" data-i18n-aria-label="game.jump" hidden>${icon('jump')}</button>
     <div class="touch" id="swipe">‹　${text('swipe')}　›</div>
     <button id="use" class="glass" hidden><kbd>E</kbd><span></span>${icon('right')}</button>
   </div>
   <div id="toast" role="status" hidden></div>
   <section id="atlas" class="overlay" hidden>
     <div class="map-frame"><div class="map-sheet">
-      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><h2 data-i18n="game.map"></h2><p data-i18n="game.help"></p></div>
+      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map"></h2><button class="journey-link" id="map-journeys">${icon('star')}${text('journeys')}${icon('right')}</button></div><p data-i18n="game.help"></p></div>
       <canvas id="plan" width="820" height="820" aria-label="" data-i18n-aria-label="game.map"></canvas>
       <div id="stops"></div></div>${button('close','map-close','close')}
     </div>
   </section>
+  <section id="journeys" class="overlay" hidden>
+    <div class="book"><small>CHARLES　/　ATLAS　✦　01 — 04</small><h2 data-i18n="game.journeys"></h2>
+      ${button('close','journeys-close','close')}
+      <div class="leaves">${['night','jade','bian','fuji'].map((id,i)=>`<button data-painting="${id}"><small>0${i+1}　/　${['STARRY NIGHT','SHAN SHUI','BIAN RIVER','FUJI'][i]}</small><strong data-i18n="game.${id}"></strong>${text(id+'Info')}${icon('right')}</button>`).join('')}</div>
+      <div class="book-foot">
+        <button id="ticket"><b>✦　LP 01</b><span>${text('express')}<small data-i18n="game.itinerary"></small></span>${icon('right')}</button>
+        <button id="to-park">${icon('left')}${text('homePark')}</button></div>
+    </div>
+  </section>
+  <div id="passage" aria-hidden="true"></div>
   <section id="card" hidden>${button('close','card-close','close')}<small></small><h2></h2><p></p><div id="toy"></div></section>
+  <section id="postcard" class="overlay" hidden>
+    <img alt="">
+    <div><button class="glass" id="swap-print" hidden></button><a class="primary" download>${text('saveCard')}</a><button class="glass" id="postcard-close">${text('resume')}${icon('right')}</button></div>
+  </section>
   <section id="viewer" class="overlay" hidden>${button('close','photo-close','close')}
     <img alt=""><div>${button('prev','prev','left')}<span></span>${button('next','next','right')}</div><a data-i18n="game.original" target="_blank" rel="noopener"></a>
   </section>

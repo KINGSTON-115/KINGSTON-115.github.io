@@ -94,9 +94,12 @@ export function landscape(scene) {
   const ridge=[],triangles=[],noise=random(1315);
   for(let i=0;i<=192;i++) {
     const a=i*tau/192,p=polar(a,81+3*Math.cos(6*a));
-    const y=11+2.4*Math.sin(11*a)+2*Math.cos(17*a)+noise()*3;
+    // Leave space behind the long gallery, but no open seam in the skyline
+    // when the visitor descends towards the wheel from the south.
+    if(p.z<0&&Math.abs(p.x)<25)p.z-=32*(1-Math.abs(p.x)/25);
+    const y=9+2.4*Math.sin(11*a)+2*Math.cos(17*a)+noise()*3;
     ridge.push(p.x,-2,p.z,p.x,y,p.z);
-    if(i && (Math.abs(p.x)>10 || p.z>=0)) {
+    if(i) {
       const j=2*i;triangles.push(j-2,j-1,j,j,j-1,j+1);
     }
   }

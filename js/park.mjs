@@ -1,3 +1,7 @@
+import { trail,stages,legSize,summit,wind,newStride,pushOff,releaseJump,hop,climb,restore,flyBy,flightTime } from './park/course.mjs';
+import { regions,starts,marks,stampKey,allowed,dock,cruise,floorAt } from './park/regions.mjs';
+import { atStop,stationView,departures,legs,depart,advanceTrip,arrive,mist } from './park/line.mjs';
+import { postcard,exposure,ticket } from './park/postcard.mjs';
 import { setupSoundtrack } from './soundtrack.mjs';
 import { buildWorld } from './park/motion.mjs';
 import { advance,arrival,entrance,plaza,gallery,wheel,projects,photos,nearby,inGallery } from './park/plan.mjs';
@@ -8,14 +12,188 @@ const canvas=$('#world'),pad=$('#pad'),trigger=$('#use');
 const touch=matchMedia('(pointer:coarse), (hover:none)');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const player=arrival(entrance);
-const state={dye:0,pulses:[],pulse:-100,flight:-100,finished:-100,race:false,spread:false,fly:false,dusk:false};
+let stride=newStride();
+const state={stride,dye:0,pulses:[],pulse:-100,flight:-100,finished:-100,race:false,spread:false,fly:false,dusk:false};
 const key='charles-park-stamps-v1';
 let found=new Set();
 try{const list=JSON.parse(localStorage.getItem(key));if(Array.isArray(list))found=new Set(projects.filter(p=>list.includes(p.id)).map(p=>p.id));}catch{}
 let mode='intro',beforeMap='intro',ride=null,active,target,photoIndex=0,time=0,step=0;
 let world,look,stick,toastTimer,returnPose,dragNotice=false;
 const keys=new Set(),axis={x:0,y:0};
-const map=mapGuide(player,found,travel);
+const sealKey='charles-painting-seals-v1';
+const visited=state.visited=new Set();
+try{
+  const saved=JSON.parse(localStorage.getItem(sealKey));
+  if(Array.isArray(saved))for(const id of regions)marks[id].forEach((_,i)=>{
+    if(saved.includes(stampKey(id,i)))visited.add(stampKey(id,i));
+  });
+}catch{}
+let beforeBook='intro',parkPose,coverUntil=0;
+const curtain=$('#passage');
+const map=mapGuide(player,found,travel,visited,enterRegion);
+function book(){
+  beforeBook=mode;$('#to-park').hidden=!player.realm;show('journeys');
+}
+function enterRegion(id,start=starts[id]){
+  if(!id&&!player.realm)return;
+  if(!player.realm && id)parkPose=player.trip?arrival(entrance):{...(returnPose||player)};
+  if(ride!==null)parkPose=arrival(wheel);
+  ride=null;returnPose=null;active=target=null;state.release=null;
+  resetLine();
+  Object.assign(player,id?start:parkPose||arrival(entrance),{realm:id,air:false,sailing:false,heading:0});
+  if(touch.matches&&!document.fullscreenElement&&beforeBook==='intro'&&mode==='journeys')fullscreen();
+  $('#toast').hidden=true;
+  resume();
+  if(id==='fuji')toast(t(touch.matches?'game.tapHint':'game.jumpHint'));
+  // The cover matches the first view. Keep it over slow-loading skies, but
+  // always let the traveller through even if the panorama fails to load.
+  curtain.textContent=t('game.'+(id||'name'));
+  curtain.dataset.cover=id||'park';
+  curtain.style.opacity=1;coverUntil=performance.now()+2450;
+}
+const veil=$('#mist'),way=$('#wayfinder');
+const labels={train:'rideTrain',river:'rideRiver',ascent:'rideAscent'};
+let waitForSky=0,preview;
+let negatives,pendingPrint,keepsake,currentPhoto;
+// Snap at a bend in each ride. If the traveller skips a ride or requests
+// reduced motion, use the first rendered frame at the destination instead.
+function expose(ready){
+  if(!ready)return;
+  const trip=player.trip,leg=pendingPrint||trip?.leg;
+  if(!leg||negatives[leg])return;
+  if(!pendingPrint&&trip.t<legs[leg].snapshot)return;
+  negatives[leg]=exposure(canvas);
+}
+function develop(){
+  if(!pendingPrint||!negatives[pendingPrint])return;
+  if(pendingPrint==='ascent'){
+    try{keepsake=ticket(negatives,t);toast(t('game.ticketReady'));}
+    catch(err){console.warn(err);toast(t('game.printError'));}
+    negatives=null;
+  }
+  pendingPrint=null;
+}
+function prefetch(id){
+  if(!id)return;
+  const url=`assets/sky-${id}.webp`;
+  if(preview?.getAttribute('src')===url)return;
+  preview=new Image();preview.src=url;
+}
+function clearMist(){
+  waitForSky=0;veil.hidden=true;veil.style.opacity=0;preview=null;
+}
+function resetStride(){state.stride=stride=newStride();}
+function resetLine(){
+  resetStride();
+  negatives=pendingPrint=null;
+  player.trip=null;delete player.eye;clearMist();
+}
+function runLeg(leg){
+  resetStride();
+  if(leg==='train')negatives={};
+  else if(!negatives?.[leg==='river'?'train':'river'])negatives=null;
+  clearInput();$('#toast').hidden=true;
+  if(leg!=='river')dissolve();
+  if(leg==='ascent')state.release={time,x:-6.8,z:7,y:1,angle:0};
+  depart(player,leg);prefetch(legs[leg].to);
+  if(reduced.matches){finishLeg();return;}
+  hud();
+}
+function finishLeg(){
+  dissolve();
+  const leg=arrive(player);clearInput();clearMist();
+  if(negatives)pendingPrint=leg;
+  if(leg==='ascent')state.welcome={time,x:0,z:17,y:.9,angle:0};
+  toast(t('game.'+({train:'disembark',river:'riverside',ascent:'arrival'})[leg]));
+  hud();
+}
+function dissolve(){
+  if(reduced.matches)return;
+  const sheet=$('#transfer');
+  for(const a of sheet.getAnimations())a.cancel();
+  world.imprint(sheet);sheet.hidden=false;
+  const fade=sheet.animate([{opacity:1},{opacity:1,offset:.11},{opacity:0}],{duration:650,easing:'ease-in-out'});
+  fade.onfinish=()=>{sheet.hidden=true;sheet.width=sheet.height=1;};
+}
+function routeGuide(){
+  const {realm,trip,x,z,angle}=player;
+  const fuji=realm==='fuji',tour=stride.tour!=null;
+  const stop=fuji&&!tour?trail[stride.index+1]:departures[realm];
+  document.body.toggleAttribute('data-transit',!!trip||tour);
+  way.hidden=!realm&&!trip;
+  if(way.hidden)return;
+  const remaining=trip?legs[trip.leg].duration-trip.t:null;
+  const stage=wind(stride.index)?'updraft':stages[Math.min(stages.length-1,Math.floor(stride.index/legSize))];
+  const stops={night:'railStop',jade:'downstream',bian:'lampStop',fuji:stage};
+  const label=tour?'flightView':trip?labels[trip.leg]:stops[realm];
+  let second='';
+  if(tour||trip)second=`${Math.ceil(tour?flightTime-stride.tour:remaining)} s`;
+  else if(fuji)second=`${stride.index} / ${summit}`;
+  else if(stop)second=`${Math.round(Math.hypot(stop.x-x,stop.z-z))} m`;
+  const [needle,text,detail]=way.children;
+  needle.hidden=!stop||!!trip;
+  if(!needle.hidden)needle.style.transform=`rotate(${Math.atan2(stop.z-z,stop.x-x)-angle}rad)`;
+  if(text.textContent!==t('game.'+label))text.textContent=t('game.'+label);
+  if(detail.textContent!==second)detail.textContent=second;
+  if(tour)way.style.setProperty('--distance',`${100*stride.tour/flightTime}%`);
+  if(trip)way.style.setProperty('--distance',`${100*trip.t/legs[trip.leg].duration}%`);
+}
+function action(){
+  if(player.trip)return 'skip';
+  if(player.realm==='fuji'){
+    if(stride.tour!=null)return 'flyBack';
+    if(!stride.ground||stride.index%legSize!==0)return '';
+    return stride.index===summit?'replay':'flightView';
+  }
+  const stop=atStop(player);if(stop)return stop;
+  if(player.realm==='night')return player.air?'descend':'soar';
+  if(player.realm==='jade')return player.sailing?'dock':'embark';
+  return 'release';
+}
+function inkAction(){
+  if(player.realm==='fuji'){
+    const what=action();if(!what)return;
+    clearInput();dissolve();
+    if(what==='flyBack'){stride.tour=null;restore(player,stride);}
+    else if(what==='replay'){restore(player,stride);stride.sunrise=time;}
+    else{
+      stride.tour=0;player.pitch=-.205;player.angle=0;
+      if(reduced.matches)stride.tour=flightTime-4;
+      flyBy(player,stride,0);
+    }
+    hud();return;
+  }
+  resetStride();
+  const stop=atStop(player);if(stop){runLeg(stop);return;}
+  if(player.realm==='night'){
+    if(player.air&&!allowed('night',player.x,player.z)){toast(t('game.landing'));return;}
+    player.air=!player.air;player.pitch=player.air?-.35:.075;
+  }else if(player.realm==='jade'){
+    dissolve();
+    if(player.sailing){Object.assign(player,dock(player));player.sailing=false;}
+    else{Object.assign(player,{sailing:true,angle:0,heading:0,pitch:.1,lateral:0});
+      if(player.z< -56)player.z=60;
+      player.z=Math.min(player.z,62);
+      prefetch('bian');toast(t('game.row'));
+      cruise(player,0);
+    }
+  }else state.release={time,x:player.x,z:player.z,y:floorAt('bian',player.x,player.z),angle:player.angle};
+  hud();
+}
+function sealCount(){
+  return marks[player.realm].filter((_,i)=>visited.has(stampKey(player.realm,i))).length;
+}
+function collect(){
+  const id=player.realm;
+  if(player.air||player.sailing)return;
+  marks[id].forEach(([x,z,label],i)=>{
+    if(id==='fuji'&&(stride.tour!=null||stride.index!==(i+1)*legSize))return;
+    const tag=stampKey(id,i);
+    if(visited.has(tag)||(id!=='fuji'&&Math.hypot(player.x-x,player.z-z)>3.5))return;
+    visited.add(tag);try{localStorage.setItem(sealKey,JSON.stringify([...visited]));}catch{}
+    toast(`${t('game.'+(sealCount()===3?'allSeals':'seal'))} · ${t('game.'+label)}`);
+  });
+}
 function toast(text) {
   const el=$('#toast');el.textContent=text;el.hidden=false;clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>el.hidden=true,3100);
@@ -23,7 +201,7 @@ function toast(text) {
 function center() {
   stick=null;axis.x=axis.y=0;pad.firstElementChild.style.transform='';
 }
-function clearInput(){keys.clear();look=null;center();}
+function clearInput(){keys.clear();look=null;center();jumpId=null;stride.buffer=0;releaseJump(stride);}
 function unlock(){if(document.pointerLockElement===canvas)document.exitPointerLock();}
 function fallback(){if(!dragNotice&&!touch.matches&&mode==='play'){toast(t('game.drag'));dragNotice=true;}}
 function lock() {
@@ -41,29 +219,59 @@ async function fullscreen() {
 }
 function hud() {
   const place=inGallery(player)?gallery:Math.hypot(player.x,player.z)<11?plaza:player.z>11&&Math.abs(player.x)<3?entrance:null;
-  target=ride===null?nearby(player):wheel;
-  const text=target?.index!=null?t('game.view')+' · '+name(target):target===wheel?t(ride===null?'game.ride':'game.return'):target?t('game.use')+' · '+name(target):'';
+  target=player.realm||player.trip?null:ride===null?nearby(player):wheel;
+  const prompt=player.trip||player.realm?action():null;
+  const text=prompt?t('game.'+prompt):target?.index!=null?t('game.view')+' · '+name(target):target===wheel?t(ride===null?'game.ride':'game.return'):target?t('game.use')+' · '+name(target):'';
   const area=target?.index!=null?gallery:target||place;
-  const location=area?name(area):t('game.ring');
+  const location=player.realm?t('game.'+player.realm):player.trip?t('game.name'):area?name(area):t('game.ring');
   if($('#here span').textContent!==location)$('#here span').textContent=location;
-  const stars=`${String(found.size).padStart(2,'0')} / ${projects.length}`;
+  const stars=player.realm?`${sealCount()} / 3`:`${String(found.size).padStart(2,'0')} / ${projects.length}`;
   if($('#here b').textContent!==stars)$('#here b').textContent=stars;
   if(trigger.querySelector('span').textContent!==text)trigger.querySelector('span').textContent=text;
   if(trigger.hidden !== (text.length===0))trigger.hidden=!text;
-  map.paint();
+  jump.hidden=!canJump();routeGuide();map.paint();
+}
+function printView(showTicket){
+  const img=$('#postcard img'),link=$('#postcard a'),swap=$('#swap-print');
+  img.src=link.href=showTicket?keepsake:currentPhoto.src;
+  link.download=`Lumen-${showTicket?'ticket':currentPhoto.id}-${Date.now()}.jpg`;
+  img.alt=showTicket?t('game.ticket'):currentPhoto.alt;
+  window.siteI18n.setText(link.firstElementChild,showTicket?'game.saveTicket':'game.saveCard');
+  swap.hidden=!keepsake;swap.textContent=t(showTicket?'game.postcard':'game.ticket');
+  swap.onclick=()=>printView(!showTicket);
+}
+function photograph(){
+  if(coverUntil||!['play','pause','ride'].includes(mode))return;
+  const id=player.realm||'park',count=player.realm?sealCount():found.size;
+  const title=t('game.'+(player.realm||'name'))+(stride.index===summit?' · '+t('game.dawn'):'');
+  try{
+    currentPhoto={id,src:world.photograph(frame=>postcard(frame,id,title,count)),alt:`${t('game.postcard')} · ${title}`};
+    printView(false);
+    show('postcard');$('#postcard-close').focus({preventScroll:true});
+  }catch(err){console.warn(err);toast(t('game.printError'));}
 }
 function show(next) {
+  coverUntil=0;curtain.style.opacity=0;
+  for(const a of curtain.getAnimations())a.cancel();
+  if(mode==='postcard'){
+    currentPhoto=null;$('#postcard img').removeAttribute('src');$('#postcard a').removeAttribute('href');
+  }
+  $('#postcard').hidden=next!=='postcard';
   mode=next;document.body.dataset.mode=mode;clearInput();
   const playing=mode==='play'||mode==='ride';
   if(!playing)unlock();
   const welcome=mode==='intro'||mode==='pause';
   $('#welcome').hidden=$('#hints').hidden=!welcome;
   $('#hud').hidden=$('#here').hidden=!playing;
+  $('#journeys').hidden=mode!=='journeys';
   $('#atlas').hidden=mode!=='map';$('#card').hidden=mode!=='card';$('#viewer').hidden=mode!=='photo';
   $('#error').hidden=mode!=='error';$('header').hidden=!welcome&&!playing;
   if(welcome)window.siteI18n.setText($('#enter span'),mode==='intro'?'game.start':'game.resume');
   if(playing)hud();
   if(mode==='map'){map.refresh();$('#atlas .map-sheet').scrollTop=0;$('#map-close').focus({preventScroll:true});}
+  if(mode==='journeys'){
+    $('#journeys .book').scrollTop=0;$('#journeys-close').focus({preventScroll:true});
+  }
   if(mode==='card'){$('#card').scrollTop=0;$('#card-close').focus({preventScroll:true});}
   if(mode==='photo')$('#photo-close').focus({preventScroll:true});
 }
@@ -71,6 +279,8 @@ function resume() {show(ride===null?'play':'ride');lock();}
 function pause(){if(mode==='play'||mode==='ride')show('pause');}
 function atlas(){beforeMap=mode;show('map');}
 function back() {
+  if(mode==='postcard'){resume();return;}
+  if(mode==='journeys'){show(beforeBook);return;}
   if(mode==='map') {
     if(beforeMap==='play'||beforeMap==='ride')resume();else show(beforeMap);
   } else if(mode==='card'||mode==='photo') {
@@ -79,7 +289,7 @@ function back() {
   } else if(mode==='pause')resume();else pause();
 }
 function travel(site) {
-  ride=null;Object.assign(player,arrival(site));resume();
+  ride=null;resetLine();Object.assign(player,arrival(site));resume();
   if(site===gallery)toast(t('game.enterHall'));
 }
 function photo(i) {
@@ -92,7 +302,10 @@ function disembark() {ride=null;Object.assign(player,arrival(wheel));player.angl
 function interact() {
   if(mode==='ride'){disembark();return;}
   if(mode!=='play')return;
+  if(player.trip){finishLeg();return;}
+  if(player.realm){inkAction();return;}
   const site=nearby(player);if(!site)return;
+  resetStride();
   if(site===wheel){ride=0;player.angle=site.angle+Math.PI;player.pitch=-.36;show('ride');return;}
   if(site.index!=null){photo(site.index);show('photo');return;}
   active=site;returnPose={...player};Object.assign(player,arrival(site));
@@ -100,7 +313,7 @@ function interact() {
     found.add(site.id);try{localStorage.setItem(key,JSON.stringify([...found]));}catch{}
     if(found.size===projects.length){state.finished=time;toast(t('game.done'));}
   }
-  guideCard(site,state,()=>time);show('card');
+  guideCard(site,state,()=>time,enterRegion);show('card');
 }
 function rotate(dx,dy,multiplier) {
   player.angle+=dx*multiplier;player.pitch=Math.max(-1.28,Math.min(1.31,player.pitch-dy*multiplier));
@@ -133,30 +346,53 @@ function steer(e) {
 }
 pad.onpointerdown=e=>{if(stick==null){stick=e.pointerId;pad.setPointerCapture(stick);steer(e);}};
 pad.onpointermove=steer;pad.onlostpointercapture=center;
+const jump=$('#jump');let jumpId=null,thumbX=0,thumbY=0;
+function canJump(){return mode==='play'&&!player.trip&&!player.air&&!player.sailing&&stride.tour==null;}
+jump.onpointerdown=e=>{
+  if(!canJump()||jumpId!=null)return;
+  e.preventDefault();thumbX=e.clientX;thumbY=e.clientY;jumpId=e.pointerId;jump.setPointerCapture(jumpId);pushOff(stride);
+};
+// Keep the right thumb free to steer during consecutive jumps.
+jump.onpointermove=e=>{
+  if(jumpId!==e.pointerId||look)return;
+  rotate((e.clientX-thumbX)*1.63,e.clientY-thumbY,2.72/Math.max(400,innerHeight));
+  thumbX=e.clientX;thumbY=e.clientY;
+};
+jump.onpointerup=jump.onpointercancel=jump.onlostpointercapture=e=>{
+  if(jumpId===e.pointerId){jumpId=null;releaseJump(stride);}
+};
+jump.oncontextmenu=e=>e.preventDefault();
 window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.code==='Escape') {if(!e.repeat)back();return;}
   if(e.target instanceof HTMLInputElement && e.target.type!=='range')return;
   if(mode==='card'&&active?.id==='piano'&&/^Digit[1-7]$/.test(e.code)&&!e.repeat)$('#toy').querySelectorAll('button')[+e.code.slice(-1)-1].click();
   if(mode==='photo'&&['ArrowLeft','ArrowRight'].includes(e.code)){photo(photoIndex+(e.code==='ArrowLeft'?-1:1));return;}
+  if(e.code==='KeyP'&&!e.repeat){if(mode==='postcard')back();else photograph();return;}
   if(e.code==='KeyM'&&!e.repeat){if(mode==='map')back();else if(['play','ride','pause','intro'].includes(mode))atlas();return;}
   if(e.code==='KeyE'&&!e.repeat){if(mode==='photo'||mode==='card')back();else interact();return;}
   if(!['play','ride'].includes(mode))return;
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat&&canJump())pushOff(stride);return;}
   if(/^(Arrow|Key[WASD]|Shift)/.test(e.code)){e.preventDefault();keys.add(e.code);}
 });
-window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space')releaseJump(stride);});
 window.addEventListener('blur',()=>{clearInput();pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 window.addEventListener('site:languagechange',()=>{
   if(mode==='map')map.refresh();if(mode==='photo')photo(photoIndex);
-  if(mode==='card')guideCard(active,state,()=>time);
+  if(mode==='card')guideCard(active,state,()=>time,enterRegion);
 });
 $('#enter').onclick=()=>{
   if(mode==='intro'&&touch.matches&&!document.fullscreenElement)fullscreen();resume();
 };
 $('#full').hidden=!document.fullscreenEnabled;$('#full').onclick=fullscreen;
+$('#shutter').onclick=photograph;
 $('#pause').onclick=pause;$('#compass').onclick=$('#open-map').onclick=atlas;
-for(const id of ['map','card','photo'])$('#'+id+'-close').onclick=back;
+$('#open-journeys').onclick=$('#map-journeys').onclick=book;
+$('#ticket').onclick=()=>{enterRegion('night',stationView);prefetch('jade');toast(t('game.allAboard'));};
+$('#to-park').onclick=()=>enterRegion(null);
+for(const el of document.querySelectorAll('[data-painting]'))el.onclick=()=>enterRegion(el.dataset.painting);
+for(const id of ['map','card','photo','journeys','postcard'])$('#'+id+'-close').onclick=back;
 // A second finger on the joystick can suppress the browser's synthetic click.
 // Consume the touch here, once, without clicking through the newly opened panel.
 trigger.addEventListener('touchend',e=>{
@@ -165,32 +401,73 @@ trigger.addEventListener('touchend',e=>{
   if(trigger.contains(document.elementFromPoint(clientX,clientY)))interact();
 },{passive:false});
 trigger.onclick=interact;$('#prev').onclick=()=>photo(photoIndex-1);$('#next').onclick=()=>photo(photoIndex+1);
-for(const id of ['atlas','viewer'])$('#'+id).onclick=e=>{if(e.target.id===id)back();};
+for(const id of ['atlas','viewer','journeys','postcard'])$('#'+id).onclick=e=>{if(e.target.id===id)back();};
 function move(dt) {
   const key=code=>Number(keys.has(code));
   rotate(key('ArrowRight')-key('ArrowLeft'),key('ArrowDown')-key('ArrowUp'),dt*1.7);
   if(mode==='ride'){ride+=dt/31;if(ride>=1)disembark();return 0;}
+  if(player.trip){
+    if(!waitForSky||performance.now()>waitForSky){
+      waitForSky=0;
+      const realm=player.realm;
+      if(advanceTrip(player,dt))finishLeg();
+      else if(realm!==player.realm)waitForSky=performance.now()+2200;
+    }
+    if(player.trip){
+      const opacity=mist(player);
+      veil.hidden=!opacity;veil.style.opacity=opacity;
+    }
+    return 0;
+  }
   const dx=key('KeyD')-key('KeyA')+axis.x,dy=key('KeyW')-key('KeyS')-axis.y;
+  if(player.realm==='fuji'){
+    if(stride.tour!=null){if(flyBy(player,stride,dt))inkAction();return 0;}
+    const s=Math.sin(player.angle),c=Math.cos(player.angle);
+    const event=climb(player,stride,dt,dx*c+dy*s,dx*s-dy*c);
+    collect();
+    if(event){
+      clearInput();dissolve();
+      if(event==='peak'){stride.sunrise=time;toast(t('game.peak'));}
+    }
+    return 0;
+  }
+  if(!player.sailing&&!player.air)hop(stride,dt);
+  if(player.realm){
+    collect();
+    if(player.sailing){
+      if(cruise(player,dt,dx,dy)){
+        if(player.z<0)runLeg('river');else inkAction();
+      }
+      return 0;
+    }
+  }
   const length=Math.hypot(dx,dy);if(length<.05)return 0;
-  const speed=key('ShiftLeft')||key('ShiftRight')?8.4:stick!=null?6.2:4.65;
+  const speed=player.air?13.5:key('ShiftLeft')||key('ShiftRight')?8.4:stick!=null?6.2:4.65;
   const k=dt*speed/Math.max(1,length),s=Math.sin(player.angle),c=Math.cos(player.angle);
-  advance(player,(dx*c+dy*s)*k,(dx*s-dy*c)*k);
+  const bounds=player.realm?(x,z)=>allowed(player.realm,x,z,player.air):undefined;
+  advance(player,(dx*c+dy*s)*k,(dx*s-dy*c)*k,bounds);
   step+=k*2;return reduced.matches?0:Math.sin(step)*.028;
 }
 let previous=0,lastHud=0,frames=0,budget=0;
 function frame(ts) {
   if(mode==='error')return;
   requestAnimationFrame(frame);
-  const still=['pause','photo','map'].includes(mode),playing=mode==='play'||mode==='ride';
+  const still=['pause','photo','map','journeys','postcard'].includes(mode),playing=mode==='play'||mode==='ride';
   const ms=ts-previous;
   if(ms<(still?120:playing&&!touch.matches?0:30))return;
   previous=ts;
   const dt=Math.min(.084,ms/1000);
   if(!still && (!reduced.matches||mode!=='intro'))time+=dt;
-  const bob=playing?move(dt):0;
+  const bob=playing&&!coverUntil?move(dt):0;
   if(playing&&ts-lastHud>100){hud();lastHud=ts;}
   if(playing){budget+=ms;if(++frames===40){if(budget/frames>49)world.lowerQuality();frames=budget=0;}}
-  world.draw(player,mode,time,dt,ride,bob,reduced.matches);
+  const ready=world.draw(player,mode,time,dt,ride,bob,reduced.matches);
+  if(ready)waitForSky=0;
+  if(negatives&&playing){expose(ready);develop();}
+  if(coverUntil&&(ready||ts>coverUntil)){
+    coverUntil=0;curtain.style.opacity=0;
+    if(!reduced.matches)curtain.animate([{opacity:1},{opacity:1,offset:.2},{opacity:0}],{duration:935,easing:'ease-in-out'});
+  }
 }
 function error(){show('error');}
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();error();});
@@ -198,6 +475,8 @@ canvas.addEventListener('webglcontextrestored',()=>location.reload());
 try {
   world=buildWorld(canvas,state,t);
   setupSoundtrack(()=>{
+    if(player.trip)return player.trip.leg==='ascent'?'flight':player.trip.leg==='train'?'paper':'water';
+    if(player.realm)return player.air?'flight':({night:'summit',jade:'water',bian:'keys',fuji:stride.sunrise!=null?'summit':'flight'})[player.realm];
     if(ride!==null)return 'flight';if(inGallery(player))return 'water';
     const site=active||target;
     if(site?.id==='piano')return 'keys';if(site?.id==='web')return 'paper';

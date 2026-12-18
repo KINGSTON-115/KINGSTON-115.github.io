@@ -1,0 +1,95 @@
+import { regions } from './regions.mjs';
+
+// Small line engravings for the postmarks, in a 120-unit circle.
+const plates={
+  fuji:'M-41 12Q-18 3 -5 -23H7Q19 2 41 12M-16 -6L-6 -11L-4 -7L0 -13L6 -8L8 -11L14 -7M-38 18Q-28 12 -19 18T0 18T19 18T38 18M-27 26H24M-33 -17A7 7 0 1 0 -19 -17A7 7 0 1 0 -33 -17',
+  park:'M-27 32L0 -12L27 32M-30 32H30M-30 -9A30 30 0 1 0 30 -9A30 30 0 1 0 -30 -9M-30 -9H30M0 -39V19M-21 -30L21 12M21 -30L-21 12',
+  night:'M-38 -1C-11 7 -11 -31 9 -28C39 -24 27 6 9 5C-9 4 0 -20 12 -12C17 -9 15 -4 11 -4M-38 9C-18 0 -17 26 7 16S35 7 40 9M-28 24Q-16 36 28 21M-25 -28Q-24 -19 -17 -18Q-24 -17 -25 -9Q-26 -17 -34 -18Q-26 -19 -25 -28Z',
+  jade:'M-39 10L-21 -14L-10 -1L7 -32L23 -5L29 -12L41 7M-27 6L-19 2L-16 9L7 -32M2 4L18 -6M-37 17Q-8 6 36 14Q-26 22 20 30M-27 -23A7 7 0 1 0 -17 -31',
+  bian:'M-40 9Q0 -26 40 9M-35 16Q0 -18 35 16M-28 25Q-18 21 -5 25T26 25M-24 -1V-10M24 -1V-10M-13 -6V-15M13 -6V-15M0 -8V-18M-11 -33Q0 -38 11 -33L9 -22Q0 -18 -9 -22Z',
+};
+function postmark(c,id){
+  c.save();c.rotate(-.21);c.strokeStyle='#b83925';c.lineWidth=3;c.lineCap=c.lineJoin='round';
+  for(const r of [57,51]){c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();c.lineWidth=1.5;}
+  c.lineWidth=2.7;c.stroke(new Path2D(plates[id]));c.lineWidth=1.6;
+  for(let n=-1;n<2;n++){
+    c.beginPath();c.moveTo(49,n*10);c.bezierCurveTo(82,n*10-19,96,n*10+19,128,n*10);c.stroke();
+  }
+  c.restore();
+}
+export function postcard(frame,id,title,count){
+  const paper=document.createElement('canvas'),scale=frame.width/1920;
+  paper.width=Math.round(2000*scale);paper.height=frame.height+Math.round(242*scale);
+  const c=paper.getContext('2d');c.scale(scale,scale);
+  const y=frame.height/scale+40;
+  c.fillStyle='#f7f0dc';c.fillRect(0,0,2000,y+204);
+  c.drawImage(frame,40,40,1920,y-40);
+  c.fillStyle='#233a3a';c.font='64px Georgia, "Songti SC", SimSun, serif';
+  c.fillText(title,57,y+99,940);
+  const date=new Date(),two=n=>String(n).padStart(2,'0');
+  c.fillStyle='#846644';c.font='26px "JetBrains Mono", monospace';
+  const serial=two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
+  c.fillText(`L U M E N   P A R K    /    ${serial}    ·    ${stamp}`,60,y+153,910);
+  const total=id==='park'?10:3;
+  c.translate(1190,y+106);c.strokeStyle='#a58351';c.lineWidth=2;
+  for(let i=0;i<total;i++){
+    c.save();c.translate((i-(total-1)/2)*(total===3?51:32),0);
+    const star=new Path2D('M0 -15Q1 -2 11 0Q1 2 0 15Q-1 2 -11 0Q-1 -2 0 -15Z');
+    c.stroke(star);if(i<count)c.fill(star);c.restore();
+  }
+  c.translate(255,-45);c.strokeStyle='#233a3a';c.lineCap='round';c.scale(1.28,1.28);
+  signature(c);
+  c.translate(306,27);c.scale(1.14,1.14);postmark(c,id);
+  return paper.toDataURL('image/jpeg',.95);
+}
+function signature(c){
+  for(const [i,path] of document.querySelectorAll('.wordmark path').entries()){
+    c.lineWidth=i?2:3.6;c.stroke(new Path2D(path.getAttribute('d')));
+  }
+}
+
+// Contact print, made from the three actual views (including free look).
+// Retain only a small crop of each frame, and only until the ticket is printed.
+export function exposure(source){
+  const strip=document.createElement('canvas');strip.width=620;strip.height=440;
+  const ratio=Math.min(source.width/strip.width,source.height/strip.height);
+  const w=strip.width*ratio,h=strip.height*ratio;
+  strip.getContext('2d').drawImage(source,(source.width-w)/2,(source.height-h)/2,w,h,0,0,strip.width,strip.height);
+  return strip;
+}
+export function ticket(frames,t){
+  const paper=document.createElement('canvas');paper.width=2160;paper.height=1000;
+  const c=paper.getContext('2d'),gold='#e8bb77',navy='#112e37',ink='#244246';
+  const text=(s,x,y,size,color,serif=false,max=1600)=>{
+    c.font=`${size}px ${serif?'Georgia, "Songti SC", SimSun, serif':'"JetBrains Mono", monospace'}`;
+    c.fillStyle=color;c.fillText(s,x,y,max);
+  };
+  c.fillStyle='#f6efd9';c.fillRect(0,0,2160,1000);
+  c.fillStyle=navy;c.fillRect(19,19,2122,712);
+  c.lineWidth=2;c.strokeStyle='#c5985e';c.strokeRect(35,35,2090,930);
+  c.save();c.clip(new Path2D('M36 36H2124V730H36Z'));
+  for(let i=0;i<15;i++){
+    c.beginPath();c.ellipse(1530,343,1130+Math.sin(i*.82)*97,158+15*i,-.2,0,2*Math.PI);
+    c.strokeStyle='#d9b67d36';c.stroke();
+  }
+  c.restore();
+  text(t('game.express'),92,149,78,'#fff2ce',true,730);
+  text('L U M E N    P A R K    /    T H R O U G H    T I C K E T',940,119,24,gold);
+  text('Nº  0 1',1824,126,40,'#ffda90',true);
+  const route=['train','river','ascent'];
+  for(const [i,leg] of route.entries()){
+    const x=95+i*675;
+    c.strokeStyle=gold;c.strokeRect(x-7,204,634,454);c.drawImage(frames[leg],x,211);
+    c.fillStyle=navy;c.fillRect(x+17,227,79,49);text(`0${i+1}`,x+35,264,31,gold);
+    c.save();c.translate(x+54,704);c.fillStyle='#f6efd9';c.beginPath();c.arc(0,0,75,0,Math.PI*2);c.fill();postmark(c,regions[i]);c.restore();
+    text(t('game.'+['rideTrain','rideRiver','rideAscent'][i]),x+153,710,32,'#ffe6b4',true,460);
+    if(i<2){c.setLineDash([6,12]);c.strokeStyle='#c39a6880';c.beginPath();c.moveTo(x+648,190);c.lineTo(x+648,938);c.stroke();c.setLineDash([]);}
+  }
+  const now=new Date(),two=n=>String(n).padStart(2,'0');
+  text(`${now.getFullYear()} . ${two(now.getMonth()+1)} . ${two(now.getDate())}`,93,868,39,ink);
+  text('D A T E    /    L P – 0 1',96,923,21,'#87603d');
+  text(t('game.itinerary'),808,874,34,ink,true,590);
+  text('R O U N D    T R I P',809,923,21,'#87603d');
+  c.translate(1640,799);c.scale(1.59,1.59);c.strokeStyle=ink;c.lineCap='round';signature(c);
+  return paper.toDataURL('image/jpeg',.94);
+}

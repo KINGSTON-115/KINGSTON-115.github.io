@@ -14,13 +14,13 @@
   <meta property="og:description" content="漫步星夜湖畔，走进 Charles 的十件作品与山水摄影长廊。" data-i18n-content="game.description">
   <meta property="og:image" content="https://kingston-115.github.io/assets/overture-valley.webp">
   <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/park.css?v=8570acb2a733">
-  <script src="js/i18n.min.js?v=b0e9fac351dd"></script>
-  <script defer src="js/park.min.js?v=0871cb751e0f"></script>
+  <link rel="stylesheet" href="css/park.css?v=ada2a66147c7">
+  <script src="js/i18n.min.js?v=3c6daeeccc27"></script>
+  <script defer src="js/park.min.js?v=c5b9955473a4"></script>
 </head>
 <body data-mode="intro">
   <canvas id="world" aria-label="第一人称三维主题乐园" data-i18n-aria-label="game.canvas"></canvas>
-  <div class="shade"></div>
+  <div class="shade"></div><div id="mist" aria-hidden="true" hidden></div><canvas id="transfer" aria-hidden="true" hidden></canvas>
   <header>
     <a href="index.html" class="wordmark" aria-label="返回首页" data-i18n-aria-label="common.home"><svg class="signature" viewBox="0 0 242 76" role="img" aria-label="Charles" focusable="false">
   <path pathLength="1" d="M48 28C64 12 57 4 43 9C19 17 -3 47 6 58C15 69 46 49 63 30C76 15 81 4 76 5C70 6 59 24 45 57C56 41 70 32 70 38C70 42 60 55 67 54C75 53 84 39 93 37C103 34 99 44 87 51C73 59 80 38 99 37L104 34C99 40 91 54 99 51C106 49 114 38 117 33L110 49C118 38 124 29 128 32C132 34 123 40 133 37C145 34 164 5 158 5C150 6 125 56 143 46C152 41 158 28 166 30C171 32 161 40 152 40C150 50 167 46 184 28C187 25 190 25 189 27C186 30 179 30 184 37C192 50 168 49 172 44C176 40 199 47 225 29"/>
@@ -30,33 +30,50 @@
     <nav><div class="language-picker " data-language-picker role="group" aria-label="选择语言" data-i18n-aria-label="language.label" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" lang="en" aria-pressed="false">EN</button></div><button type="button" class="music-toggle" data-music hidden aria-pressed="false" aria-label="背景音乐《纸上潮汐》" data-i18n-aria-label="common.musicLabel" title="播放原创配乐《纸上潮汐》" data-i18n-title="common.musicPlay">
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 18V5L21 2V15M7 8L21 5M7 18a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0M21 15a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0"/></svg>
   <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-</button><button id="full" class="round" type="button" aria-label="切换全屏" data-i18n-aria-label="game.full" title="切换全屏" data-i18n-title="game.full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button><button id="pause" class="round" type="button" aria-label="暂停" data-i18n-aria-label="game.pause" title="暂停" data-i18n-title="game.pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V19M16 5V19"/></svg></button></nav>
+</button><button id="shutter" class="round" type="button" aria-label="拍明信片 (P)" data-i18n-aria-label="game.shutter" title="拍明信片 (P)" data-i18n-title="game.shutter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H7L9 4H15L17 7H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z"/></svg></button><button id="full" class="round" type="button" aria-label="切换全屏" data-i18n-aria-label="game.full" title="切换全屏" data-i18n-title="game.full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button><button id="pause" class="round" type="button" aria-label="暂停" data-i18n-aria-label="game.pause" title="暂停" data-i18n-title="game.pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V19M16 5V19"/></svg></button></nav>
   </header>
   <main id="welcome">
     <div class="kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><i></i> CHARLES &nbsp; / &nbsp; LUMEN PARK</div>
     <h1 data-i18n="game.name">浮光乐园</h1>
-    <p data-i18n="game.lead">十座作品岛，一间水上美术馆。</p>
+    <p data-i18n="game.lead">十座作品岛，一间水上美术馆，四幅能走进去的画。</p>
     <div class="actions"><button class="primary" id="enter" disabled><span data-i18n="game.loading">正在布展…</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
     <button class="glass" id="open-map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17"/></svg><span data-i18n="game.map">导览图</span></button></div>
+    <button class="journey-link" id="open-journeys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><span data-i18n="game.journeys">入画漫游</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
   </main>
-  <footer id="hints"><div class="desktop"><kbd>W A S D</kbd><span data-i18n="game.keys">移动</span><kbd data-i18n="game.mouse">鼠标</kbd><span data-i18n="game.look">转向</span><kbd>Shift</kbd><span data-i18n="game.run">奔跑</span><kbd>E</kbd><span data-i18n="game.use">互动</span><kbd>M</kbd><span data-i18n="game.map">导览图</span><kbd>Esc</kbd><span data-i18n="game.pause">暂停</span></div>
-    <span class="touch" data-i18n="game.touch">建议横屏 · 左手摇杆移动，右手滑动转向</span><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12L11 19"/></svg><span data-i18n="common.home">返回首页</span></a></footer>
+  <footer id="hints"><div class="desktop"><kbd>W A S D</kbd><span data-i18n="game.keys">移动</span><kbd data-i18n="game.mouse">鼠标</kbd><span data-i18n="game.look">转向</span><kbd>Space</kbd><span data-i18n="game.jump">跳跃</span><kbd>Shift</kbd><span data-i18n="game.run">奔跑</span><kbd>E</kbd><span data-i18n="game.use">互动</span><kbd>M</kbd><span data-i18n="game.map">导览图</span><kbd>Esc</kbd><span data-i18n="game.pause">暂停</span></div>
+    <span class="touch" data-i18n="game.touch">建议横屏 · 左摇杆移动，右滑转向，右下跳跃</span><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12L11 19"/></svg><span data-i18n="common.home">返回首页</span></a></footer>
   <div id="hud" hidden>
     <button id="compass" aria-label="导览图" data-i18n-aria-label="game.map"><canvas width="256" height="256"></canvas><span><span data-i18n="game.map">导览图</span><kbd>M</kbd></span></button>
     <i id="aim"></i>
+    <div id="wayfinder" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></i><span></span><small></small></div>
     <div id="pad" class="touch" role="group" aria-label="移动摇杆" data-i18n-aria-label="game.stick"><i></i></div>
+    <button id="jump" type="button" class="round touch" aria-label="跳跃" data-i18n-aria-label="game.jump" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L12 3L20 11M12 4V17M5 21H19"/></svg></button>
     <div class="touch" id="swipe">‹　<span data-i18n="game.swipe">滑动转向</span>　›</div>
     <button id="use" class="glass" hidden><kbd>E</kbd><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
   </div>
   <div id="toast" role="status" hidden></div>
   <section id="atlas" class="overlay" hidden>
     <div class="map-frame"><div class="map-sheet">
-      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><h2 data-i18n="game.map">导览图</h2><p data-i18n="game.help">选择地点即可抵达，探索展品可收集星印。</p></div>
+      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map">导览图</h2><button class="journey-link" id="map-journeys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><span data-i18n="game.journeys">入画漫游</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div><p data-i18n="game.help">选择地点即可抵达，探索展品可收集星印。</p></div>
       <canvas id="plan" width="820" height="820" aria-label="导览图" data-i18n-aria-label="game.map"></canvas>
       <div id="stops"></div></div><button id="map-close" class="round" type="button" aria-label="关闭" data-i18n-aria-label="game.close" title="关闭" data-i18n-title="game.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
     </div>
   </section>
+  <section id="journeys" class="overlay" hidden>
+    <div class="book"><small>CHARLES　/　ATLAS　✦　01 — 04</small><h2 data-i18n="game.journeys">入画漫游</h2>
+      <button id="journeys-close" class="round" type="button" aria-label="关闭" data-i18n-aria-label="game.close" title="关闭" data-i18n-title="game.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+      <div class="leaves"><button data-painting="night"><small>01　/　STARRY NIGHT</small><strong data-i18n="game.night">星夜之上</strong><span data-i18n="game.nightInfo">循着《星空》的笔触，飞越麦田和钟楼。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="jade"><small>02　/　SHAN SHUI</small><strong data-i18n="game.jade">千山行舟</strong><span data-i18n="game.jadeInfo">走进青绿山水，乘一叶小舟穿过群山。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="bian"><small>03　/　BIAN RIVER</small><strong data-i18n="game.bian">汴河灯市</strong><span data-i18n="game.bianInfo">过《清明上河图》的虹桥，放飞天灯。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button data-painting="fuji"><small>04　/　FUJI</small><strong data-i18n="game.fuji">浪上富岳</strong><span data-i18n="game.fujiInfo">跳进北斋笔下的浪，或随无人机飞越山海。</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div>
+      <div class="book-foot">
+        <button id="ticket"><b>✦　LP 01</b><span><span data-i18n="game.express">星夜列车</span><small data-i18n="game.itinerary">星夜站　—　千山渡　—　汴河　—　浮光乐园</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
+        <button id="to-park"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12L11 19"/></svg><span data-i18n="game.homePark">返回乐园</span></button></div>
+    </div>
+  </section>
+  <div id="passage" aria-hidden="true"></div>
   <section id="card" hidden><button id="card-close" class="round" type="button" aria-label="关闭" data-i18n-aria-label="game.close" title="关闭" data-i18n-title="game.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button><small></small><h2></h2><p></p><div id="toy"></div></section>
+  <section id="postcard" class="overlay" hidden>
+    <img alt="">
+    <div><button class="glass" id="swap-print" hidden></button><a class="primary" download><span data-i18n="game.saveCard">保存明信片</span></a><button class="glass" id="postcard-close"><span data-i18n="game.resume">继续漫游</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div>
+  </section>
   <section id="viewer" class="overlay" hidden><button id="photo-close" class="round" type="button" aria-label="关闭" data-i18n-aria-label="game.close" title="关闭" data-i18n-title="game.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
     <img alt=""><div><button id="prev" class="round" type="button" aria-label="上一张" data-i18n-aria-label="game.prev" title="上一张" data-i18n-title="game.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12L11 19"/></svg></button><span></span><button id="next" class="round" type="button" aria-label="下一张" data-i18n-aria-label="game.next" title="下一张" data-i18n-title="game.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button></div><a data-i18n="game.original" target="_blank" rel="noopener">查看原图</a>
   </section>

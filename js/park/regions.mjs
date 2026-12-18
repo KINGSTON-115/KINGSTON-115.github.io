@@ -1,0 +1,93 @@
+import {trail,stages,legSize,fujiStart,padAt} from './course.mjs';
+
+// The map, camera and renderer share the same surveyed banks and arch profiles.
+export const regions=['night','jade','bian','fuji'];
+export const doors={clock:'night',ship:'jade',culture:'bian',drone:'fuji'};
+export const starts={
+  fuji:fujiStart,
+  night:{x:0,z:35,angle:.02,pitch:.105},
+  jade:{x:-7.8,z:30,angle:.26,pitch:.11},
+  bian:{x:-12,z:23,angle:.46,pitch:.09},
+};
+export const stallsAt=[-59,-36,-24,-13,12,24,36,59];
+export const crossings={night:[],jade:[-47,-8,43],bian:[-47,0,47]};
+export const channel=(id,z)=>id==='jade'?5*Math.sin(z*.081)+2.5*Math.cos(z*.115):0;
+export const width=id=>id==='jade'?7:9;
+export const span=id=>id==='jade'?12:15;
+export const rise=(id,dx)=>Math.max(0,1-(dx/span(id))**2)*(id==='jade'?3.2:4.15);
+
+export const marks={
+  fuji:stages.map((label,i)=>{const {x,z}=trail[(i+1)*legSize];return [x,z,label];}),
+  night:[[-5,10,'field'],[14,-19,'steeple'],[-35,-46,'windmill']],
+  jade:[[-15,5,'pines'],[18,-24,'temple'],[5,-47,'ferry']],
+  bian:[[0,0,'rainbow'],[15,-30,'tea'],[-15,44,'quay']],
+};
+export const stampKey=(id,i)=>`${id}.${i}`;
+export function floorAt(id,x,z){
+  if(id==='fuji')return padAt(x,z)?.y??-Infinity;
+  if(id==='night') return hill(x,z);
+  // The landing leads directly onto the 22 treads of the eastern staircase.
+  if(id==='jade'&&Math.abs(x-17)<(z>=54.2?9.5:2.52)&&z>=47.25)return Math.min(6,(z-47.25)*6/7);
+  const bridge=crossings[id].find(v=>Math.abs(z-v)<=2.6);
+  return bridge==null?0:rise(id,x-channel(id,bridge));
+}
+export function hill(x,z){
+  const ground=1.25*Math.cos(.078*x+.034*z)+.68*Math.sin(z*.124)+7*Math.exp(-((z-38)**2)/245)+2.9*Math.cos(z*.05)*Math.sin(.06*x);
+  // Level the wheat path as it meets the station forecourt.
+  const blend=Math.max(0,Math.min(1,(z-39)/8));
+  return ground+(6.85-ground)*blend*blend*(3-2*blend)-Math.min(1.5,Math.max(0,z-51)*1.13);
+}
+// Positions are shared with collision detection, not estimated from screenshots.
+export const buildings={night:[],jade:[],bian:[]};
+for(const side of [-1,1]){
+  for(let i=0;i<6;i++)for(let j=0;j<3;j++){
+    const x=side*(10+j*14+2.6*Math.cos(i*4+j*2)),z=9-i*12+j*1.6+Math.cos(i*j+side)*2.2;
+    if((side<0&&x< -30&&z< -30) || (side>0&&x<20&&z< -8&&z> -26))continue;
+    buildings.night.push({x,z,w:6.7,d:6,h:3+(i+j)%3*.75});
+  }
+  for(const z of [-60,-36,-25,-14,14,25,36,60])for(const lane of [0,1]){
+    buildings.bian.push({x:side*(22+lane*16),z,w:8,d:8,h:4.1+(Math.abs(z)+lane)%3*1.12});
+  }
+}
+buildings.night.push({x:4,z:-16,w:7,d:10,h:7,church:true},{x:-36,z:-38,w:5,d:5,h:9,mill:true});
+for(const [x,z,floors] of [[24,-20,5],[-28,9,2],[-19,-49,3],[32,38,2]])buildings.jade.push({x,z,w:6,d:6,floors});
+export function allowed(id,x,z,air=false){
+  if(id==='fuji')return !!padAt(x,z);
+  if(Math.abs(x)>51||Math.abs(z)>66)return false;
+  if(air&&id==='night')return true;
+  if(id==='night'&&z>51.25)return false;
+  if(id==='jade'&&z>=47.25){
+    const dx=Math.abs(x-17);
+    if(z>=53.8&&z<54.45&&dx>2.12&&dx<10)return false;
+    if(dx<=9.85&&dx>=9.08&&z>=53.8)return false;
+    if(dx<9.85&&z>=58.52)return false;
+    if(dx>=2.12&&dx<2.92&&z<54.45)return false;
+  }
+  if(id==='bian'&&Math.abs(Math.abs(x)-17)<1.77&&stallsAt.some(v=>Math.abs(z-v)<3.7))return false;
+  if(id!=='night'){
+    const bridge=crossings[id].find(v=>Math.abs(z-v)<2.15);
+    if(bridge==null && Math.abs(x-channel(id,z))<width(id)+.46)return false;
+    // Stop at the balustrade; walk off only at a bridge landing.
+    if(crossings[id].some(v=>Math.abs(z-v)>=2.15&&Math.abs(z-v)<2.9&&Math.abs(x-channel(id,v))<span(id)-.6))return false;
+  }
+  return !buildings[id].some(b=>Math.abs(x-b.x)<b.w/2+.45&&Math.abs(z-b.z)<b.d/2+.45);
+}
+export function dock(p){
+  // Find the nearer clear bank, avoiding bridge approaches.
+  for(let n=0;n<16;n++)for(const sign of [1,-1]){
+    const z=p.z+n*sign,x=channel('jade',z)+(p.x>channel('jade',p.z)?9:-9);
+    if(allowed('jade',x,z)&&floorAt('jade',x,z)===0)return {x,z};
+  }
+  return {...starts.jade};
+}
+export function cruise(p,dt,across=0,forward=0){
+  // Neutral drifts with the river. Pull back to row upstream. Leave enough
+  // clearance for moored boats even at the tightest bend.
+  forward=Math.max(-1,Math.min(1,forward));
+  p.lateral=Math.max(-1.38,Math.min(1.38,(p.lateral||0)+across*dt*2.8));
+  p.z=Math.max(-64,Math.min(64,p.z-dt*(4.9+forward*(forward<0?9.8:4))));
+  p.x=channel('jade',p.z)+p.lateral;
+  const heading=Math.atan2(channel('jade',p.z-1)-channel('jade',p.z+1),2);
+  p.angle+=heading-p.heading;p.heading=heading;
+  return Math.abs(p.z)>=64;
+}

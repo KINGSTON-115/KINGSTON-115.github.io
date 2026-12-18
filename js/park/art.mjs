@@ -40,7 +40,7 @@ export function updateSign(m,draw) {
 const up=vec(0,1,0);
 // Bake repeated details into a few draw calls instead of one object per
 // flower, plank, lightbulb or balcony rail. Coordinates are local to parent.
-export function workshop(parent) {
+export function workshop(parent,lightRange) {
   const shapes={box:new T.BoxGeometry(),post:new T.CylinderGeometry(1,1,1,10),
     cone:new T.ConeGeometry(1,1,8),leaf:new T.DodecahedronGeometry(1,0),
     orb:new T.IcosahedronGeometry(1,0),circle:new T.CylinderGeometry(1,1,1,64)};
@@ -66,20 +66,20 @@ export function workshop(parent) {
       const m=new T.InstancedMesh(shapes[kind],lit?light:matt,items.length);
       items.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color);});parent.add(m);
     }
-    if(glow.length) lights(parent,glow);
+    if(glow.length) lights(parent,glow,lightRange);
   }
   return {add,rod,bulb,finish};
 }
-export function lights(parent,points) {
+export function lights(parent,points,range=1000) {
   const geo=new T.BufferGeometry(),coords=[],colors=[],sizes=[];
   for(const [x,y,z,s,color] of points){coords.push(x,y,z);colors.push(...new T.Color(color).convertLinearToSRGB().toArray());sizes.push(s);}
   geo.setAttribute('position',new T.Float32BufferAttribute(coords,3));
   geo.setAttribute('ink',new T.Float32BufferAttribute(colors,3));
   geo.setAttribute('diameter',new T.Float32BufferAttribute(sizes,1));
   const material=new T.ShaderMaterial({transparent:true,blending:T.AdditiveBlending,depthWrite:false,
-    uniforms:{height:{value:800}},vertexShader:`
-    attribute vec3 ink; attribute float diameter; varying vec3 tint; uniform float height;
-    void main(){vec4 p=modelViewMatrix*vec4(position,1.); tint=ink;
+    uniforms:{height:{value:800},range:{value:range}},vertexShader:`
+    attribute vec3 ink; attribute float diameter; varying vec3 tint; uniform float height,range;
+    void main(){vec4 p=modelViewMatrix*vec4(position,1.); tint=ink*(1.-smoothstep(.65*range,range,-p.z));
       gl_PointSize=clamp(diameter*height*projectionMatrix[1][1]*.5/max(.1,-p.z),1.,220.);
       gl_Position=projectionMatrix*p;gl_Position.z-=.06;}`,
     fragmentShader:`varying vec3 tint;void main(){float a=max(0.,1.-length(gl_PointCoord-.5)*2.);

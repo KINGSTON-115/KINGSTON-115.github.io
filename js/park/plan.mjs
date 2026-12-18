@@ -57,13 +57,13 @@ export function walkable(x,z) {
     return d>2.55 && d<5.62 && dx*Math.sin(p.angle)-dz*Math.cos(p.angle)<2.46;
   });
 }
-export function advance(p, dx,dz) {
+export function advance(p, dx,dz,canWalk=walkable) {
   const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.16));
   for(let i=0;i<steps;i++) {
     const x=p.x+dx/steps,z=p.z+dz/steps;
-    if(walkable(x,z)) {p.x=x;p.z=z;}
-    else if(walkable(x,p.z)) p.x=x;
-    else if(walkable(p.x,z)) p.z=z;
+    if(canWalk(x,z)) {p.x=x;p.z=z;}
+    else if(canWalk(x,p.z)) p.x=x;
+    else if(canWalk(p.x,z)) p.z=z;
   }
 }
 export const inGallery = p=>p.z< -31 && Math.abs(p.x)<7;

@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { journey,lanterns } from './journey.mjs';
+import { skyLantern } from './sky-lantern.mjs';
 import { landscape,ferris } from './scenery.mjs';
 import { showgrounds,museum } from './exhibits.mjs';
 import { horizon,lights,group,mesh,random } from './art.mjs';
@@ -31,6 +33,7 @@ export function buildWorld(canvas,state,t) {
   const rim=new T.DirectionalLight(0x97defa,1.16);rim.position.set(12,4,-9);scene.add(rim);
   const sky=horizon(scene),park=landscape(scene),wheel=ferris(scene),models=showgrounds(scene,state,t),hall=museum(scene,t),flight=planes(scene,state);
   const rng=random(204);const fireworks=Array.from({length:6},()=>lights(scene,Array.from({length:106},()=>[(rng()-.5)*11,(rng()-.5)*10,(rng()-.5)*10,.91,['#ffcc66','#ceff6a','#ffc0bc'][Math.floor(rng()*3)]])));
+  let painting,balloon,homecoming;
   let quality=1,sunset=0,lift=1,focus=0;
   function resize() {
     const w=innerWidth,h=innerHeight;
@@ -40,17 +43,45 @@ export function buildWorld(canvas,state,t) {
   }
   resize();window.addEventListener('resize',resize);
   return {
+    // A short dissolve on boarding uses the actual view the player left.
+    // Capture once, not every frame; a second WebGL context is unnecessary.
+    imprint(sheet){
+      const k=Math.min(1,1152/Math.max(canvas.width,canvas.height));
+      sheet.width=Math.round(canvas.width*k);sheet.height=Math.round(canvas.height*k);
+      renderer.render(painting?.scene??scene,camera);
+      sheet.getContext('2d').drawImage(canvas,0,0,sheet.width,sheet.height);
+    },
+    // Re-render just the photographed frame before the browser discards the
+    // drawing buffer. Normal gameplay keeps its adaptive resolution.
+    photograph(print){
+      const ratio=1920/Math.max(innerWidth,innerHeight);
+      try{
+        renderer.setDrawingBufferSize(Math.round(innerWidth*ratio),Math.round(innerHeight*ratio),1);
+        renderer.render(painting?.scene??scene,camera);
+        return print(canvas);
+      }finally{resize();}
+    },
     lowerQuality(){if(quality>.65){quality-=.18;resize();}},
     draw(p,mode,time,dt,ride,bob,reduced) {
+      if(painting && painting.id!==p.realm){painting.dispose();painting=null;}
+      if(p.realm){
+        lift=focus=0;
+        if(camera.view?.enabled)camera.clearViewOffset();
+        painting??=journey(p.realm);
+        return painting.draw(renderer,camera,p,state,time,dt,bob,reduced);
+      }
       const portrait=camera.aspect<1,opening=mode==='intro',card=mode==='card';
       // Descend from the title view without taking steering away from the visitor.
       if(opening)lift=1;
       else if(reduced||distance(p,entrance)>5)lift=0;
       else lift=T.MathUtils.damp(lift,0,6,dt);
       focus=reduced?Number(card):T.MathUtils.damp(focus,Number(card),10,dt);
+      if(p.trip)balloon??=skyLantern(scene);
+      if(state.welcome)homecoming??=lanterns(scene,false);
+      balloon?.(p,reduced?0:time,true);homecoming?.(time,state.welcome);
       const gondola=wheel(time,ride);
       if(gondola) camera.position.copy(gondola);
-      else camera.position.set(p.x,1.76+bob+.79*lift,p.z);
+      else camera.position.set(p.x,p.trip?p.eye:1.76+state.stride.y+bob+.79*lift,p.z);
       camera.rotation.set(p.pitch+(portrait?-.025:.055)*lift,-p.angle+(portrait?0:.135)*lift,0,'YXZ');
       if(focus>.002) {
         // Give a narrow viewport room for the whole sculpture above its label.
@@ -64,7 +95,7 @@ export function buildWorld(canvas,state,t) {
         const v=(time-state.finished-i*.87)/2.6;m.visible=v>=0&&v<1;
         if(m.visible){m.position.set(p.x+Math.sin(p.angle+(i%3-1)*.47)*18,6+Math.sin(v*3)*4,p.z-Math.cos(p.angle+(i%3-1)*.47)*18);m.scale.setScalar(v);}
       });
-      renderer.render(scene,camera);
+      renderer.render(scene,camera);return true;
     }
   };
 }
