@@ -48,6 +48,12 @@
 
 [![三花猫的视角：一只金蝶飞过倒映着夕阳的水洼，长椅下的小路通往风铃，脚边还有一团红毛线。](docs/readme/park-cat.webp)](https://kingston-115.github.io/game.html?lang=zh#cat)
 
+**[风与航路](https://kingston-115.github.io/game.html?lang=zh#voyage)**　从 05 号岛借一架无人机，趁天还亮，追上湖面的三只纸鸢。第四颗星没有挂在天上，它在 07 号监测船的桅杆上等你。把航图交给它，换你来掌舵。三份水样采完，抬头看看，刚才走过的那段路，怎么跑到夜空里去了？
+
+[![风与航路实景：共享无人机追着纸鸢飞过金色湖面；接舵北斗监测船后，一头星鲸从列车桥下的月光里跃起。](docs/readme/park-voyage.webp)](https://kingston-115.github.io/game.html?lang=zh#voyage)
+
+`E` 可让风领路，也可以自己驾驶。按 `R` 换到第一视角，`M` 查航迹。等鲸跃出水面再按 `P`，把自己的[北斗航图](docs/readme/park-chart.webp)带回去。橙色是飞过的路，青色是船尾的浪，绕远的那一段也会留下来。
+
 **[浮光三景](https://kingston-115.github.io/game.html?lang=zh#flight)**　从 05 号岛借一架无人机。正午，垂直看下去，整座乐园像一枚表盘。按 `T` 把指针拨到傍晚，按 `R` 换个机位，等太阳落进摩天轮的辐条之间。第三次按下 `P`，三张照片就会排在一起，印上拍摄时刻、飞行高度和我的签名。
 
 [![在乐园里拍下的三联照：正午的环湖步道、暮色里的摩天轮和星夜下的十座岛。](docs/readme/park-film.webp)](https://kingston-115.github.io/game.html?lang=zh#flight)

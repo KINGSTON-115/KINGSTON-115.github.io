@@ -1,4 +1,5 @@
 import { onFilm,coastRoll } from '../exhibition.mjs';
+import { chart,chartScale,logbook } from './logbook.mjs';
 import { moments,benchZ,trees,centre } from './cat-trail.mjs';
 import { deck } from './pier.mjs';
 import { projects,plaza,entrance,gallery,wheel,lakeside,destinations,spokes,polar } from './plan.mjs';
@@ -12,7 +13,7 @@ const tau=Math.PI*2;
 const markers=[...projects,plaza,wheel,entrance,gallery,lakeside];
 const symbols=new Map([[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥'],[lakeside,'☼']]);
 export const name=site=>t(site.index==null?'game.'+site.id:'photograph.'+site.id);
-export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives,story,returnAfternoon,replayCat}) {
+export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives,story,returnAfternoon,replayCat,voyage,beginVoyage,leaveBay}) {
   const canvas=$('#plan'),mini=$('#compass canvas');
   const positions=markers.map(s=>s===gallery?{x:0,z:-34}:s);
   const show=(el,large)=>{
@@ -29,8 +30,9 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
       c.save();c.rotate(i*tau/48);c.fillStyle='#f1d39c';c.fillRect(-.14,-44,.28,i%4?1.1:2.1);c.restore();
     }
     const id=player.realm;
-    const film=onFilm(id),climbing=id==='fuji',factor=story()?2:film?1.2:climbing?mapScale:id==='arles'?1.05:.45,offset=climbing?36:film?-6:0;
-    if(story()){
+    const film=onFilm(id),climbing=id==='fuji',factor=voyage()?chartScale:story()?2:film?1.2:climbing?mapScale:id==='arles'?1.05:.45,offset=climbing?36:film?-6:0;
+    if(voyage())chart(c,voyage(),ring,large);
+    else if(story()){
       c.strokeStyle='#bd9552';c.lineWidth=3.2;
       c.beginPath();for(let z=-17;z<=17;z++)c.lineTo(centre(z)*factor,z*factor);c.stroke();
       for(const [x,z,r] of trees)ring(x*factor,z*factor,r*4,'#35605a');
@@ -102,6 +104,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
     show(canvas,true);const list=$('#stops');list.replaceChildren();
     const id=player.realm;
     const film=onFilm(id);
+    if(voyage()){canvas.style.cursor='default';logbook(voyage(),list,()=>beginVoyage(),leaveBay);return;}
     if(story()){
       window.siteI18n.setText($('.map-copy h2'),'game.cat');
       window.siteI18n.setText($('.map-copy p'),'game.catHelp');canvas.style.cursor='default';
@@ -168,7 +171,7 @@ function play(i,state){
   release=setTimeout(()=>{state.key=null;buttons[i]?.classList.remove('on');},260);
 }
 const toggles={hero:['race','race','fold'],pcb:['spread','spread','join'],drone:['fly','launch','land'],laser:['fast','scan','slow']};
-export function guideCard(site,state,now,enter,{challenge,adjustSky,launch,rest}) {
+export function guideCard(site,state,now,enter,{challenge,adjustSky,launch,rest,beginVoyage}) {
   const toy=$('#toy');toy.replaceChildren();
   $('#card small').textContent=site.number?`✦  ${site.number}  /  10  ·  ${t('game.stars')}`:'∞  /  LUMEN PARK';
   $('#card h2').textContent=name(site);$('#card p').textContent=t(site.summary??'game.heroText');
@@ -203,6 +206,7 @@ export function guideCard(site,state,now,enter,{challenge,adjustSky,launch,rest}
     add('label',t('game.pianoPlay'));
     Array.from('CDEFGAB',(letter,i)=>button(letter,()=>play(i,state),'ivory'));
   }
+  if(id==='ship'||id==='drone')button(t('game.voyageLink')+' ↗',()=>beginVoyage(),'journey-link');
   if(id==='ship')button(t('game.lakeLink')+' ↗',()=>rest(),'journey-link');
   if(id==='clock')button(t('game.clockwork')+' ↗',adjustSky);
   if(id==='signal'||id==='pcb')button(t('game.labLink')+' ↗',()=>challenge('lab'),'journey-link');

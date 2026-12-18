@@ -70,7 +70,7 @@ export function buildWorld(canvas,state,t) {
     lowerQuality(){if(quality>.65){quality-=.18;resize();}},
     draw(p,mode,time,dt,ride,bob,reduced) {
       const realm=['orbit','lab'].includes(state.contest?.id)?state.contest.id:p.realm;
-      const far=realm==='orbit'?410:235;
+      const far=realm==='orbit'||realm==='voyage'?410:235;
       if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}
       if(painting && painting.id!==realm){
         painting.dispose();painting=null;

@@ -5,7 +5,7 @@ import { musicButton } from './music-markup.mjs';
 import { languagePicker } from './i18n-markup.mjs';
 import { assetUrl } from './asset-url.mjs';
 
-const paths={lake:'M2 14H22M4 18Q8 16 12 18T20 18M8 21H16M6 14A6 6 0 0 1 18 14M12 3V5M3 6L5 8M21 6L19 8',
+const paths={voyage:'M2 19L12 8L20 12M10 8L10 3L19 5L20 12L10 8M2 22Q6 20 10 22T18 22',lake:'M2 14H22M4 18Q8 16 12 18T20 18M8 21H16M6 14A6 6 0 0 1 18 14M12 3V5M3 6L5 8M21 6L19 8',
   cat:'M4 11L4 4L10 8Q12 7 14 8L20 4V11Q25 21 12 21Q-1 21 4 11ZM8 14H9M15 14H16M11 17H13',
   aerial:'M4 4L20 20M4 20L20 4M1 6V2H7M17 2H23V6M1 18V22H7M17 22H23V18M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z',clockwork:'M12 2V4 M12 20V22 M2 12H4 M20 12H22 M5 5L6.5 6.5 M17.5 17.5L19 19 M5 19L6.5 17.5 M17.5 6.5L19 5 M12 6A6 6 0 1 0 12 18A6 6 0 1 0 12 6 M12 9V12L14.5 13.5',
   jump:'M4 11L12 3L20 11M12 4V17M5 21H19',shutter:'M2 7H7L9 4H15L17 7H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z',
@@ -63,7 +63,7 @@ export function parkPage(){return `<!DOCTYPE html>
       <i></i><i></i><i></i><i></i><output></output>
       <div class="touch">${button('climbAir','higher','jump')}${button('sinkAir','lower','jump')}</div>
       <button class="glass" id="reframe"><kbd>R</kbd>${text('reframe')}${icon('aerial')}</button>
-      <small class="desktop">${text('flightKeys')}</small>
+      <small class="desktop">${text('flightKeys')}<span id="piloting"></span></small>
     </div>
     <div id="wayfinder" hidden><i>${icon('right')}</i><span></span><small></small></div>
     <div id="pad" class="touch" role="group" aria-label="" data-i18n-aria-label="game.stick"><i></i></div>
@@ -105,7 +105,7 @@ export function parkPage(){return `<!DOCTYPE html>
   </section>
   <section id="atlas" class="overlay" hidden>
     <div class="map-frame"><div class="map-sheet">
-      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map"></h2><button class="journey-link" id="map-journeys">${icon('star')}${text('journeys')}${icon('right')}</button><button class="journey-link" id="map-flight">${icon('aerial')}${text('flightLink')}${icon('right')}</button><button class="journey-link" id="map-lake">${icon('lake')}${text('lakeLink')}</button></div><p data-i18n="game.help"></p></div>
+      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map"></h2><button class="journey-link" id="map-journeys">${icon('star')}${text('journeys')}${icon('right')}</button><button class="journey-link" id="map-voyage">${icon('voyage')}${text('voyage')}${icon('right')}</button><button class="journey-link" id="map-flight">${icon('aerial')}${text('flightLink')}${icon('right')}</button><button class="journey-link" id="map-lake">${icon('lake')}${text('lakeLink')}</button></div><p data-i18n="game.help"></p></div>
       <canvas id="plan" width="820" height="820" aria-label="" data-i18n-aria-label="game.map"></canvas>
       <div id="stops"></div></div>${button('close','map-close','close')}
     </div>

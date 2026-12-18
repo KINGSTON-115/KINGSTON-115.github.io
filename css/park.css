@@ -388,3 +388,59 @@ body:not([data-film]) #here svg+svg,[data-film] #here svg:first-child,[data-film
 @media(max-width:695px){[data-cat] #here{max-width:42vw}[data-cat] #hud #wayfinder{font-size:11px;padding:5px 8px;gap:4px}}
 @media(max-width:460px){#lake-actions .glass{padding:0 6px;font-size:11px}#lake-actions svg{display:none}[data-cat] #here span{display:none}#hud #memory{top:22%;width:126px}#memory img{height:124px}}
 @media(max-height:530px) and (pointer:coarse){[data-cat] #rise,[data-cat] #hud #wayfinder{top:60px}[data-cat] #rise{min-height:36px}#hud #memory{right:3vw;top:max(104px,27vh);width:clamp(106px,17vw,146px);font-size:11px}#memory img{height:18vh}}
+/* A borrowed flight, then the survey launch. The two views share a helm. */
+#map-voyage{color:#ffda93}#stops .seal small{display:block;font:11px/1.6 var(--mono);color:#bceae2}
+[data-voyage] #hud :is(#aim,#swipe,#finder>i,#finder small span:first-child),body:not([data-voyage]) #piloting,[data-sailing] #finder .touch{display:none!important}
+[data-voyage] #here{font:15px var(--song);color:#ffedc9}
+[data-voyage] #here small{font:12px var(--mono)}
+[data-voyage] #here svg:first-child{color:#ffda93}
+[data-voyage] #finder output{top:auto;bottom:calc(7vh + 64px);font:12px var(--mono);letter-spacing:.035em}
+[data-voyage] #hud #wayfinder{top:max(28px,env(safe-area-inset-top))}
+[data-voyage] #rise,[data-voyage] #reframe{min-height:41px;font-size:13px;right:var(--safe);padding-inline:16px}
+[data-voyage] #reframe{bottom:calc(6vh + 50px)}
+[data-voyage] #use{background:#132735cc;color:#ffe5b2;border-color:#ffcf82ad}
+[data-voyage] #use kbd{background:#ffdb95}
+[data-voyage] #hud #use{bottom:7vh}
+[data-voyage][data-mode=play] .shade{background:linear-gradient(#17142c54,transparent 22% 76%,#03172666)}
+@media(max-width:1100px),(max-height:540px){[data-voyage] #hud #wayfinder{top:76px}[data-voyage] #here{font-size:13px}#map-voyage{font-size:12px}}
+@media(pointer:coarse),(hover:none),(max-width:760px){
+  [data-voyage] #rise,[data-voyage] #reframe{bottom:auto;top:max(78px,calc(env(safe-area-inset-top) + 60px));min-height:36px;padding:0 11px;gap:5px;font-size:12px}
+  [data-voyage] #reframe{top:max(121px,calc(env(safe-area-inset-top) + 103px))}
+  [data-voyage] #hud #wayfinder{font-size:12px;gap:6px;padding:6px 11px;top:max(78px,calc(env(safe-area-inset-top) + 60px))}
+  [data-voyage] #finder output{bottom:auto;top:max(117px,calc(env(safe-area-inset-top) + 100px));font-size:11px}
+}
+@media(max-height:540px){
+  [data-voyage] #hud #wayfinder,[data-voyage] #rise{top:60px}[data-voyage] #reframe{top:102px}
+  [data-voyage] #finder output{top:96px}[data-voyage] #finder .touch button{height:45px}
+  [data-voyage] #finder .touch{bottom:5vh;gap:7px}[data-voyage] #hud #use{bottom:5vh;font-size:13px;min-height:41px}
+}
+@media(max-width:610px){
+  [data-voyage] #here span,[data-voyage] #reframe svg,[data-voyage] #finder small{display:none!important}
+  [data-voyage] #hud #wayfinder{top:187px}[data-voyage] #finder output{top:225px}
+  [data-voyage] #hud #use{bottom:calc(9vh + 122px)}
+}
+[data-whale] #finder output{display:none}
+@media(max-height:540px) and (orientation:landscape){
+  [data-voyage] #finder output{top:60px}
+  [data-voyage] #hud #wayfinder{top:13px}
+  [data-voyage] #here{max-width:26vw;gap:6px;padding:8px 10px;font-size:12px}
+  [data-voyage] #here span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  [data-voyage] #here small{font-size:11px}
+  [data-voyage] #hud #wayfinder{font-size:11px;padding:6px 9px}
+  [data-voyage] #finder small{display:none}
+}
+@media(max-height:540px) and (max-width:740px) and (orientation:landscape){
+  [data-voyage] #here span,[data-voyage] #full{display:none}
+  [data-voyage] #hud #wayfinder{left:43%;max-width:38vw}
+  [data-voyage] #wayfinder span{overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-height:540px) and (max-width:610px) and (orientation:landscape){
+  [data-voyage] #hud #use{bottom:5vh}[data-voyage] #finder output{top:50px}
+}
+@media(max-height:540px) and (min-width:611px) and (max-width:760px) and (pointer:fine){
+  [data-voyage] #hud #wayfinder{left:50%}
+}
+@media(max-width:610px) and (orientation:portrait){
+  [data-voyage] #hud #wayfinder{top:158px}[data-voyage] #finder output{top:198px}
+  [data-voyage] #hud #use{bottom:calc(9vh + 92px)}
+}

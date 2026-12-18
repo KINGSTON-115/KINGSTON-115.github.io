@@ -1,17 +1,17 @@
 import * as T from 'three';
 
-// Only the low, stationary viewpoint needs a detailed reflection. Mirror the
-// eye, not the park. One small colour buffer, no duplicated scene or context.
+// Mirror the eye, not the scenery. Reuse a low-resolution colour buffer;
+// the fixed lakeside bench can reuse frames, the travelling boat cannot.
 export function lakeMirror(scene,water){
   const eye=new T.PerspectiveCamera(),plane=new T.Plane(),normal=new T.Vector3(0,1,0);
   const clip=new T.Vector4(),corner=new T.Vector4();
   const {reflection,reflecting}=water.material.uniforms;
   let film,previous=-1,hour,rain;
-  return (renderer,camera,t,enabled,sky)=>{
+  const reflect=(renderer,camera,t,enabled,sky)=>{
     reflecting.value=!!enabled&&camera.rotation.x<Math.atan(1/camera.projectionMatrix.elements[5]);
     if(!reflecting.value){previous=-1;return;}
     const w=384,h=Math.min(640,Math.round(w/camera.aspect));
-    if(previous>=0&&t-previous<.097&&t>=previous&&(t!==0||hour===sky.hour&&rain===sky.rain)&&eye.aspect===camera.aspect&&
+    if(!sky.moving&&previous>=0&&t-previous<.097&&t>=previous&&(t!==0||hour===sky.hour&&rain===sky.rain)&&eye.aspect===camera.aspect&&
        eye.rotation.y===camera.rotation.y&&eye.rotation.x===-camera.rotation.x)return;
     previous=t;hour=sky.hour;rain=sky.rain;
     film??=new T.WebGLRenderTarget(w,h);film.setSize(w,h);
@@ -31,4 +31,6 @@ export function lakeMirror(scene,water){
       renderer.setRenderTarget(film);renderer.render(scene,eye);reflection.value=film.texture;
     }finally{renderer.setRenderTarget(old);water.visible=true;}
   };
+  reflect.dispose=()=>{film?.dispose();reflection.value=null;};
+  return reflect;
 }

@@ -4,6 +4,7 @@ import { regions } from './regions.mjs';
 
 // Small line engravings for the postmarks, in a 120-unit circle.
 const plates={
+  voyage:'M-38 -5L-23 -18L-9 -19L9 -16L13 3L31 0L32 -20L9 -16M-39 19Q-29 13 -19 19T1 19T21 19T41 19M-22 29Q-12 23 -2 29T18 29',
   cat:'M-31 -5L-30 -31L-10 -18Q0 -22 10 -18L30 -31L31 -5C44 36 -44 36 -31 -5ZM-15 0Q-10 -6 -6 0M6 0Q10 -6 15 0M-3 6L0 9L3 6ZM-21 5L-39 2M-21 10L-39 14M21 5L39 2M21 10L39 14',
   lakeside:'M-40 13Q-32 7 -19 13T3 13T26 13T40 13M-27 23Q-18 17 -5 23T24 23M-19 4A19 19 0 1 1 19 4M0 -38V-30M-31 -30L-25 -23M31 -30L25 -23M-40 -9H-30M30 -9H40M-12 32H11',
   'lens-dusk':'M-41 9Q-22 1 -1 9T40 9M-30 19Q-14 13 0 19T29 19M-18 -4A18 18 0 0 1 18 -4M-34 -26Q-26 -33 -17 -20Q-13 -31 -2 -32M15 -35Q24 -36 27 -29Q32 -35 38 -32',
@@ -40,9 +41,9 @@ export function postcard(frame,id,title,count){
   c.fillText(title,57,y+99,940);
   const date=new Date(),two=n=>String(n).padStart(2,'0');
   c.fillStyle='#846644';c.font='26px "JetBrains Mono", monospace';
-  const serial=onFilm(id)?`F0${coastRoll.indexOf(onFilm(id))+1}`:id==='cat'?'PAW':id==='flight'?'AIR':id==='lakeside'?'LAKE':two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
+  const serial=onFilm(id)?`F0${coastRoll.indexOf(onFilm(id))+1}`:id==='voyage'?'BAY':id==='cat'?'PAW':id==='flight'?'AIR':id==='lakeside'?'LAKE':two(regions.indexOf(id)+1),stamp=`${date.getFullYear()}.${two(date.getMonth()+1)}.${two(date.getDate())}`;
   c.fillText(`L U M E N   P A R K    /    ${serial}    ·    ${stamp}`,60,y+153,910);
-  const total=id==='park'||id==='lakeside'?10:3;
+  const total=id==='voyage'?7:id==='park'||id==='lakeside'?10:3;
   c.translate(1190,y+106);c.strokeStyle='#a58351';c.lineWidth=2;
   for(let i=0;i<total;i++){
     c.save();c.translate((i-(total-1)/2)*(total===3?51:32),0);
@@ -54,7 +55,7 @@ export function postcard(frame,id,title,count){
   c.translate(306,27);c.scale(1.14,1.14);postmark(c,id);
   return paper.toDataURL('image/jpeg',.95);
 }
-function signature(c){
+export function signature(c){
   for(const [i,path] of document.querySelectorAll('.wordmark path').entries()){
     c.lineWidth=i?2:3.6;c.stroke(new Path2D(path.getAttribute('d')));
   }

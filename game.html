@@ -14,9 +14,9 @@
   <meta property="og:description" content="在莫比乌斯环上竞速，走进八幅画境，漫游 Charles 的十座作品岛与水上摄影馆。" data-i18n-content="game.description">
   <meta property="og:image" content="https://kingston-115.github.io/assets/overture-valley.webp">
   <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/park.css?v=0b78949b6e6f">
-  <script src="js/i18n.min.js?v=874d9def1f13"></script>
-  <script defer src="js/park.min.js?v=3f3d55614c7b"></script>
+  <link rel="stylesheet" href="css/park.css?v=78a2894228f3">
+  <script src="js/i18n.min.js?v=a35ea37497f5"></script>
+  <script defer src="js/park.min.js?v=dca9aaccb761"></script>
 </head>
 <body data-mode="intro">
   <canvas id="world" aria-label="第一人称三维主题乐园" data-i18n-aria-label="game.canvas"></canvas>
@@ -52,7 +52,7 @@
       <i></i><i></i><i></i><i></i><output></output>
       <div class="touch"><button id="higher" class="round" type="button" aria-label="上升" data-i18n-aria-label="game.climbAir" title="上升" data-i18n-title="game.climbAir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L12 3L20 11M12 4V17M5 21H19"/></svg></button><button id="lower" class="round" type="button" aria-label="下降" data-i18n-aria-label="game.sinkAir" title="下降" data-i18n-title="game.sinkAir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L12 3L20 11M12 4V17M5 21H19"/></svg></button></div>
       <button class="glass" id="reframe"><kbd>R</kbd><span data-i18n="game.reframe">换机位</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4L20 20M4 20L20 4M1 6V2H7M17 2H23V6M1 18V22H7M17 22H23V18M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z"/></svg></button>
-      <small class="desktop"><span data-i18n="game.flightKeys">空格升 · Shift 降　/　T 调光阴　/　P 拍摄</span></small>
+      <small class="desktop"><span data-i18n="game.flightKeys">空格升 · Shift 降　/　T 调光阴　/　P 拍摄</span><span id="piloting"></span></small>
     </div>
     <div id="wayfinder" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></i><span></span><small></small></div>
     <div id="pad" class="touch" role="group" aria-label="移动摇杆" data-i18n-aria-label="game.stick"><i></i></div>
@@ -97,7 +97,7 @@
   </section>
   <section id="atlas" class="overlay" hidden>
     <div class="map-frame"><div class="map-sheet">
-      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map">导览图</h2><button class="journey-link" id="map-journeys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><span data-i18n="game.journeys">入画漫游</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button class="journey-link" id="map-flight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4L20 20M4 20L20 4M1 6V2H7M17 2H23V6M1 18V22H7M17 22H23V18M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z"/></svg><span data-i18n="game.flightLink">无人机航拍</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button class="journey-link" id="map-lake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14H22M4 18Q8 16 12 18T20 18M8 21H16M6 14A6 6 0 0 1 18 14M12 3V5M3 6L5 8M21 6L19 8"/></svg><span data-i18n="game.lakeLink">借一天给湖</span></button></div><p data-i18n="game.help">选择地点即可抵达，探索展品可收集星印。</p></div>
+      <div class="map-copy"><small>CHARLES &nbsp; / &nbsp; LUMEN PARK</small><div class="map-title"><h2 data-i18n="game.map">导览图</h2><button class="journey-link" id="map-journeys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><span data-i18n="game.journeys">入画漫游</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button class="journey-link" id="map-voyage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19L12 8L20 12M10 8L10 3L19 5L20 12L10 8M2 22Q6 20 10 22T18 22"/></svg><span data-i18n="game.voyage">风与航路</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button class="journey-link" id="map-flight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4L20 20M4 20L20 4M1 6V2H7M17 2H23V6M1 18V22H7M17 22H23V18M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z"/></svg><span data-i18n="game.flightLink">无人机航拍</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button><button class="journey-link" id="map-lake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14H22M4 18Q8 16 12 18T20 18M8 21H16M6 14A6 6 0 0 1 18 14M12 3V5M3 6L5 8M21 6L19 8"/></svg><span data-i18n="game.lakeLink">借一天给湖</span></button></div><p data-i18n="game.help">选择地点即可抵达，探索展品可收集星印。</p></div>
       <canvas id="plan" width="820" height="820" aria-label="导览图" data-i18n-aria-label="game.map"></canvas>
       <div id="stops"></div></div><button id="map-close" class="round" type="button" aria-label="关闭" data-i18n-aria-label="game.close" title="关闭" data-i18n-title="game.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
     </div>

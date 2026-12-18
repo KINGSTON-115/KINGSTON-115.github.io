@@ -5,7 +5,7 @@ import {survey,brood} from './phenology.mjs';
 
 // A working miniature of island 07's BeiDou boat. The paired foam trails
 // sample the previous course, so they bend around the actual turning points.
-function launch(scene){
+export function surveyHull(scene){
   const hull=group(scene),b=workshop(hull),enamel='#ffe8bb',trim='#da5823',glass='#14344a';
   const shape=new T.Shape();shape.moveTo(0,1.42);shape.bezierCurveTo(.63,.88,.61,-.78,.44,-1.1);
   shape.lineTo(-.44,-1.1);shape.bezierCurveTo(-.61,-.78,-.63,.88,0,1.42);
@@ -28,6 +28,10 @@ function launch(scene){
   b.add('post',enamel,0,1.17,-.13,.152,.068,.152);
   b.bulb(0,1.394,-.13,.075,1.01);b.finish();
   const lamp=lights(hull,[[0,1.41,-.13,2.38,'#ff9631'],[0,.68,-.52,1.63,'#ffdb6b']]);
+  return {hull,lamp};
+}
+function launch(scene){
+  const {hull,lamp}=surveyHull(scene);
   const wake=new T.BufferGeometry(),v=new T.BufferAttribute(new Float32Array(48*4*3),3),idx=[],colors=[];
   for(let i=0;i<48;i++)for(let side=0;side<2;side++){
     const n=i*4+2*side,k=1-i/48;
