@@ -17,6 +17,7 @@ import { takeSeat,stepDay,dayAction,turnDay,restoreSky,verse } from './park/phen
 import { soundscape } from './park/soundscape.mjs';
 import { scoreboard } from './park/scoreboard.mjs';
 import { setupSoundtrack } from './soundtrack.mjs';
+import { mouseLook } from './park/mouse-look.mjs';
 import { buildWorld } from './park/motion.mjs';
 import { advance,arrival,entrance,plaza,gallery,wheel,studio,lakeside,projects,photos,nearby,inGallery } from './park/plan.mjs';
 import { sit,seatAction,pull,advanceSeat } from './park/interludes.mjs';
@@ -38,7 +39,7 @@ let found=new Set();
 try{const list=JSON.parse(localStorage.getItem(key));if(Array.isArray(list))found=new Set(projects.filter(p=>list.includes(p.id)).map(p=>p.id));}catch{}
 let mode='intro',beforeMap='intro',ride=null,active,target,photoIndex=0,time=0,step=0;
 let world,look,stick,toastTimer,returnPose,dragNotice=false;
-const keys=new Set(),axis={x:0,y:0};
+const mouse=mouseLook(),keys=new Set(),axis={x:0,y:0};
 const sealKey='charles-painting-seals-v1';
 const visited=state.visited=new Set();
 try{
@@ -574,7 +575,7 @@ function toast(text,duration=3100) {
 function center() {
   stick=null;axis.x=axis.y=0;pad.firstElementChild.style.transform='';
 }
-function clearInput(){vertical.clear();keys.clear();look=null;center();jumpId=null;stride.buffer=0;releaseJump(stride);}
+function clearInput(){mouse.reset();vertical.clear();keys.clear();look=null;center();jumpId=null;stride.buffer=0;releaseJump(stride);}
 function unlock(){if(document.pointerLockElement===canvas)document.exitPointerLock();}
 function fallback(){if(!dragNotice&&!touch.matches&&mode==='play'){toast(t('game.drag'));dragNotice=true;}}
 function lock() {
@@ -820,20 +821,31 @@ function rotate(dx,dy,multiplier) {
 }
 canvas.addEventListener('pointerdown',event=>{
   if(!['play','ride'].includes(mode)||look||document.pointerLockElement)return;
-  if(event.pointerType==='mouse')lock();
-  look={id:event.pointerId,x:event.clientX,y:event.clientY};canvas.setPointerCapture(look.id);
+  const dragging=event.pointerType==='mouse';
+  if(dragging&&event.button!==0)return;
+  look={id:event.pointerId,x:event.clientX,y:event.clientY,dragging};canvas.setPointerCapture(look.id);
+  if(dragging)lock();
 });
 canvas.addEventListener('pointermove',event=>{
   if(!look||look.id!==event.pointerId||document.pointerLockElement)return;
-  rotate(event.clientX-look.x,event.clientY-look.y,2.72/Math.max(400,innerHeight));
+  const dx=event.clientX-look.x,dy=event.clientY-look.y,scale=2.72/Math.max(400,innerHeight);
+  // Rebase even on a rejected packet, or the next drag repeats the same jump.
   look.x=event.clientX;look.y=event.clientY;
+  if(!look.dragging)rotate(dx,dy,scale);
+  else if(event.buttons&1)mouse.add(dx,dy,scale,event.timeStamp);
+  else look=null;
 });
-canvas.addEventListener('lostpointercapture',()=>look=null);
+for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,event=>{
+  if(look?.id===event.pointerId)look=null;
+});
 document.addEventListener('mousemove',e=>{
-  if(document.pointerLockElement===canvas&&['play','ride'].includes(mode))rotate(e.movementX,e.movementY,.00235);
+  if(document.pointerLockElement===canvas&&['play','ride'].includes(mode))mouse.add(e.movementX,e.movementY,.00235,e.timeStamp);
 });
+function resetMouse(){mouse.reset();if(look?.dragging)look=null;}
+window.addEventListener('resize',resetMouse);
+document.addEventListener('fullscreenchange',resetMouse);
 document.addEventListener('pointerlockchange',()=>{
-  look=null;
+  resetMouse();
   if(!document.pointerLockElement)pause();else if(!['play','ride'].includes(mode))unlock();
 });
 document.addEventListener('pointerlockerror',fallback);
@@ -1092,6 +1104,7 @@ function frame(ts) {
   if(!still&&!(viewing&&(state.seated.hold||reduced.matches)))advanceSky(state.sky,dt,playing||mode==='clock',reduced.matches);
   if(mode==='clock')syncSky();
   if(mode==='contest')matches.advance(dt);
+  if(playing&&!coverUntil)mouse.apply(dt,rotate);else mouse.reset();
   const bob=playing&&!coverUntil?move(dt):0;
   if(playing&&ts-lastHud>100){hud();lastHud=ts;}
   if(activeFrame){budget+=ms;if(++frames===40){if(budget/frames>49)world.lowerQuality();frames=budget=0;}}
