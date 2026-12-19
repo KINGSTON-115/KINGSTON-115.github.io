@@ -8,7 +8,8 @@ import {oak,ebony,walnut,brass,paper,pine,observatory,wood,fern,bindery} from '.
 import {nightTrain,signalGarden} from './signal-garden.mjs';
 import {signature} from './postcard.mjs';
 import {photos} from './plan.mjs';
-import {tea,lamp,weatherAt} from './evening.mjs';
+import {bedroom} from './bedroom.mjs';
+import {bed,tea,lamp,weatherAt,inBedroom} from './evening.mjs';
 import {parlour,vapour} from './parlour.mjs';
 import {windowWeather} from './window-weather.mjs';
 import {calico} from './lakeside.mjs';
@@ -99,7 +100,7 @@ function bench(scene){
   const ink=new T.Line(new T.BufferGeometry().setFromPoints(sparks.map(([x,y,z])=>new T.Vector3(x,y,z))),new T.LineBasicMaterial({color:0xffab67}));
   love.add(ink);
   let run,bend,heart,resting;
-  return (room,time,reduced,translate)=>{
+  return (room,time,reduced,translate,visitor)=>{
     const age=room.run==null?0:time-room.run,m=morph(room,time);
     if(bend!==m){
       bend=m;
@@ -137,11 +138,16 @@ function bench(scene){
     cursor.position.set(-.82+(55+u*660)*1.64/768,1.83+.413-(313-track(u,Number(heart)).x*46)*1.64/768,-3.12);
     car.position.set(p.x,1.097,p.z-2.33);car.rotation.y=p.angle;
     const seat=room.seat,ageOfCall=seat?.call==null?-10:time-seat.call;
-    // One cat in the house: from the desk to the tea table in a single bound.
+    // One calico: from desk to tea table, or from window seat to quilt.
     const k=ageOfCall<0?0:reduced?1:T.MathUtils.smoothstep(ageOfCall,.14,1.27);
     const pet=seat?time-seat.pet:10;
-    cat.position.set(2.11+(tea.x-.22-2.11)*k,1.09-.18*k+.87*Math.sin(k*Math.PI),-2.47+(tea.z+2.32)*k);
-    cat.rotation.y=-.64+k*.57;cat.scale.setScalar(1-.23*k);
+    if(inBedroom(visitor)){
+      cat.position.set(7.86+(bed.x-.51-7.86)*k,.747+.066*k+.87*Math.sin(k*Math.PI),-5.21+(bed.z-.75+5.21)*k);
+      cat.rotation.y=.43;cat.scale.setScalar(.81-.04*k);
+    }else{
+      cat.position.set(2.11+(tea.x-.22-2.11)*k,1.09-.18*k+.87*Math.sin(k*Math.PI),-2.47+(tea.z+2.32)*k);
+      cat.rotation.y=-.64+k*.57;cat.scale.setScalar(1-.23*k);
+    }
     cat.rotation.z=reduced?0:pet<1.2?.16*Math.sin(pet*Math.PI/1.2):0;
     love.visible=pet<2.25;love.position.y=reduced?.21:.11+pet*.182;
     const drawn=reduced?84:Math.min(84,Math.floor(pet*140));
@@ -220,7 +226,7 @@ function overDoor(scene,photo){
   b.add('box',brass,0,1.3,.53,3.52,.14,.14);b.finish();
 }
 export function atelier(scene){
-  const attic=garret(scene);let lens;
+  const attic=garret(scene),sideRoom=bedroom(scene);let lens;
   scene.background=new T.Color('#0e2040');
   const train=nightTrain(scene),clock=observatory(scene),grow=signalGarden(scene);
   const desk=bench(scene),shelf=westWall(scene),corner=parlour(scene),weather=windowWeather(scene);
@@ -239,10 +245,11 @@ export function atelier(scene){
       east=eastWall(scene,state.chart);
       if(room.hanging)overDoor(scene,room.hanging);
     }
-    for(const update of [desk,shelf,east])update(room,time,reduced,translate);
+    for(const update of [desk,shelf,east])update(room,time,reduced,translate,p);
     const t=reduced?0:time-room.since;
     const age=room.revealed==null?-1:reduced?10:time-room.revealed;
     const {rain,snow}=weatherAt(room,time,reduced);
+    const inBed=!!room.seat?.quilt,covered=sideRoom(room,p,time,reduced);
     attic(room,t);
     if(room.up||room.climb)showCabinet??=cabinet(scene,state.journal.kept);
     showCabinet?.(p,room,t);
@@ -252,15 +259,18 @@ export function atelier(scene){
     clock(t);train(t);grow(age);wash.intensity=42*T.MathUtils.smoothstep(age,1,5.6);
     const view=room.focus?.view,blend=view?(reduced?1:T.MathUtils.smoothstep(time-room.turn,0,.89)):0;
     const mix=k=>T.MathUtils.lerp(p[k],view?.[k]??p[k],blend);
-    const entry=reduced||room.up||room.climb||room.seat||room.seen.size||room.hanging?0:1-T.MathUtils.smoothstep(t,0,2.42);
-    cam.position.set(mix('x'),room.seat?1.26:(room.climb?.height??(room.up?stair.h:0))+1.62+bob+(room.focus?.key==='bench'?.67*blend:0),mix('z')+entry*.62);
+    const entry=reduced||p.x>3||room.up||room.climb||room.seat||room.seen.size||room.hanging?0:1-T.MathUtils.smoothstep(t,0,2.42);
+    const sinking=inBed&&!reduced?1-T.MathUtils.smoothstep(time-room.seat.since,0,1.55):0;
+    const height=(room.climb?.height??(room.up?stair.h:0))+1.62+bob+(room.focus?.key==='bench'?.67*blend:0);
+    const restHeight=inBed?1.327+.28*sinking-.145*covered:1.26;
+    cam.position.set(mix('x'),room.seat?restHeight:height,mix('z')+entry*.62-.39*sinking);
     const turn=(view?.angle??p.angle)-p.angle;
     // Keep the cat inside the narrow portrait frame without changing input angles.
-    const crop=room.seat ? .22*(1-T.MathUtils.smoothstep(cam.aspect,.57,1.22)):0;
-    cam.rotation.set(mix('pitch')+.096*entry,-p.angle-crop-blend*Math.atan2(Math.sin(turn),Math.cos(turn)),0,'YXZ');
+    const crop=room.seat ? (inBed?-.084:.22)*(1-T.MathUtils.smoothstep(cam.aspect,.57,1.22)):0;
+    cam.rotation.set(mix('pitch')+.096*entry-.29*sinking,-p.angle-crop-blend*Math.atan2(Math.sin(turn),Math.cos(turn)),0,'YXZ');
     const focusZoom=Math.min(1.02,Math.tan(cam.fov*Math.PI/360)*1.42);
     const portraitZoom=.92-(room.up?.11*T.MathUtils.smoothstep(-Math.cos(p.angle),.25,.97):0);
-    const zoom=room.seat?(cam.aspect<1?.82:1.06):T.MathUtils.lerp(cam.aspect<1?portraitZoom:Math.min(1.36,cam.fov/49),Math.min(focusZoom,cam.aspect*.99),blend);
+    const zoom=inBed?(cam.aspect<1?.82:cam.fov/70):room.seat?(cam.aspect<1?.82:1.06):T.MathUtils.lerp(cam.aspect<1?portraitZoom:Math.min(1.36,cam.fov/49),Math.min(focusZoom,cam.aspect*.99),blend);
     if(cam.zoom!==zoom){cam.zoom=zoom;cam.updateProjectionMatrix();}
     if(room.eye!=null)lens??=ocular(scene);
     lens?.(cam,room,time,reduced);

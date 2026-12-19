@@ -3,7 +3,7 @@ import {mesh,group,workshop,paint,random,tau,basic,lights} from './art.mjs';
 import {oak,walnut,brass,ebony,paper,pine,wood,bindery,fern} from './joinery.mjs';
 import {stair,orbitPose} from './spiral.mjs';
 
-function firebox(scene){
+export function firebox(scene){
   const g=group(scene,0,0,5.43,Math.PI),b=workshop(g),rand=random(902);
   b.add('box','#211421',0,1.33,.18,3.1,2.66,.39);
   for(let j=0;j<10;j++)for(let i=-3;i<=3;i++){

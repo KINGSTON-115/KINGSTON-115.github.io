@@ -2,6 +2,7 @@ import {chapterNames,startChapter,routes} from './routes.mjs';
 import {regions} from './regions.mjs';
 import {coastRoll} from '../exhibition.mjs';
 import {skies} from './almanac.mjs';
+import {inBedroom} from './evening.mjs';
 import {backWall} from './plan.mjs';
 
 export const journalKey='charles-folio-v1';
@@ -21,7 +22,8 @@ export function bookmark(id,p,state){
     readings:state.voyage?.samples.map(({ph,ntu})=>({ph,ntu})),
     bearings:state.voyage?.line.map(({x,z,boat})=>[+x.toFixed(2),+z.toFixed(2),boat]),
     air:!!p.air,sailing:!!p.sailing,lateral:p.sailing?p.lateral:undefined,heading:p.sailing?p.heading:undefined,elapsed:lake?state.seated.elapsed:undefined,
-    studio:room?{fire:room.fire,weather:room.weather,up:room.up,eye:room.eye,seat:!!seat,cat:seat?.call!=null,desk:room.focus?.key}:undefined,
+    studio:room?{fire:room.fire,weather:room.weather,up:room.up,eye:room.eye,seat:!!seat,cat:seat?.call!=null,desk:room.focus?.key,
+      door:room.door?.open||undefined,dim:room.dim||undefined,bedFire:room.bedFire===false?false:undefined,covered:seat?.quilt?.covered}:undefined,
     chapter:a?{done:a.done,order:a.order,mask:a.mask,choice:a.choice,extra:a.extra,air:a.air,alt:a.alt,age:a.age,lift:a.lift,phase:a.phase,clock:a.clock,charge:a.charge,score:a.score}:undefined,
     date:Date.now(),serial:Math.floor(Math.random()*0x1000000).toString(16).toUpperCase().padStart(6,'0')};
 }
@@ -39,6 +41,9 @@ export function validateEntry(q){
   if(q.id==='lakeside'&&!Number.isFinite(q.elapsed))return false;
   if(q.sailing&&(q.id!=='jade'||![q.heading,q.lateral].every(Number.isFinite)))return false;
   if(q.id==='studio'&&(![0,1,2].includes(q.studio?.weather)||![0,1,2,null].includes(q.studio.eye)))return false;
+  if(q.id==='studio'&&[q.studio.door,q.studio.dim,q.studio.bedFire].some(v=>v!==undefined&&typeof v!=='boolean'))return false;
+  if(q.id==='studio'&&q.studio.covered!==undefined&&
+    (typeof q.studio.covered!=='boolean'||!q.studio.seat||q.studio.up||q.studio.eye!=null||q.studio.desk))return false;
   if(chapterNames.includes(q.id)){
     const a=q.chapter;
     if(!a||![0,1,2].includes(a.order)||![0,1,2,3].includes(a.done)||![0,1,2].includes(a.choice))return false;
@@ -117,7 +122,7 @@ export function writeBook(root,book,t,actions,album=false){
     }
   }
 }
-export const placeName=(q,t)=>q.id==='flight'?t('game.aerial'):q.id.startsWith('lens-')?t('photograph.'+coastRoll.find(r=>r.id===q.id).stem):t('game.'+(q.studio?.up?'loft':q.id==='park'?'name':q.id));
+export const placeName=(q,t)=>q.id==='flight'?t('game.aerial'):q.id.startsWith('lens-')?t('photograph.'+coastRoll.find(r=>r.id===q.id).stem):t('game.'+(q.studio?.up?'loft':q.id==='studio'&&inBedroom(q.pose)?'bedroom':q.id==='park'?'name':q.id));
 export const caption=q=>new Date(q.date).toLocaleDateString()+'   /   № '+q.serial;
 export async function printBook(book,t){
   const photos=book.photos,c=document.createElement('canvas');c.width=1840;c.height=286+Math.ceil(photos.length/2)*606;

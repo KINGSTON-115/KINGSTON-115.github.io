@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {clockHands} from './evening.mjs';
+import {clockHands,doorway} from './evening.mjs';
 import {mesh,paint,basic,random,tau,workshop,group,lights} from './art.mjs';
 
 export const oak='#904127',ebony='#351e27',walnut='#562529',brass='#e89a4b',paper='#ffdd91',pine='#143739';
@@ -21,7 +21,7 @@ export function wood(w,h,seed=15){
     fade.addColorStop(0,'#ffa94726');fade.addColorStop(1,'#150d20ca');c.fillStyle=fade;c.fillRect(0,0,w,h);
   });
 }
-function rug(){
+export function rug(){
   return paint(1024,1024,(c,w,h)=>{
     c.translate(w/2,h/2);c.lineWidth=3;
     function band(r,fill,count=0){
@@ -108,13 +108,21 @@ export function observatory(scene){
   for(const x of [-2.34,0,2.34])shadow(x,.014,-2.66,4.5,4.44);
   for(const s of [-1,1]){
     for(const z of [-4.18,4.14]){
-      if(s<0&&z>0)continue; // The record cabinet occupies this corner now.
+      if(s*z<0)continue; // Record cabinet and bedroom door.
       fern(b,s*4.93,.03,z,1.48);shadow(s*4.93,.014,z,2.76,2.42);
     }
-    b.add('box',pine,6.1*s,4.4,0,.22,8.86,11.43);
-    b.add('box',walnut,5.92*s,1.12,0,.16,2.24,11.2);
+    // Split the east wall, its wainscot and even the brass rail at the door.
+    function panel(col,x,y,w,h,d){
+      if(s<0||y-h/2>=doorway.height){b.add('box',col,s*x,y,0,w,h,d);return;}
+      const a=doorway.z-doorway.width/2,bound=doorway.z+doorway.width/2;
+      for(const [lo,hi] of [[-d/2,a],[bound,d/2]])b.add('box',col,x,y,(lo+hi)/2,w,h,hi-lo);
+      const top=y+h/2;
+      if(top>doorway.height)b.add('box',col,x,(top+doorway.height)/2,doorway.z,w,top-doorway.height,doorway.width);
+    }
+    panel(pine,6.1,4.4,.22,8.86,11.43);
+    panel(walnut,5.92,1.12,.16,2.24,11.2);
     for(const a of [.17,2.19,3.9,4.19,7.51,8.33]){
-      b.add('box',oak,5.82*s,a,0,.35,.14,11.34);b.add('box',brass,5.645*s,a-.069,0,.04,.038,11.34);
+      panel(oak,5.82,a,.35,.14,11.34);panel(brass,5.645,a-.069,.04,.038,11.34);
       b.add('box',oak,0,a,5.5,12,.14,.31);
     }
     for(const z of [-5.28,-2.93,1.76,5.13]){

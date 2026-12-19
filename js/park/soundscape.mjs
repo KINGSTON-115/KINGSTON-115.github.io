@@ -1,4 +1,4 @@
-import {weatherAt} from './evening.mjs';
+import {weatherAt,inBedroom} from './evening.mjs';
 import {aboard} from './tideway.mjs';
 import {survey} from './phenology.mjs';
 import {onFilm} from '../exhibition.mjs';
@@ -76,11 +76,20 @@ function instruments(ctx){
     const at=ctx.currentTime,src=ctx.createBufferSource(),pipelet=pipe(920+2900*Math.random(),Math.random()*.6-.3);
     src.buffer=noise;src.connect(pipelet.filter);pipelet.gain.setValueAtTime(.12*k,at);pipelet.gain.exponentialRampToValueAtTime(.0001,at+.03+Math.random()*.09);src.start(at,Math.random());src.stop(at+.14);
   }
-  return {crackle,wind,rain,water,motor,engine,step,bell,joint,warble,song,master:bus.gain};
+  function rustle(){
+    const src=ctx.createBufferSource(),fold=pipe(760),at=ctx.currentTime;
+    src.buffer=noise;src.connect(fold.filter);
+    fold.filter.frequency.exponentialRampToValueAtTime(1600,at+.38);
+    fold.filter.frequency.exponentialRampToValueAtTime(280,at+.99);
+    fold.gain.setValueAtTime(0,at);fold.gain.linearRampToValueAtTime(.042,at+.32);
+    fold.gain.linearRampToValueAtTime(.016,at+.62);fold.gain.linearRampToValueAtTime(.034,at+.79);
+    fold.gain.linearRampToValueAtTime(0,at+1.12);src.start(at,Math.random());src.stop(at+1.13);
+  }
+  return {rustle,crackle,wind,rain,water,motor,engine,step,bell,joint,warble,song,master:bus.gain};
 }
 export function soundscape(){
   let ctx,fx,last=-1,phase,stepAt=0,bellAt=0,failed=false,muted=false;
-  let signalAt,sparkAt=0,lensAt,chimeAt,petAt,lastCall,reply,birdAt=0,paw,kick,heard,whale,clicked,blossom,chord,rail;
+  let foldAt,slideAt,signalAt,sparkAt=0,lensAt,chimeAt,petAt,lastCall,reply,birdAt=0,paw,kick,heard,whale,clicked,blossom,chord,rail;
   return (state,p,mode,stride,t)=>{
     if(failed)return;
     const audio=state.music?.();
@@ -142,11 +151,16 @@ export function soundscape(){
       }
       if(playing&&state.study){
         const room=state.study,stamp=Math.max(room.turn,room.run??0,room.flipped,room.change);
-        if(room.fire&&!room.up&&!room.climb&&now>sparkAt){
-          sparkAt=now+.08+Math.random()**2*.84;fx.crackle(1/Math.max(1,Math.hypot(p.x,p.z-4.6)*.6));
+        if(slideAt!==room.door.changed&&t-room.door.changed<.3){slideAt=room.door.changed;fx.rustle();}
+        const bedroom=inBedroom(p);
+        if((bedroom?room.bedFire:room.fire)&&!room.up&&!room.climb&&now>sparkAt){
+          const distance=bedroom?Math.hypot(p.x-6.9,p.z+1.72):Math.hypot(p.x,p.z-4.6);
+          sparkAt=now+.08+Math.random()**2*.84;fx.crackle(1/Math.max(1,distance*.6));
         }
         if(room.eye!=null&&lensAt!==room.focusAt){lensAt=room.focusAt;fx.bell([523,659,784][room.eye],0);}
         if(room.seat){
+          const fold=room.seat.quilt?.changed;
+          if(fold!=null&&fold!==foldAt&&t-fold<.35){foldAt=fold;fx.rustle();}
           const bell=Math.max(room.seat.since,room.changed);
           if(bell!==chimeAt&&t-bell<.5){chimeAt=bell;fx.bell([392,493.88,659.25][room.weather],-.27);}
           const pet=Math.max(room.seat.call??-10,room.seat.pet);

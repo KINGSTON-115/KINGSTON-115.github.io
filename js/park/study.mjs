@@ -1,5 +1,5 @@
 import {stair} from './spiral.mjs';
-import {evening,furniture} from './evening.mjs';
+import {evening,furniture,bedroomFloor} from './evening.mjs';
 // A workroom, not an eleventh portfolio project. The three stations can be
 // visited in any order and do not mint any of the ten project stamps.
 export const doorPose={x:0,z:3.12,angle:0,pitch:.165};
@@ -28,14 +28,16 @@ export function pinned(storage){
     if(isPrint(url))return url;
   }catch{/* Private browsing may block persistent storage. */}
 }
-export function studyFloor(x,z){
-  if(Math.hypot(x-stair.x,z-stair.z)<1.54||z>4.22&&Math.abs(x)<1.91||furniture(x,z)||Math.abs(x)>5.24||z>4.71||z< -4.95)return false;
+export function studyFloor(x,z,opening=0){
+  if(x>5.24)return bedroomFloor(x,z,opening);
+  if(Math.hypot(x-stair.x,z-stair.z)<1.54||z>4.22&&Math.abs(x)<1.91||furniture(x,z)||x< -5.24||z>4.71||z< -4.95)return false;
   if(Math.abs(x)<2.99&&z< -1.43&&z> -3.84)return false;
   if(Math.abs(x)>4.62&&Math.abs(z+.62)<2.09)return false;
-  if(Math.abs(x)>4.21&&Math.abs(z)>3.46)return false;
+  if(x< -4.21&&Math.abs(z)>3.46||x>4.21&&z>3.46)return false;
   return true;
 }
 export function station(p){
+  if(p.x>5.24)return;
   let best,score=Infinity;
   for(const s of stations){
     const dx=s.x-p.x,dz=s.z-p.z,dist=Math.hypot(dx,dz);

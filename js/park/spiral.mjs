@@ -1,3 +1,4 @@
+import {byBed,facingDoor,inBedroom} from './evening.mjs';
 // From the first tread to the east-facing opening. The joinery, collision wall and travelling
 // camera all share the very same helix, including the opening in the rafters.
 export const stair={x:-2.88,z:3.29,r:1.29,h:9.1,n:46,start:-Math.PI/2,arc:-3.5*Math.PI};
@@ -13,7 +14,13 @@ export function houseAction(room,p){
   if(room.climb)return 'skipSteps';
   if(room.eye!=null)return 'turnLens';
   if(room.up)return 'observe';
+  if(facingDoor(p))return room.door.open?'closeDoor':'openDoor';
   const near=(x,z,r)=>{const a=x-p.x,b=z-p.z,d=Math.hypot(a,b);return d<r&&a*Math.sin(p.angle)-b*Math.cos(p.angle)>.91*d;};
+  if(inBedroom(p)){
+    if(near(6.58,-1.72,2.7))return room.bedFire?'bank':'kindle';
+    if(byBed(p))return 'lieDown';
+    return;
+  }
   if(near(stair.x,stair.z,5.1))return 'goUp';
   if(near(0,5,5.05)&&p.pitch<.31)return room.fire?'bank':'kindle';
 }

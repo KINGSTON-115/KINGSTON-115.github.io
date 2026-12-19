@@ -5,7 +5,7 @@ import { deck } from './pier.mjs';
 import { bells,quay,aboard } from './tideway.mjs';
 import {landmark,routes} from './routes.mjs';
 import { stair,hearth } from './spiral.mjs';
-import { chair } from './evening.mjs';
+import { bed,bedside,threshold,chair } from './evening.mjs';
 import { stations,printPose } from './study.mjs';
 import { studio,projects,plaza,entrance,gallery,wheel,lakeside,destinations,spokes,polar } from './plan.mjs';
 import { marks,stampKey,doors,channel,crossings,buildings,width,wheatPath } from './regions.mjs';
@@ -14,7 +14,7 @@ import { departures } from './line.mjs';
 import { simulateResponse,initialKd } from '../pid-response.mjs';
 
 const $=q=>document.querySelector(q), t=k=>window.siteI18n.t(k);
-const tau=Math.PI*2,roomScale=5.28;
+const tau=Math.PI*2,roomScale=5.28,planScale=.76,planX=-10;
 const markers=[...projects,plaza,wheel,entrance,gallery,lakeside,studio];
 const symbols=new Map([[studio,'XI'],[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥'],[lakeside,'☼']]);
 export const name=site=>t(site.index==null?'game.'+site.id:'photograph.'+site.id);
@@ -58,8 +58,14 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
       ring(stair.x*factor,stair.z*factor,6.5,'#352c33','#f3c876');
       for(let i=-3;i<=3;i++)ring(i*3,25,1.22,'#dfab64');
     }else if(study()){
+      c.translate(planX,0);c.scale(planScale,planScale);
       c.fillStyle='#412e27';c.strokeStyle='#efbb66';c.lineWidth=.65;
       c.fillRect(-31,-29,62,58);c.strokeRect(-31,-29,62,58);ring(0,7,16,'#863d29','#e89047');
+      c.fillStyle='#51322c';c.fillRect(31,-29,28.6,28);c.strokeStyle='#efbb66';c.strokeRect(31,-29,28.6,28);
+      c.fillStyle=study().door.open?'#51322c':'#ffdc76';c.fillRect(30,-26,2,8.7);
+      const bx=bed.x*factor,bz=bed.z*factor;
+      c.fillStyle='#28577b';c.fillRect(bx-4,bz-6,8,12);c.strokeStyle='#ffce86';c.strokeRect(bx-4,bz-6,8,12);
+      c.fillStyle='#ffe0a5';c.fillRect(bx-3,bz+2,6,3);
       for(const [i,s] of stations.entries()){
         const x=s.x*factor,z=s.z*factor,col=study().seen.has(s.key)?'#bdffb4':'#ffca78';
         ring(x,z,large?4.55:3,col);if(large){c.fillStyle='#1c202e';c.textAlign='center';c.font='bold 5px monospace';c.fillText(i+1,x,z+1.73);}
@@ -135,7 +141,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
     c.strokeStyle='#101911';c.lineWidth=1.2;c.stroke();c.fillStyle='#d1ff54';c.fill();c.restore();
   };
   canvas.onclick=e=>{
-    const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*90/b.width-45,z=(e.clientY-b.top)*90/b.height-45;
+    const b=canvas.getBoundingClientRect();let x=(e.clientX-b.left)*90/b.width-45,z=(e.clientY-b.top)*90/b.height-45;
     if(study()){
       if(study().up){
         if(Math.abs(x)<13&&Math.abs(z-25)<6)enter('cabinet');
@@ -143,6 +149,9 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
         else if(Math.hypot(x-stair.x*roomScale,z-stair.z*roomScale)<7)walkTo(hearth);
         return;
       }
+      x=(x-planX)/planScale;z/=planScale;
+      if(x>=28&&x<34&&z< -16){walkTo(threshold);return;}
+      if(x>=34&&x<=60&&z>=-29&&z<0&&Math.hypot(x-31,z+3)>5.4){walkTo(bedside);return;}
       if(Math.hypot(x-stair.x*roomScale,z-stair.z*roomScale)<7){upstairs();return;}
       if(study().hanging&&Math.abs(x)<8&&Math.abs(z-29)<4){walkTo(printPose);return;}
       if(Math.hypot(x,z-26)<4){walkTo(hearth);return;}
@@ -183,6 +192,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
       row('☾　'+t('game.armchair'),takeChair);
       row('♨　'+t('game.hearth'),()=>walkTo(hearth));row('✧　'+t('game.loft'),study().up?()=>enter('loft'):upstairs);
       row('✦　'+t('game.cabinet'),()=>enter('cabinet'));
+      row('☽　'+t('game.bedroomDoor'),()=>walkTo(threshold));row('☾　'+t('game.bedroom'),()=>walkTo(bedside));
       if(study().hanging)row('IX　'+t('game.dawnAlbum'),()=>walkTo(printPose));
       row(t('game.studioDoor'),()=>walkTo());row(t('game.daybreakTrip')+' ↗',nightTrain);row(t('game.voyageOut')+' ↗',()=>beginVoyage());row(t('game.homePark')+' ↗',()=>enter(null));
       return;

@@ -25,12 +25,13 @@ export function windowWeather(scene){
     }
   });
   const glass=mesh(scene,new T.PlaneGeometry(9.18,8.5),basic(beads,{transparent:true,depthWrite:false}),0,4.25,-5.741);
-  glass.renderOrder=4;rain.renderOrder=flakes.renderOrder=3;
-  const veil=mesh(scene,new T.PlaneGeometry(28,19),new T.MeshBasicMaterial({color:0x102e53,transparent:true,depthWrite:false}),0,5,-9);
+  const bedroomGlass=mesh(scene,new T.PlaneGeometry(4.32,2.94),glass.material,8.8,2.053,-5.72);
+  bedroomGlass.renderOrder=4;glass.renderOrder=4;rain.renderOrder=flakes.renderOrder=3;
+  const veil=mesh(scene,new T.PlaneGeometry(72,40),new T.MeshBasicMaterial({color:0x102e53,transparent:true,depthWrite:false}),0,5,-9);
   veil.renderOrder=2;
   const mist=new T.Color(0x94c2e0),storm=new T.Color(0x081b3b);
   return (t,wet,ice)=>{
-    glass.visible=rain.visible=wet>0;flakes.visible=ice>0;veil.visible=wet+ice>0;
+    glass.visible=bedroomGlass.visible=rain.visible=wet>0;flakes.visible=ice>0;veil.visible=wet+ice>0;
     if(!veil.visible)return;
     veil.material.color.copy(storm).lerp(mist,ice/(ice+wet));veil.material.opacity=.52*wet+.23*ice;
     glass.material.opacity=.93*wet;rain.material.opacity=.37*wet;flakes.material.opacity=.91*ice;

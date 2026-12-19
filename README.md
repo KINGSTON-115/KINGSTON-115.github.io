@@ -66,6 +66,10 @@
 
 在小屋里按 `R` 坐下，再按一次唤猫。`E` 换一场雨、一场雪，或把星空还给窗户。按 `C` 给下次回来的自己写封信，封好后，茶杯旁就会多一枚火漆印。这封信只保存在当前浏览器的本地存储中，明信片上只看得到信封。`Q` 起身。
 
+**[月牙门](https://kingston-115.github.io/game.html?lang=zh#bedroom)　→　[月灯卧室](https://kingston-115.github.io/game.html?lang=zh#bed)**　从工作台右边绕到窗前，推开小木门，往前走。调暗床头灯，按 `E` 躺下，再按一次拉起星空被。`R` 唤窗台上的三花猫，`C` 换一场雨或雪，`Q` 起床。窗外那趟夜车，不赶也没关系。
+
+[![月灯卧室实景：三花猫守在绣着山海的被子上，玻璃窗外正下着雪。](docs/readme/park-bedroom.webp)](https://kingston-115.github.io/game.html?lang=zh#bed)
+
 **[壁炉旁的旋梯](https://kingston-115.github.io/game.html?lang=zh#hearth)　→　[私人天文台](https://kingston-115.github.io/game.html?lang=zh#loft)**　添一把柴。往右转，等扶手上的小灯排成一圈，按 `E` 沿着书墙上楼。走到最后一级，头顶那片木纹就换成了银河。
 
 [![灯塔小屋实景：壁炉旁的木旋梯向上绕过书架，阁楼穹顶下的黄铜望远镜指向月亮旁的星空。](docs/readme/park-observatory.webp)](https://kingston-115.github.io/game.html?lang=zh#hearth)

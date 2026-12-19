@@ -25,7 +25,28 @@ export function nightTrain(scene){
     c.fillStyle='#132843';c.fillRect(0,544,w,h);
     for(let i=0;i<6800;i++){c.fillStyle=['#294772','#365f88','#5185ae','#ffc677','#7899b4'][i%5];c.globalAlpha=.18+rng()*.69;c.fillRect(rng()*w,544+rng()*224,rng()*24,rng()*3.1);}
   });
-  mesh(scene,new T.PlaneGeometry(112,28),basic(shore,{transparent:true}),0,6,-43);
+  // When the eye is right up to either window the landscape must still
+  // reach the horizon. Wrap the town and let the arches land in real water.
+  mesh(scene,new T.CylinderGeometry(43,43,28,112,1,true,Math.PI/2,Math.PI),basic(shore,{transparent:true,side:T.BackSide}),0,6,0);
+  const water=paint(1536,768,(c,w,h)=>{
+    const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#132843');g.addColorStop(1,'#0a192e');c.fillStyle=g;c.fillRect(0,0,w,h);
+    for(let i=0;i<4600;i++){
+      const x=rng()*w,y=rng()*h;c.fillStyle=i%11?'#497da757':'#ffd6937a';c.fillRect(x,y,1+rng()*15,1+rng()*1.7);
+    }
+  });
+  mesh(scene,new T.PlaneGeometry(103,49),basic(water),0,-2.53,-29,-Math.PI/2);
+  // Low wooded headlands conceal both ends of the moving train.
+  for(const side of [-1,1]){
+    const bank=paint(1024,384,(c,w,h)=>{
+      c.fillStyle='#0d2438';c.beginPath();c.moveTo(0,h);
+      for(let x=0;x<=w;x+=3){
+        const y=182+Math.cos(x*.013)*39+Math.sin(x*.024)*26+158*Math.exp(-x/62);
+        c.lineTo(x,y);if(rng()<.35){c.lineTo(x+6,y-rng()*75);c.lineTo(x+10,y);}
+      }
+      c.lineTo(w,h);c.fill();
+    });
+    mesh(scene,new T.PlaneGeometry(22,9),basic(bank,{transparent:true,side:T.DoubleSide}),side*29,1.77,-23.7).scale.x=side;
+  }
   const bridge=paint(2048,256,(c,w,h)=>{
     c.fillStyle='#0d2036';c.fillRect(0,0,w,h);c.fillStyle='#987c5b';c.fillRect(0,4,w,4);
     c.globalCompositeOperation='destination-out';

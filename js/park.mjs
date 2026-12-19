@@ -11,7 +11,7 @@ import {catStart,moments,prowl,spool,bat,borrow,giveBack,subject,withinReach,pos
 import { postcard,exposure,ticket,catAlbum } from './park/postcard.mjs';
 import { castOff,launchSite,afloat,busy,advanceVoyage,signal } from './park/navigation.mjs';
 import {galleryFloor,hearth,landing,targets,houseAction,climbStair,stepStair,clearLoft} from './park/spiral.mjs';
-import { byChair,forecasts,nights,settle,standUp,changeNight,beckon,readLetter,sealLetter } from './park/evening.mjs';
+import { bedside,threshold,inBedroom,slideDoor,doorAt,turnQuilt,byChair,forecasts,nights,settle,standUp,changeNight,beckon,readLetter,sealLetter } from './park/evening.mjs';
 import { doorPose,printPose,facingPrint,spot,station,stations,studyFloor,openStudy,sitDown,revise,reroute,reveal,pinned,pinChart } from './park/study.mjs';
 import { callingCard } from './park/calling-card.mjs';
 import { aboard,dawnRun,bells,quayStart,railTime,rideX,walkPier,nextBell,developingFrame,prompt as harborPrompt,strike } from './park/tideway.mjs';
@@ -102,7 +102,15 @@ function recall(q){
   else if(id==='studio'){
     visitStudio(true);const r=state.study,m=q.studio;
     Object.assign(r,{fire:m.fire,up:m.up,eye:m.eye,focusAt:time-4,weather:m.weather,changed:time-4,since:time-5});
-    if(m.seat){settle(r,player,time);if(m.cat)beckon(r.seat,time-3);}
+    r.dim=!!m.dim;r.bedFire=m.bedFire!==false;
+    if(m.door)slideDoor(r,time-2);
+    if(m.seat&&!m.up){
+      const inBed=m.covered!==undefined;
+      if(inBed)Object.assign(player,bedside);
+      settle(r,player,time-3,inBed);
+      if(m.covered)turnQuilt(r.seat.quilt,time-3);
+      if(m.cat)beckon(r.seat,time-3);
+    }
     const desk=stations.find(s=>s.key===m.desk);if(desk)sitDown(r,desk,time-1);
   }else if(id==='lakeside'){
     rest(true);Object.assign(state.seated,coordinates(q.pose),{hold:true,elapsed:q.elapsed});state.coveStart=time-q.elapsed;
@@ -445,10 +453,13 @@ function visitStudio(fromLink=false){
 function walkTo(s){
   dissolve();clearLoft(state.study);state.study.focus=state.study.seat=null;
   if(!s)reveal(state.study,time);
-  Object.assign(player,s===printPose||s===hearth?s:s?spot(s):doorPose);resume();
+  Object.assign(player,s===printPose||s===hearth||s===threshold||s===bedside?s:s?spot(s):doorPose);resume();
 }
 function upstairs(){
   dissolve();clearInput();climbStair(state.study,player,true,reduced.matches);resume();
+}
+function lieDown(room){
+  dissolve();clearInput();settle(room,player,time,true);wake();hud();
 }
 function takeChair(){
   const room=state.study;
@@ -456,12 +467,15 @@ function takeChair(){
   if(mode==='map'){
     if(room.up||room.climb){clearLoft(room);Object.assign(player,doorPose);}
     room.focus=null;
+    if(room.seat?.quilt)standUp(room,player);
+    if(inBedroom(player))Object.assign(player,doorPose);
     if(!room.seat)settle(room,player,time);
     resume();return;
   }
   if(mode!=='play'||room.focus||coverUntil)return;
   if(room.climb)return;
   if(room.up){if(room.eye==null)handleDesk();else leaveStudio();return;}
+  if(!room.seat&&inBedroom(player)){room.dim=!room.dim;wake();hud();return;}
   if(room.seat)beckon(room.seat,time);
   else{dissolve();clearInput();settle(room,player,time);}
   wake();hud();
@@ -469,6 +483,7 @@ function takeChair(){
 function deskLetter(){
   if(state.study?.climb)return;
   if(state.study?.up){journal();return;}
+  if(state.study&&inBedroom(player)){changeNight(state.study,time);wake();hud();return;}
   if(state.study?.focus?.key==='catalog'){visitChapter('archive');return;}
   if(state.study?.focus?.key==='bench'){location.assign('index.html?lang='+document.documentElement.lang.slice(0,2));return;}
   if(!state.study?.seat){souvenir('card');return;}
@@ -489,6 +504,7 @@ function leaveStudio(){
   if(room.eye!=null){dissolve();room.eye=null;hud();return;}
   if(room.up){dissolve();clearInput();climbStair(room,player,false,reduced.matches);hud();return;}
   if(room.seat){dissolve();clearInput();standUp(room,player);wake();hud();return;}
+  if(inBedroom(player)){walkTo(threshold);return;}
   if(!room.focus){dissolve();placeInRegion(null);resume();return;}
   if(room.lit!=null&&room.revealed==null)walkTo();
   else{dissolve();clearInput();room.focus=null;hud();}
@@ -509,18 +525,31 @@ function handleDesk(){
   const action=houseAction(room,player);
   if(action){
     if(action==='goUp'){upstairs();return;}
+    if(action==='lieDown'){lieDown(room);return;}
+    if(action==='openDoor'||action==='closeDoor'){
+      slideDoor(room,time,reduced.matches);
+      if(room.door.open)toast(t('game.doorTip'),1350);
+      else $('#toast').hidden=true;
+      wake();hud();return;
+    }
     const destination=pickCurio(room,player);
     if(destination){if(destination==='frame34')journal(true);else visitChapter(destination);return;}
     if(room.climb)stepStair(room,player,10);
     else if(room.up){
       if(room.eye==null)dissolve(false,null,true);
       room.eye=room.eye==null?0:(room.eye+1)%targets.length;room.focusAt=time;clearInput();
-    }else room.fire=!room.fire;
+    }else if(inBedroom(player))room.bedFire=!room.bedFire;
+    else room.fire=!room.fire;
     wake();hud();return;
   }
-  if(room.seat){changeNight(room,time);wake();hud();return;}
+  if(room.seat){
+    if(room.seat.quilt)turnQuilt(room.seat.quilt,time,reduced.matches);
+    else changeNight(room,time);
+    wake();hud();return;
+  }
   if(!room.focus&&byChair(player)){takeChair();return;}
   if(!s){
+    if(player.x>5.24)return;
     if(room.hanging&&facingPrint(player))souvenir('dawn');
     else if(atWindow(room))departHarbor(true);
     return;
@@ -544,17 +573,18 @@ function studioHud(room){
   target=null;jump.hidden=way.hidden=true;document.body.removeAttribute('data-transit');
   const focus=room.focus?.key,s=station(player);
   const curio=pickCurio(room,player),house=curio||houseAction(room,player);
-  const action=house?'game.'+house:room.seat?'game.'+forecasts[room.weather]:!focus&&byChair(player)?'game.armchair':focus==='bench'?(room.heart?'game.eightTrack':'game.heartTrack'):focus==='catalog'?['home.noteEdit','home.noteDelete','home.noteAdd'][room.page]:
-    focus==='wallChart'?state.chart?'game.chartView':'game.voyageOut':s?'game.'+s.key:room.hanging&&facingPrint(player)?'game.unfoldDawn':atWindow(room)?'game.daybreakTrip':null;
-  const note=curio&&curio!=='frame34'?(state.journal.kept.includes(curio)?'keptCurio':'findCurio'):house?'':focus==='wallChart'?state.chart?'yourChart':'proofChart':focus?focus+'Tip':room.revealed!=null&&time-room.revealed<5.4&&!s&&!action?'studioLit':time-room.since<9&&!s&&!action&&room.seen.size===0?'studioTip':'';
+  const quilt=room.seat?.quilt,bedroom=inBedroom(player);
+  const action=house?'game.'+house:quilt?(quilt.covered?'game.foldQuilt':'game.pullQuilt'):room.seat?'game.'+forecasts[room.weather]:!focus&&byChair(player)?'game.armchair':focus==='bench'?(room.heart?'game.eightTrack':'game.heartTrack'):focus==='catalog'?['home.noteEdit','home.noteDelete','home.noteAdd'][room.page]:
+    focus==='wallChart'?state.chart?'game.chartView':'game.voyageOut':s?'game.'+s.key:player.x>5.24?null:room.hanging&&facingPrint(player)?'game.unfoldDawn':atWindow(room)?'game.daybreakTrip':null;
+  const note=bedroom?'':curio&&curio!=='frame34'?(state.journal.kept.includes(curio)?'keptCurio':'findCurio'):house?'':focus==='wallChart'?state.chart?'yourChart':'proofChart':focus?focus+'Tip':room.revealed!=null&&time-room.revealed<5.4&&!s&&!action?'studioLit':time-room.since<9&&!s&&!action&&room.seen.size===0?'studioTip':'';
   const write=(q,v)=>{const el=$(q);if(el.textContent!==v)el.textContent=v;};
   document.body.toggleAttribute('data-inspect',!!focus);
   const seat=room.seat;
   const label=(q,key)=>{if($(q).dataset.i18n!==key)window.siteI18n.setText($(q),key);};
-  label('#calling-card span','game.'+(room.up?'folio':focus==='bench'?'openWeb':focus==='catalog'?'archive':seat?room.envelope?'keepsake':'letter':'business'));
-  label('#armchair span','game.'+(seat?seat.call==null?'beckon':'scratchEars':'armchair'));
-  write('#here span',t('game.'+(room.eye!=null?targets[room.eye]:curio?'cabinet':room.up||room.climb?'loft':seat?nights[room.weather]:focus||'studio')));
-  write('#here b',room.eye!=null?(room.eye+1)+' / 3':curio?state.journal.kept.length+' / 13':room.up||room.climb?'✧':seat?new Date().toTimeString().slice(0,5):room.seen.size+' / 3');
+  label('#calling-card span','game.'+(room.up?'folio':focus==='bench'?'openWeb':focus==='catalog'?'archive':bedroom?forecasts[room.weather]:seat?room.envelope?'keepsake':'letter':'business'));
+  label('#armchair span','game.'+(seat?seat.call==null?'beckon':'scratchEars':bedroom?room.dim?'lampOn':'lampLow':'armchair'));
+  write('#here span',t('game.'+(room.eye!=null?targets[room.eye]:curio?'cabinet':room.up||room.climb?'loft':seat?nights[room.weather]:bedroom?'bedroom':focus||'studio')));
+  write('#here b',room.eye!=null?(room.eye+1)+' / 3':curio?state.journal.kept.length+' / 13':room.up||room.climb?'✧':seat||bedroom?new Date().toTimeString().slice(0,5):room.seen.size+' / 3');
   trigger.hidden=!action;if(action)write('#use span',t(action));
   $('#studio-note').hidden=!note;if(note)write('#studio-note',t('game.'+note));
   map.paint();
@@ -800,7 +830,8 @@ function hud() {
   if(state.study||state.voyage||state.harbor)rise='game.homePark';
   if(state.harbor?.prints.length===3)rise='game.studioLink';
   if(state.voyage?.studio||state.harbor?.studio)rise='game.returnStudio';
-  if(reading)rise='game.stand';
+  if(state.study&&inBedroom(player))rise='game.backToDesk';
+  if(reading)rise=state.study.seat.quilt?'game.getUp':'game.stand';
   if(state.study?.up)rise=state.study.eye!=null?'game.clearLens':'game.goDown';
   if(state.study?.climb){$('#rise').hidden=$('#calling-card').hidden=true;}
   if(state.study?.focus)rise=state.study.lit!=null&&state.study.revealed==null?'game.lightWindow':'game.leaveDesk';
@@ -874,7 +905,7 @@ function photograph(){
   const id=byLake()?'lakeside':drone?'flight':player.realm||'park',count=drone?Math.min(roll.length+1,3):player.realm?sealCount():found.size;
   const film=onFilm(id);let strip;
   const label=drone?`${clockFace(state.sky.hour)}   /   ${drone.y.toFixed(1)} m`:'';
-  const title=state.study?.up?t('game.loft'):state.study?.seat?t('game.'+nights[state.study.weather]):byLake()?t('game.'+verse(state.sky))+'  ·  '+clockFace(state.sky.hour):film?t('photograph.'+film.stem):drone?t('game.aerial')+' · '+label:t('game.'+(player.realm||'name'))+(stride.index===summit?' · '+t('game.dawn'):'');
+  const title=state.study&&inBedroom(player)?t('game.bedroom'):state.study?.up?t('game.loft'):state.study?.seat?t('game.'+nights[state.study.weather]):byLake()?t('game.'+verse(state.sky))+'  ·  '+clockFace(state.sky.hour):film?t('photograph.'+film.stem):drone?t('game.aerial')+' · '+label:t('game.'+(player.realm||'name'))+(stride.index===summit?' · '+t('game.dawn'):'');
   try{
     const stable=!player.trip&&ride===null&&!state.study?.climb&&!state.chapter?.ride&&!(state.harbor&&aboard(state.harbor))&&!state.cat?.shot&&stride.tour==null;
     const negative=stable?bookmark(id,player,state):null;
@@ -1013,6 +1044,11 @@ function rotate(dx,dy,multiplier) {
   }
   const eye=state.drone??state.seated??player;
   eye.angle+=dx*multiplier;
+  // Look from the window to the hearth without turning through the headboard.
+  if(state.study?.seat?.quilt){
+    eye.angle=Math.max(-1.42,Math.min(1.42,eye.angle));
+    eye.pitch=Math.max(-.58,Math.min(1.23,eye.pitch-dy*multiplier));return;
+  }
   eye.pitch=Math.max(state.drone?-Math.PI/2:-1.28,Math.min(1.31,eye.pitch-dy*multiplier));
 }
 canvas.addEventListener('pointerdown',event=>{
@@ -1260,7 +1296,8 @@ function move(dt) {
     if(state.study.eye!=null||!dx&&!dy)return 0;
     if(state.study.focus||state.study.seat){leaveStudio();return 0;}
     const {x,z,angle}=player,k=dt*3.04/Math.max(1,Math.hypot(dx,dy));
-    advance(player,k*(dx*Math.cos(angle)+dy*Math.sin(angle)),k*(dx*Math.sin(angle)-dy*Math.cos(angle)),state.study.up?galleryFloor:studyFloor);
+    const opening=state.study.door.open?doorAt(state.study,time,reduced.matches):0;
+    advance(player,k*(dx*Math.cos(angle)+dy*Math.sin(angle)),k*(dx*Math.sin(angle)-dy*Math.cos(angle)),state.study.up?galleryFloor:(x,z)=>studyFloor(x,z,opening));
     const distance=Math.hypot(player.x-x,player.z-z);step+=distance*3;
     return !distance||reduced.matches?0:Math.sin(step)*.022;
   }
@@ -1401,7 +1438,7 @@ try {
     if(state.chapter)return ({copper:'workshop',delivery:'flight',archive:'keys',codex:'workshop',mist:'summit',stag:'winter',metro:'paper'})[player.realm]||'water';
     if(state.voyage)return state.voyage.count===7?'summit':afloat(state.voyage)?'water':'flight';
     if(state.harbor)return aboard(state.harbor)?'paper':state.harbor.finish!=null?'summit':'water';
-    if(state.study?.seat)return 'water';
+    if(state.study&&(state.study.seat||inBedroom(player)))return state.study.seat?.quilt?.covered?'winter':'water';
     if(state.study)return state.study.revealed!=null?'summit':state.study.focus?.key==='bench'?'workshop':'keys';
     if(state.cat)return 'keys';
     if(player.realm==='snow')return 'winter';
@@ -1435,11 +1472,12 @@ try {
     }else if(link==='rouge'){
       if(mode==='contest')matches.close();
       departHarbor(true,true);
-    }else if(['studio','evening','hearth','loft','cabinet'].includes(link)){
+    }else if(['studio','evening','hearth','loft','cabinet','bed','bedroom'].includes(link)){
       if(mode==='contest')matches.close();
       visitStudio(true);
       if(link==='loft'||link==='cabinet'){state.study.up=true;Object.assign(player,link==='loft'?landing:shelfPose);hud();}
       if(link==='hearth'){Object.assign(player,hearth);hud();}
+      if(link==='bed'||link==='bedroom'){Object.assign(player,link==='bed'?bedside:threshold);hud();}
       if(link==='evening'){settle(state.study,player,time);hud();}
     }else if(link==='voyage'){
       if(mode==='contest')matches.close();
