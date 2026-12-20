@@ -6,7 +6,7 @@ import {inBedroom} from './evening.mjs';
 import {backWall} from './plan.mjs';
 
 export const journalKey='charles-folio-v1';
-export const photoPlaces=['park','flight','lakeside','studio','cat','voyage',...regions,...coastRoll.map(r=>r.id),...chapterNames];
+export const photoPlaces=['park','flight','lakeside','studio','rainbow','cat','voyage',...regions,...coastRoll.map(r=>r.id),...chapterNames];
 export const framePose={x:0,z:backWall+7.22,pitch:.514,angle:0};
 export function facingFrame(p){
   const d=p.z-backWall;
@@ -22,6 +22,7 @@ export function bookmark(id,p,state){
     readings:state.voyage?.samples.map(({ph,ntu})=>({ph,ntu})),
     bearings:state.voyage?.line.map(({x,z,boat})=>[+x.toFixed(2),+z.toFixed(2),boat]),
     air:!!p.air,sailing:!!p.sailing,lateral:p.sailing?p.lateral:undefined,heading:p.sailing?p.heading:undefined,elapsed:lake?state.seated.elapsed:undefined,
+    rainbow:state.rainbow?{rest:!!state.rainbow.rest}:undefined,
     studio:room?{fire:room.fire,weather:room.weather,up:room.up,eye:room.eye,seat:!!seat,cat:seat?.call!=null,desk:room.focus?.key,
       door:room.door?.open||undefined,dim:room.dim||undefined,bedFire:room.bedFire===false?false:undefined,covered:seat?.quilt?.covered}:undefined,
     chapter:a?{done:a.done,order:a.order,mask:a.mask,choice:a.choice,extra:a.extra,air:a.air,alt:a.alt,age:a.age,lift:a.lift,phase:a.phase,clock:a.clock,charge:a.charge,score:a.score}:undefined,
@@ -33,6 +34,7 @@ export function validateEntry(q){
   if(!skies.includes(q.sky)||!(q.hour>=0&&q.hour<=24)||!Number.isFinite(q.hour))return false;
   if(![q.rain,q.opacity,q.bow].every(k=>Number.isFinite(k)&&k>=0&&k<=1))return false;
   if(['flight','voyage'].includes(q.id)&&!Number.isFinite(q.y))return false;
+  if(q.id==='rainbow'&&(typeof q.rainbow?.rest!=='boolean'||Math.hypot(q.pose.x,q.pose.z)>37))return false;
   if(q.id==='voyage'){
     if(!Number.isInteger(q.progress)||q.progress<0||q.progress>7)return false;
     if(!Array.isArray(q.readings)||q.readings.length!==Math.max(0,q.progress-4)||!q.readings.every(s=>/^\d+\.\d{2}$/.test(s?.ph)&&/^\d+\.\d$/.test(s?.ntu)))return false;

@@ -1,3 +1,4 @@
+import {frameArt} from './picture.mjs';
 import {cabinet} from './library.mjs';
 import {ocular} from './ocular.mjs';
 import {garret} from './garret.mjs';
@@ -229,7 +230,7 @@ export function atelier(scene){
   const attic=garret(scene),sideRoom=bedroom(scene);let lens;
   scene.background=new T.Color('#0e2040');
   const train=nightTrain(scene),clock=observatory(scene),grow=signalGarden(scene);
-  const desk=bench(scene),shelf=westWall(scene),corner=parlour(scene),weather=windowWeather(scene);
+  const photo=frameArt(scene),desk=bench(scene),shelf=westWall(scene),corner=parlour(scene),weather=windowWeather(scene);
   const readingLamp=new T.PointLight(0xffa345,3.6,4.6);readingLamp.position.set(lamp.x,1.56,lamp.z);scene.add(readingLamp);
   scene.add(new T.HemisphereLight(0xffd7c8,0xb98995,1.26));
   const moon=new T.DirectionalLight(0x88cfff,1.81);moon.position.set(-1,6,-5);scene.add(moon);
@@ -245,7 +246,7 @@ export function atelier(scene){
       east=eastWall(scene,state.chart);
       if(room.hanging)overDoor(scene,room.hanging);
     }
-    for(const update of [desk,shelf,east])update(room,time,reduced,translate,p);
+    for(const update of [desk,shelf,east,photo])update(room,time,reduced,translate,p);
     const t=reduced?0:time-room.since;
     const age=room.revealed==null?-1:reduced?10:time-room.revealed;
     const {rain,snow}=weatherAt(room,time,reduced);
@@ -259,7 +260,7 @@ export function atelier(scene){
     clock(t);train(t);grow(age);wash.intensity=42*T.MathUtils.smoothstep(age,1,5.6);
     const view=room.focus?.view,blend=view?(reduced?1:T.MathUtils.smoothstep(time-room.turn,0,.89)):0;
     const mix=k=>T.MathUtils.lerp(p[k],view?.[k]??p[k],blend);
-    const entry=reduced||p.x>3||room.up||room.climb||room.seat||room.seen.size||room.hanging?0:1-T.MathUtils.smoothstep(t,0,2.42);
+    const entry=reduced||room.atFrame||p.x>3||room.up||room.climb||room.seat||room.seen.size||room.hanging?0:1-T.MathUtils.smoothstep(t,0,2.42);
     const sinking=inBed&&!reduced?1-T.MathUtils.smoothstep(time-room.seat.since,0,1.55):0;
     const height=(room.climb?.height??(room.up?stair.h:0))+1.62+bob+(room.focus?.key==='bench'?.67*blend:0);
     const restHeight=inBed?1.327+.28*sinking-.145*covered:1.26;

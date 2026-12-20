@@ -1,3 +1,4 @@
+import {starNotes,starBeat} from './again.mjs';
 import {weatherAt,inBedroom} from './evening.mjs';
 import {aboard} from './tideway.mjs';
 import {survey} from './phenology.mjs';
@@ -37,12 +38,11 @@ function instruments(ctx){
       src.start(at,Math.random()*2);src.stop(at+.17);
     }
   }
-  function bell(hz,pan){
-    const at=ctx.currentTime;
+  function bell(hz,pan,at=ctx.currentTime){
     for(const [multiplier,volume] of [[1,.063],[2.01,.024],[3.96,.009]]){
       const note=ctx.createOscillator(),tone=pipe(hz*multiplier,pan);
       note.frequency.value=hz*multiplier;note.connect(tone.filter);
-      tone.gain.linearRampToValueAtTime(volume,at+.018);tone.gain.exponentialRampToValueAtTime(.0001,at+2.8);
+      tone.gain.setValueAtTime(0,at);tone.gain.linearRampToValueAtTime(volume,at+.018);tone.gain.exponentialRampToValueAtTime(.0001,at+2.8);
       note.start(at);note.stop(at+3);
     }
   }
@@ -89,6 +89,7 @@ function instruments(ctx){
 }
 export function soundscape(){
   let ctx,fx,last=-1,phase,stepAt=0,bellAt=0,failed=false,muted=false;
+  let stars,starAt,soaring;
   let foldAt,slideAt,signalAt,sparkAt=0,lensAt,chimeAt,petAt,lastCall,reply,birdAt=0,paw,kick,heard,whale,clicked,blossom,chord,rail;
   return (state,p,mode,stride,t)=>{
     if(failed)return;
@@ -115,6 +116,18 @@ export function soundscape(){
       const set=(param,v)=>param?.setTargetAtTime(v,now,.14);
       const gust=.82+.17*Math.sin(now*.67)+.1*Math.sin(now*1.02);
       const v=state.voyage;
+      if(playing&&state.rainbow){
+        const {shower,flight}=state.rainbow;
+        // Land each light on the instrument clock, not on a variable GPU frame.
+        if(stars!==shower){stars=shower;starAt=state.music.nextPulse();}
+        if(shower&&t-shower.time<6){
+          const beat=Math.floor((now+.28-starAt)/starBeat),at=starAt+beat*starBeat;
+          if(beat>=0&&beat<starNotes.length&&beat!==shower.beat&&at>=now){
+            fx.bell(starNotes[beat],.4*Math.sin(beat-.6),at);shower.beat=beat;
+          }
+        }
+        if(flight&&flight!==soaring){soaring=flight;fx.warble(.23);}
+      }
       if(playing&&v?.count&&heard!==v.chime){
         heard=v.chime;
         if(v.age-heard<.4)fx.bell([392,493.88,587.33,659.25,783.99,987.77,1174.66][v.count-1],.2);
@@ -185,7 +198,7 @@ export function soundscape(){
       if(park&&outside&&state.sky.hour>5&&state.sky.hour<11&&now>birdAt&&state.sky.rain<.1){
         fx.warble(.68*Math.cos(now*.4));birdAt=now+5+Math.random()*6;
       }
-      const pier=!!onFilm(p.realm)||['rouge','squall','survey','shower','dawnSail'].includes(p.realm);
+      const pier=!!onFilm(p.realm)||['rainbow','rouge','squall','survey','shower','dawnSail'].includes(p.realm);
       if(playing&&state.chapter&&state.chapter.flash>=0&&signalAt!==state.chapter.flash){
         signalAt=state.chapter.flash;fx.bell([392,493.88,587.33,783.99][state.chapter.done],.16);
       }

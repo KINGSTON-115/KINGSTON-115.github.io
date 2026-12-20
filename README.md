@@ -70,6 +70,14 @@
 
 [![月灯卧室实景：三花猫守在绣着山海的被子上，玻璃窗外正下着雪。](docs/readme/park-bedroom.webp)](https://kingston-115.github.io/game.html?lang=zh#bed)
 
+**[显示器旁的相框](https://kingston-115.github.io/game.html?lang=zh#promise)　→　[彩虹海](https://kingston-115.github.io/game.html?lang=zh#rainbow)**　桌上那只小风筝，在相框的另一边有一根很长的线。点一下海报，踩着倒影走到桃树下。`R` 坐上秋千，`E` 放一场流星雨，`C` 把线松开，跟着风筝飞一圈。想回家时，按 `Q`，猫还守着显示器。
+
+[![彩虹海实景：风筝和金色飞船之间，一道虹桥越过带环的行星，倒映在星盘码头外的海面。](docs/readme/park-rainbow.webp)](https://kingston-115.github.io/game.html?lang=zh#promise)
+
+[《再飞行 · 彩虹海》](js/park/again.mjs)　四十八小节的器乐变奏。坐下时让出鼓声，流星落下时有七声铃，升空时弦乐接过旋律。四种编配共用同一条时间线，全部由浏览器实时合成，没有人声或录音文件。
+
+<sub>致敬刘北导演的《星游记》第一季与片头曲《再飞行》。这是个人非官方创作。相框中的纪念海报由站主提供，原作及海报的权利归各自权利人所有。</sub>
+
 **[壁炉旁的旋梯](https://kingston-115.github.io/game.html?lang=zh#hearth)　→　[私人天文台](https://kingston-115.github.io/game.html?lang=zh#loft)**　添一把柴。往右转，等扶手上的小灯排成一圈，按 `E` 沿着书墙上楼。走到最后一级，头顶那片木纹就换成了银河。
 
 [![灯塔小屋实景：壁炉旁的木旋梯向上绕过书架，阁楼穹顶下的黄铜望远镜指向月亮旁的星空。](docs/readme/park-observatory.webp)](https://kingston-115.github.io/game.html?lang=zh#hearth)

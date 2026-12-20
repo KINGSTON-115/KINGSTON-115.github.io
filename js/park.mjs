@@ -1,3 +1,5 @@
+import {mountPrint,releasePrint} from './park/picture.mjs';
+import {byFrame,aimedAtFrame,strand,rainbow,safeWater,sail,takeSeatBySea,flyKite,starsOverhead} from './park/promise.mjs';
 import {routeHud,shelfPose,pickCurio} from './park/library.mjs';
 import {startChapter,chapterNames,cityPrints,roam,operate} from './park/routes.mjs';
 import {loadBook,bindPage,bookmark,framePose,facingFrame,restoreChapter,tinyPrint,writeBook,printBook,journalKey,coordinates} from './park/bindings.mjs';
@@ -23,6 +25,8 @@ import { takeSeat,stepDay,dayAction,turnDay,restoreSky,verse } from './park/phen
 import { soundscape } from './park/soundscape.mjs';
 import { scoreboard } from './park/scoreboard.mjs';
 import { setupSoundtrack } from './soundtrack.mjs';
+import { ensemble } from './ensemble.mjs';
+import { again, seaMix } from './park/again.mjs';
 import { bindMouseSettings,mouseLook,requestMouseLock } from './park/mouse-look.mjs';
 import { buildWorld } from './park/motion.mjs';
 import { advance,arrival,entrance,plaza,gallery,wheel,studio,lakeside,projects,photos,nearby,inGallery } from './park/plan.mjs';
@@ -59,7 +63,7 @@ let beforeBook='intro',parkPose,coverUntil=0;
 const curtain=$('#passage');
 const exposures=new Map();
 const map=mapGuide(player,found,travel,visited,enterRegion,()=>state.seated??player,{
-  toWall,negatives:exposures,story:()=>state.cat,returnAfternoon,replayCat,
+  returnToPrint,moveAshore,changePrint,toWall,negatives:exposures,story:()=>state.cat,returnAfternoon,replayCat,
   voyage:()=>state.voyage,beginVoyage,leaveBay,study:()=>state.study,visitStudio,walkTo,takeChair,upstairs,chapter:()=>state.chapter,harbor:()=>state.harbor,nightTrain:()=>departHarbor(true)
 });
 let returnMode='play';
@@ -99,7 +103,10 @@ function routeAction(side=false){
 function recall(q){
   const {id}=q;
   if(chapterNames.includes(id)){visitChapter(id,true);state.chapter=restoreChapter(q);}
-  else if(id==='studio'){
+  else if(id==='rainbow'){
+    throughGlass(true);
+    if(q.rainbow.rest)takeSeatBySea(state.rainbow,player);
+  }else if(id==='studio'){
     visitStudio(true);const r=state.study,m=q.studio;
     Object.assign(r,{fire:m.fire,up:m.up,eye:m.eye,focusAt:time-4,weather:m.weather,changed:time-4,since:time-5});
     r.dim=!!m.dim;r.bedFire=m.bedFire!==false;
@@ -271,7 +278,7 @@ function clearMist(){
 function resetStride(){state.stride=stride=newStride();}
 function resetLine(){
   state.chapter=null;restoreSky(state.seated,state.sky);
-  state.seated=state.drone=state.cat=state.voyage=state.study=state.harbor=null;resetStride();
+  state.seated=state.drone=state.cat=state.voyage=state.study=state.harbor=state.rainbow=null;resetStride();
   $('#memory').hidden=true;
   negatives=pendingPrint=null;
   player.trip=null;delete player.eye;clearMist();
@@ -431,6 +438,67 @@ function harborHud(r){
   }
   map.paint();
 }
+function changePrint(reset){
+  const room=state.study;
+  const update=()=>{if(room===state.study){room.reprint=(room.reprint??0)+1;walkTo(byFrame);}};
+  if(reset){releasePrint();update();return;}
+  const pick=document.createElement('input');pick.type='file';pick.accept='image/png,image/jpeg,image/webp';
+  pick.onchange=async()=>{
+    if(!pick.files?.length)return;
+    try{await mountPrint(pick.files[0]);update();}catch{toast(t('game.printFail'));}
+  };
+  pick.click();
+}
+function throughGlass(fromLink=false){
+  const room=state.study??openStudy(time);
+  if(!fromLink&&!reduced.matches){
+    const spot=world.framePoint(),sheet=$('#transfer');
+    if(spot){
+      for(const a of sheet.getAnimations())a.cancel();
+      world.imprint(sheet);sheet.hidden=false;sheet.style.zIndex='';
+      // Follow the same point in the physical print as it expands out to the horizon.
+      const k=Math.min(18,Math.max(2.35,1.48/Math.max(spot.h,.08)));
+      const grow=u=>`translate(${u*(50-spot.x)}%,${u*(50-spot.y)}%) scale(${u})`;
+      const fade=sheet.animate([{transform:'translate(0%,0%) scale(1)',opacity:1},
+        {transform:grow(k*.59),opacity:1,offset:.48},{transform:grow(k),opacity:.93,filter:'brightness(1.33)',offset:.67},
+        {transform:grow(k*1.23),opacity:0,filter:'brightness(1.8)'}],{duration:1910,easing:'cubic-bezier(.47,0,.19,1)'});
+      fade.onfinish=()=>{sheet.hidden=true;sheet.width=sheet.height=1;};
+    }else dissolve();
+  }
+  placeInRegion('rainbow',strand);state.rainbow=rainbow(room,time);state.clockView=null;$('#toast').hidden=true;
+  if(fromLink){parkPose=arrival(studio);show('play');}else resume();
+}
+function returnToPrint(){
+  const room=state.rainbow.studio;
+  dissolve();placeInRegion('studio',byFrame);state.study=room;room.focus=room.seat=null;room.atFrame=true;
+  $('#toast').hidden=true;resume();
+}
+function moveAshore(spot){
+  dissolve();state.rainbow.rest=state.rainbow.flight=null;resetStride();Object.assign(player,spot);resume();
+}
+function seaKey(code){
+  const s=state.rainbow;if(mode!=='play'||!s)return;
+  if(code==='Q'){returnToPrint();return;}
+  if(code==='C'){
+    if(s.flight||reduced.matches||Math.hypot(player.x-strand.x,player.z-strand.z)>.5)dissolve();
+    sail(s,player);resetStride();clearInput();
+  }else if(s.flight)return;
+  else if(code==='R'){dissolve();resetStride();clearInput();takeSeatBySea(s,player);}
+  else starsOverhead(s,player,time);
+  wake();hud();
+}
+function rainbowHud(s){
+  target=null;way.hidden=true;jump.hidden=!!s.flight||!!s.rest;
+  document.body.removeAttribute('data-transit');
+  const label=(q,v)=>{if($(q).textContent!==v)$(q).textContent=v;};
+  label('#here span',t('game.rainbow'));label('#here b',state.music?.()?'♫  '+t('game.prismTrack'):'✦');
+  trigger.hidden=$('#armchair').hidden=!!s.flight;
+  if(!s.flight)label('#use span',t('game.moonward'));
+  for(const [q,k] of [['#rise','returnPrint'],['#armchair',s.rest?'stand':'swing'],['#calling-card',s.flight?'landKite':'liftKite']]){
+    const el=$(q+' span');if(el.dataset.i18n!=='game.'+k)window.siteI18n.setText(el,'game.'+k);
+  }
+  map.paint();
+}
 function visitStudio(fromLink=false){
   if(!fromLink)dissolve(false,mode==='play'&&!player.realm?world.doorSeam(studio):null);
   if(!state.chart)try{state.chart=pinned(localStorage);}catch{}
@@ -453,7 +521,8 @@ function visitStudio(fromLink=false){
 function walkTo(s){
   dissolve();clearLoft(state.study);state.study.focus=state.study.seat=null;
   if(!s)reveal(state.study,time);
-  Object.assign(player,s===printPose||s===hearth||s===threshold||s===bedside?s:s?spot(s):doorPose);resume();
+  state.study.atFrame=s===byFrame;
+  Object.assign(player,s===byFrame||s===printPose||s===hearth||s===threshold||s===bedside?s:s?spot(s):doorPose);resume();
 }
 function upstairs(){
   dissolve();clearInput();climbStair(state.study,player,true,reduced.matches);resume();
@@ -472,6 +541,7 @@ function takeChair(){
     if(!room.seat)settle(room,player,time);
     resume();return;
   }
+  if(mode==='play'&&room.focus?.key==='bench'){throughGlass();return;}
   if(mode!=='play'||room.focus||coverUntil)return;
   if(room.climb)return;
   if(room.up){if(room.eye==null)handleDesk();else leaveStudio();return;}
@@ -522,6 +592,7 @@ function souvenir(kind){
 }
 function handleDesk(){
   const room=state.study,s=room.focus??station(player);
+  if(aimedAtFrame(room,player)){throughGlass();return;}
   const action=houseAction(room,player);
   if(action){
     if(action==='goUp'){upstairs();return;}
@@ -574,7 +645,7 @@ function studioHud(room){
   const focus=room.focus?.key,s=station(player);
   const curio=pickCurio(room,player),house=curio||houseAction(room,player);
   const quilt=room.seat?.quilt,bedroom=inBedroom(player);
-  const action=house?'game.'+house:quilt?(quilt.covered?'game.foldQuilt':'game.pullQuilt'):room.seat?'game.'+forecasts[room.weather]:!focus&&byChair(player)?'game.armchair':focus==='bench'?(room.heart?'game.eightTrack':'game.heartTrack'):focus==='catalog'?['home.noteEdit','home.noteDelete','home.noteAdd'][room.page]:
+  const action=aimedAtFrame(room,player)?'game.openPrism':house?'game.'+house:quilt?(quilt.covered?'game.foldQuilt':'game.pullQuilt'):room.seat?'game.'+forecasts[room.weather]:!focus&&byChair(player)?'game.armchair':focus==='bench'?(room.heart?'game.eightTrack':'game.heartTrack'):focus==='catalog'?['home.noteEdit','home.noteDelete','home.noteAdd'][room.page]:
     focus==='wallChart'?state.chart?'game.chartView':'game.voyageOut':s?'game.'+s.key:player.x>5.24?null:room.hanging&&facingPrint(player)?'game.unfoldDawn':atWindow(room)?'game.daybreakTrip':null;
   const note=bedroom?'':curio&&curio!=='frame34'?(state.journal.kept.includes(curio)?'keptCurio':'findCurio'):house?'':focus==='wallChart'?state.chart?'yourChart':'proofChart':focus?focus+'Tip':room.revealed!=null&&time-room.revealed<5.4&&!s&&!action?'studioLit':time-room.since<9&&!s&&!action&&room.seen.size===0?'studioTip':'';
   const write=(q,v)=>{const el=$(q);if(el.textContent!==v)el.textContent=v;};
@@ -582,7 +653,8 @@ function studioHud(room){
   const seat=room.seat;
   const label=(q,key)=>{if($(q).dataset.i18n!==key)window.siteI18n.setText($(q),key);};
   label('#calling-card span','game.'+(room.up?'folio':focus==='bench'?'openWeb':focus==='catalog'?'archive':bedroom?forecasts[room.weather]:seat?room.envelope?'keepsake':'letter':'business'));
-  label('#armchair span','game.'+(seat?seat.call==null?'beckon':'scratchEars':bedroom?room.dim?'lampOn':'lampLow':'armchair'));
+  if(focus==='bench')$('#armchair').hidden=false;
+  label('#armchair span','game.'+(focus==='bench'?'openPrism':seat?seat.call==null?'beckon':'scratchEars':bedroom?room.dim?'lampOn':'lampLow':'armchair'));
   write('#here span',t('game.'+(room.eye!=null?targets[room.eye]:curio?'cabinet':room.up||room.climb?'loft':seat?nights[room.weather]:bedroom?'bedroom':focus||'studio')));
   write('#here b',room.eye!=null?(room.eye+1)+' / 3':curio?state.journal.kept.length+' / 13':room.up||room.climb?'✧':seat||bedroom?new Date().toTimeString().slice(0,5):room.seen.size+' / 3');
   trigger.hidden=!action;if(action)write('#use span',t(action));
@@ -590,7 +662,7 @@ function studioHud(room){
   map.paint();
 }
 $('#open-studio').onclick=$('#map-studio').onclick=()=>visitStudio();
-$('#calling-card').onclick=()=>state.chapter?journal():deskLetter();$('#armchair').onclick=()=>state.chapter?routeAction(true):takeChair();
+$('#calling-card').onclick=()=>state.rainbow?seaKey('C'):state.chapter?journal():deskLetter();$('#armchair').onclick=()=>state.rainbow?seaKey('R'):state.chapter?routeAction(true):takeChair();
 function beginVoyage(fromLink=false){
   if(!fromLink)dissolve();
   const room=state.study??state.voyage?.studio;
@@ -696,8 +768,9 @@ function catDevelop(){
   if(!figure.hidden&&time-story.revealed>5.4)figure.hidden=true;
 }
 $('#follow-cat').onclick=()=>borrowAfternoon();
-$('#rise').onclick=()=>state.chapter?unroll('homePark'):state.harbor?leaveHarbor():state.study?leaveStudio():state.voyage?leaveBay():state.cat?returnAfternoon():stand();
+$('#rise').onclick=()=>state.rainbow?seaKey('Q'):state.chapter?unroll('homePark'):state.harbor?leaveHarbor():state.study?leaveStudio():state.voyage?leaveBay():state.cat?returnAfternoon():stand();
 function inkAction(){
+  if(state.rainbow){seaKey('E');return;}
   if(state.chapter){routeAction();return;}
   if(player.realm==='lens-harbor'&&state.cue&&time-state.cue.time>1.2){enterRegion('night');return;}
   if(state.harbor){ringBell();return;}
@@ -748,6 +821,7 @@ function inkAction(){
   hud();
 }
 function sealCount(){
+  if(state.rainbow)return 0;
   if(state.chapter)return state.chapter.done;
   if(state.harbor)return state.harbor.notes.length;
   if(state.study)return state.study.seen.size;
@@ -808,21 +882,23 @@ function hud() {
   document.body.toggleAttribute('data-voyage',!!state.voyage);
   document.body.toggleAttribute('data-whale',!!state.voyage?.whale);
   if(!state.voyage)document.body.removeAttribute('data-sailing');
-  document.body.toggleAttribute('data-studio',!!state.study||!!state.chapter);
+  document.body.toggleAttribute('data-studio',!!state.study||!!state.chapter||!!state.rainbow);
+  document.body.toggleAttribute('data-rainbow',!!state.rainbow);
+  state.music?.title(state.rainbow?'game.prismMusic':'common.music');
   document.body.toggleAttribute('data-chapter',!!state.chapter);
-  $('#calling-card').hidden=!state.chapter&&!state.study;
+  $('#calling-card').hidden=!state.chapter&&!state.study&&!state.rainbow;
   const reading=!!state.study?.seat;
-  document.body.toggleAttribute('data-reading',reading||state.study?.eye!=null);
+  document.body.toggleAttribute('data-reading',reading||state.study?.eye!=null||!!state.rainbow?.rest||!!state.rainbow?.flight);
   document.body.toggleAttribute('data-loft',!!state.study?.up);
   document.body.toggleAttribute('data-curio',!!state.study&&!!pickCurio(state.study,player));
   $('#armchair').hidden=!state.chapter&&(!state.study||!!state.study.focus||state.study.up||!!state.study.climb);
   if(!state.study&&!state.chapter){$('#studio-note').hidden=true;document.body.removeAttribute('data-inspect');}
   document.body.toggleAttribute('data-harbor',!!state.harbor);
-  $('#rise').hidden=!state.chapter&&!state.harbor&&!state.study&&!state.voyage&&!state.cat&&(!phase||phase==='listening');
+  $('#rise').hidden=!state.rainbow&&!state.chapter&&!state.harbor&&!state.study&&!state.voyage&&!state.cat&&(!phase||phase==='listening');
   trigger.classList.toggle('strike',phase==='bite'||phase==='lantern');
   if(trigger.disabled!==(phase==='waiting'))trigger.disabled=phase==='waiting';
   const lake=byLake();
-  document.body.toggleAttribute('data-hushed',(reading||state.study?.up||lake&&!touch.matches)&&!reduced.matches&&time-lastGesture>5);
+  document.body.toggleAttribute('data-hushed',(state.rainbow||reading||state.study?.up||lake&&!touch.matches)&&!reduced.matches&&time-lastGesture>5);
   document.body.toggleAttribute('data-lake',lake);
   $('#lake-actions').hidden=!lake;
   let rise=lake?'game.stand':'game.rise';
@@ -835,7 +911,7 @@ function hud() {
   if(state.study?.up)rise=state.study.eye!=null?'game.clearLens':'game.goDown';
   if(state.study?.climb){$('#rise').hidden=$('#calling-card').hidden=true;}
   if(state.study?.focus)rise=state.study.lit!=null&&state.study.revealed==null?'game.lightWindow':'game.leaveDesk';
-  if(!state.chapter&&$('#rise span').dataset.i18n!==rise)window.siteI18n.setText($('#rise span'),rise);
+  if(!state.rainbow&&!state.chapter&&$('#rise span').dataset.i18n!==rise)window.siteI18n.setText($('#rise span'),rise);
   if(lake){
     const seat=state.seated;
     target=null;jump.hidden=way.hidden=trigger.hidden=true;
@@ -853,6 +929,7 @@ function hud() {
     target=null;jump.hidden=true;document.body.removeAttribute('data-transit');
     document.body.setAttribute('data-inspect','');routeHud(state.chapter,player,map,t);return;
   }
+  if(state.rainbow){rainbowHud(state.rainbow);return;}
   if(state.harbor){harborHud(state.harbor);return;}
   if(state.study){studioHud(state.study);return;}
   if(state.voyage){
@@ -907,7 +984,7 @@ function photograph(){
   const label=drone?`${clockFace(state.sky.hour)}   /   ${drone.y.toFixed(1)} m`:'';
   const title=state.study&&inBedroom(player)?t('game.bedroom'):state.study?.up?t('game.loft'):state.study?.seat?t('game.'+nights[state.study.weather]):byLake()?t('game.'+verse(state.sky))+'  ·  '+clockFace(state.sky.hour):film?t('photograph.'+film.stem):drone?t('game.aerial')+' · '+label:t('game.'+(player.realm||'name'))+(stride.index===summit?' · '+t('game.dawn'):'');
   try{
-    const stable=!player.trip&&ride===null&&!state.study?.climb&&!state.chapter?.ride&&!(state.harbor&&aboard(state.harbor))&&!state.cat?.shot&&stride.tour==null;
+    const stable=!state.rainbow?.flight&&!player.trip&&ride===null&&!state.study?.climb&&!state.chapter?.ride&&!(state.harbor&&aboard(state.harbor))&&!state.cat?.shot&&stride.tour==null;
     const negative=stable?bookmark(id,player,state):null;
     const src=world.photograph(frame=>{
       if(negative)negative.src=tinyPrint(frame);
@@ -1036,6 +1113,7 @@ function interact() {
   guideCard(site,state,()=>time,enterRegion,{challenge,adjustSky,launch,rest,beginVoyage,visitStudio});show('card');
 }
 function rotate(dx,dy,multiplier) {
+  if(state.rainbow?.flight&&(dx||dy))state.rainbow.flight.free=true;
   if(state.study?.focus||state.study?.climb||state.study?.eye!=null||state.cat?.shot||state.voyage&&busy(state.voyage))return;
   if(state.voyage){
     if(dx||dy)state.voyage.auto=false;
@@ -1052,6 +1130,11 @@ function rotate(dx,dy,multiplier) {
   eye.pitch=Math.max(state.drone?-Math.PI/2:-1.28,Math.min(1.31,eye.pitch-dy*multiplier));
 }
 canvas.addEventListener('pointerdown',event=>{
+  if(mode==='play'&&state.study&&!state.study.seat&&!state.study.climb&&!state.study.up&&event.button===0&&
+     (!state.study.focus||state.study.focus.key==='bench')&&player.z> -2.3){
+    const aim=document.pointerLockElement===canvas?{x:0,y:0}:{x:event.clientX/innerWidth*2-1,y:1-event.clientY/innerHeight*2};
+    if(world.framePoint(aim)){throughGlass();return;}
+  }
   if(!['play','ride'].includes(mode)||look||document.pointerLockElement)return;
   const dragging=event.pointerType==='mouse';
   if(dragging&&event.button!==0)return;
@@ -1099,7 +1182,7 @@ function steer(e) {
 pad.onpointerdown=e=>{if(stick==null){stick=e.pointerId;pad.setPointerCapture(stick);steer(e);}};
 pad.onpointermove=steer;pad.onlostpointercapture=center;
 const jump=$('#jump');let jumpId=null,thumbX=0,thumbY=0;
-function canJump(){return !state.chapter&&mode==='play'&&!(state.harbor&&aboard(state.harbor))&&!state.study&&!state.seated&&!state.drone&&!state.voyage&&!state.cat?.shot&&!player.trip&&!player.air&&!player.sailing&&stride.tour==null;}
+function canJump(){return !state.rainbow?.flight&&!state.rainbow?.rest&&!state.chapter&&mode==='play'&&!(state.harbor&&aboard(state.harbor))&&!state.study&&!state.seated&&!state.drone&&!state.voyage&&!state.cat?.shot&&!player.trip&&!player.air&&!player.sailing&&stride.tour==null;}
 jump.onpointerdown=e=>{
   if(!canJump()||jumpId!=null)return;
   e.preventDefault();thumbX=e.clientX;thumbY=e.clientY;jumpId=e.pointerId;jump.setPointerCapture(jumpId);pushOff(stride);
@@ -1185,6 +1268,7 @@ window.addEventListener('keydown',e=>{
   if(mode==='ending'){if(e.code==='Escape')goHome();return;}
   if(mode==='journal'){if(['Escape','KeyB','KeyM'].includes(e.code)&&!e.repeat)closeBook();return;}
   if(e.code==='KeyB'&&!e.repeat&&['play','intro','pause','map','journeys'].includes(mode)){journal();return;}
+  if(state.rainbow&&mode==='play'&&!e.repeat&&['KeyR','KeyC','KeyQ'].includes(e.code)){seaKey(e.code[3]);return;}
   if(state.chapter&&mode==='play'&&!e.repeat){
     if(e.code==='KeyR'){routeAction(true);return;}
     if(e.code==='KeyC'){journal();return;}
@@ -1269,6 +1353,15 @@ function move(dt) {
     return 0;
   }
   const dx=key('KeyD')-key('KeyA')+axis.x,dy=key('KeyW')-key('KeyS')-axis.y;
+  if(state.rainbow){
+    const s=state.rainbow;
+    if(s.flight){if(flyKite(s,player,dt,reduced.matches)){dissolve();clearInput();hud();}return 0;}
+    if(s.rest){if(dx||dy)seaKey('R');return 0;}
+    hop(stride,dt);const angle=player.angle,k=dt*(key('ShiftLeft')?7.7:4.21)/Math.max(1,Math.hypot(dx,dy));
+    const {x,z}=player;
+    advance(player,k*(dx*Math.cos(angle)+dy*Math.sin(angle)),k*(dx*Math.sin(angle)-dy*Math.cos(angle)),safeWater);
+    const d=Math.hypot(player.x-x,player.z-z);step+=d*2.47;return !d||reduced.matches?0:Math.sin(step)*.023;
+  }
   if(state.chapter){
     const a=state.chapter;roam(a,player,dt,dx,dy,key('Space')-key('ShiftLeft')-key('ShiftRight'),reduced.matches);
     if(a.done===3)keepCurio(a.id);return 0;
@@ -1436,6 +1529,7 @@ try {
     if(onFilm(player.realm))return player.realm==='lens-harbor'?'summit':'water';
     if(state.ending)return 'opening';
     if(state.chapter)return ({copper:'workshop',delivery:'flight',archive:'keys',codex:'workshop',mist:'summit',stag:'winter',metro:'paper'})[player.realm]||'water';
+    if(state.rainbow)return seaMix(state.rainbow,time);
     if(state.voyage)return state.voyage.count===7?'summit':afloat(state.voyage)?'water':'flight';
     if(state.harbor)return aboard(state.harbor)?'paper':state.harbor.finish!=null?'summit':'water';
     if(state.study&&(state.study.seat||inBedroom(player)))return state.study.seat?.quilt?.covered?'winter':'water';
@@ -1452,7 +1546,7 @@ try {
     const site=active||target;
     if(site?.id==='piano')return 'keys';if(site?.id==='web')return 'paper';
     return site?.number?'workshop':'opening';
-  });
+  },ctx=>ensemble(ctx,again));
   world.draw(player,mode,0,0,null,0);
   show('intro');$('#enter').disabled=false;
   function followLink(){
@@ -1472,9 +1566,12 @@ try {
     }else if(link==='rouge'){
       if(mode==='contest')matches.close();
       departHarbor(true,true);
-    }else if(['studio','evening','hearth','loft','cabinet','bed','bedroom'].includes(link)){
+    }else if(link==='rainbow'){
+      if(mode==='contest')matches.close();throughGlass(true);
+    }else if(['promise','studio','evening','hearth','loft','cabinet','bed','bedroom'].includes(link)){
       if(mode==='contest')matches.close();
       visitStudio(true);
+      if(link==='promise'){Object.assign(player,byFrame);state.study.atFrame=true;hud();}
       if(link==='loft'||link==='cabinet'){state.study.up=true;Object.assign(player,link==='loft'?landing:shelfPose);hud();}
       if(link==='hearth'){Object.assign(player,hearth);hud();}
       if(link==='bed'||link==='bedroom'){Object.assign(player,link==='bed'?bedside:threshold);hud();}

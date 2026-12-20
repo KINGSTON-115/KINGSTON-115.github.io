@@ -1,3 +1,4 @@
+import {byFrame,frame,grove,strand} from './promise.mjs';
 import { onFilm,coastRoll } from '../exhibition.mjs';
 import { chart,chartScale,logbook } from './logbook.mjs';
 import { moments,benchZ,trees,centre } from './cat-trail.mjs';
@@ -18,7 +19,7 @@ const tau=Math.PI*2,roomScale=5.28,planScale=.76,planX=-10;
 const markers=[...projects,plaza,wheel,entrance,gallery,lakeside,studio];
 const symbols=new Map([[studio,'XI'],[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥'],[lakeside,'☼']]);
 export const name=site=>t(site.index==null?'game.'+site.id:'photograph.'+site.id);
-export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives,story,returnAfternoon,replayCat,voyage,beginVoyage,leaveBay,study,visitStudio,walkTo,takeChair,upstairs,chapter,harbor,nightTrain}) {
+export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives,story,returnAfternoon,replayCat,voyage,beginVoyage,leaveBay,study,visitStudio,walkTo,takeChair,upstairs,chapter,harbor,nightTrain,returnToPrint,moveAshore,changePrint}) {
   const canvas=$('#plan'),mini=$('#compass canvas');
   const positions=markers.map(s=>s===gallery?{x:0,z:-34}:s);
   const show=(el,large)=>{
@@ -35,8 +36,13 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
       c.save();c.rotate(i*tau/48);c.fillStyle='#f1d39c';c.fillRect(-.14,-44,.28,i%4?1.1:2.1);c.restore();
     }
     const id=player.realm;
-    const film=onFilm(id),climbing=id==='fuji',factor=chapter()?1:harbor()?1.16:study()?roomScale:voyage()?chartScale:story()?2:film?1.2:climbing?mapScale:id==='arles'?1.05:.45,offset=climbing?36:film?-6:0;
-    if(chapter()){
+    const film=onFilm(id),climbing=id==='fuji',factor=id==='rainbow'?1.055:chapter()?1:harbor()?1.16:study()?roomScale:voyage()?chartScale:story()?2:film?1.2:climbing?mapScale:id==='arles'?1.05:.45,offset=climbing?36:film?-6:0;
+    if(id==='rainbow'){
+      for(let j=0;j<7;j++)ring(0,0,39-j*1.37,null,['#f55a62','#f4884e','#fcd36d','#8ee4b3','#83d0ff','#8094ef','#cc99df'][j],1.3);
+      ring(0,2.6*factor,5.35*factor,'#a35842','#ffcb84');ring(-13*factor,-8*factor,6,'#398e87','#ffb1b3');
+      ring(-14.5*factor,-9.2*factor,3,'#ff9bb7');ring(7.25*factor,-15*factor,3.21,'#ffae49','#fff1ab');
+      for(let i=1;i<9;i++)ring(-3-i*.61,-1-i*.42,.46,'#fff7b3');
+    }else if(chapter()){
       const a=chapter();let previous;
       for(const [i,p] of routes[id].path.entries()){
         const [x,z]=i===a.order?landmark(a):p,next={x:x*factor,z:z*factor};
@@ -70,6 +76,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
         const x=s.x*factor,z=s.z*factor,col=study().seen.has(s.key)?'#bdffb4':'#ffca78';
         ring(x,z,large?4.55:3,col);if(large){c.fillStyle='#1c202e';c.textAlign='center';c.font='bold 5px monospace';c.fillText(i+1,x,z+1.73);}
       }
+      ring(frame.x*factor,frame.z*factor,2.36,'#fa7784','#ffea99');
       ring(stair.x*factor,stair.z*factor,6.5,'#352c33','#f3c876');ring(0,26,3.3,'#fb7853');
       ring(chair.x*factor,chair.z*factor,large?3.8:2.8,'#52bba1','#ffe2a1');
       if(study().hanging){
@@ -142,6 +149,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
   };
   canvas.onclick=e=>{
     const b=canvas.getBoundingClientRect();let x=(e.clientX-b.left)*90/b.width-45,z=(e.clientY-b.top)*90/b.height-45;
+    if(player.realm==='rainbow'){moveAshore(Math.hypot(x+13,z+8)<9?grove:strand);return;}
     if(study()){
       if(study().up){
         if(Math.abs(x)<13&&Math.abs(z-25)<6)enter('cabinet');
@@ -150,6 +158,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
         return;
       }
       x=(x-planX)/planScale;z/=planScale;
+      if(Math.hypot(x-frame.x*roomScale,z-frame.z*roomScale)<3.57){walkTo(byFrame);return;}
       if(x>=28&&x<34&&z< -16){walkTo(threshold);return;}
       if(x>=34&&x<=60&&z>=-29&&z<0&&Math.hypot(x-31,z+3)>5.4){walkTo(bedside);return;}
       if(Math.hypot(x-stair.x*roomScale,z-stair.z*roomScale)<7){upstairs();return;}
@@ -166,6 +175,13 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
     show(canvas,true);const list=$('#stops');list.replaceChildren();
     const id=player.realm;
     const film=onFilm(id);
+    if(id==='rainbow'){
+      window.siteI18n.setText($('.map-copy h2'),'game.rainbow');window.siteI18n.setText($('.map-copy p'),'game.isleHelp');canvas.style.cursor='pointer';
+      for(const [key,cb] of [['jetty',()=>moveAshore(strand)],['grove',()=>moveAshore(grove)],['returnPrint',returnToPrint]]){
+        const btn=document.createElement('button');btn.textContent=t('game.'+key)+' ↗';btn.onclick=cb;list.append(btn);
+      }
+      return;
+    }
     if(harbor()){
       const r=harbor();canvas.style.cursor='default';
       window.siteI18n.setText($('.map-copy h2'),'game.rouge');
@@ -189,10 +205,12 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
       window.siteI18n.setText($('.map-copy p'),study().up?'game.shelfHelp':'game.studioHelp');canvas.style.cursor='pointer';
       function row(label,cb){const btn=document.createElement('button');btn.textContent=label;btn.onclick=cb;list.append(btn);}
       for(const [i,s] of stations.entries())row((study().seen.has(s.key)?'✦':i+1)+'　'+t('game.'+s.key),()=>walkTo(s));
+      row('✧　'+t('game.frameDoor'),()=>walkTo(byFrame));
       row('☾　'+t('game.armchair'),takeChair);
       row('♨　'+t('game.hearth'),()=>walkTo(hearth));row('✧　'+t('game.loft'),study().up?()=>enter('loft'):upstairs);
       row('✦　'+t('game.cabinet'),()=>enter('cabinet'));
       row('☽　'+t('game.bedroomDoor'),()=>walkTo(threshold));row('☾　'+t('game.bedroom'),()=>walkTo(bedside));
+      row(t('game.swapPrint'),()=>changePrint(false));row(t('game.defaultPrint'),()=>changePrint(true));
       if(study().hanging)row('IX　'+t('game.dawnAlbum'),()=>walkTo(printPose));
       row(t('game.studioDoor'),()=>walkTo());row(t('game.daybreakTrip')+' ↗',nightTrain);row(t('game.voyageOut')+' ↗',()=>beginVoyage());row(t('game.homePark')+' ↗',()=>enter(null));
       return;

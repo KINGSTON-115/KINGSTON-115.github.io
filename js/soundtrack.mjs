@@ -32,7 +32,7 @@ export function setupSoundtrack(getScene, createBand=ensemble) {
   const sceneAt = getScene ?? readingPosition();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const meters = buttons.map(button=>button.querySelectorAll('i'));
-  let context, band, timer, fadeTimer, scene;
+  let context, band, timer, fadeTimer, scene, title='common.music';
   const muteKey = 'charles-music-muted';
   let wanted=true, index=0, next=0, lastLift=-Infinity;
 
@@ -42,7 +42,8 @@ export function setupSoundtrack(getScene, createBand=ensemble) {
     for (const button of buttons) {
       button.hidden = false;
       button.setAttribute('aria-pressed',String(enabled));
-      window.siteI18n.setAttribute(button,'title',enabled ? 'common.musicPause' : 'common.musicPlay');
+      window.siteI18n.setAttribute(button,'aria-label',title+'Label');
+      window.siteI18n.setAttribute(button,'title',title+(enabled?'Pause':'Play'));
     }
   }
 
@@ -51,11 +52,12 @@ export function setupSoundtrack(getScene, createBand=ensemble) {
   function queue() {
     const now = context.currentTime;
     const cue = sceneAt();
-    if(scene!==cue)band.arrange(cue);
+    // A change of score resets the downbeat; a change of instrumentation doesn't.
+    if(scene!==cue&&band.arrange(cue))next=now+.045;
     if (next < now+.016) next = now+.045;
     if (next < now+.85) {
       band.playPhrase(index++,next);
-      next += phrase;
+      next += band.phrase ?? phrase;
     }
     if (!reduced.matches && !document.documentElement.classList.contains('motion-paused')) {
       const levels = band.spectrum();
@@ -160,6 +162,9 @@ export function setupSoundtrack(getScene, createBand=ensemble) {
   restore();
   // Interactive cues may borrow the unlocked clock, but never bypass mute.
   const audio=()=>timer ? context : null;
+  audio.title=key=>{if(key!==title){title=key;sync();}};
+  // The tempo of the sea and the park share the same eighth-note grid.
+  audio.nextPulse=()=>next-Math.floor((next-context.currentTime-.04)/eighth)*eighth;
   // Share the scheduled downbeat, not the canvas frame clock, with the streetlights.
   audio.beat=()=>timer ? (12+Math.floor((context.currentTime-next)/eighth)%12)%12 : null;
   // Reprise the first phrase on the next downbeat without overriding mute.

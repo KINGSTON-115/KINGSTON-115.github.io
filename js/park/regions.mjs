@@ -35,7 +35,7 @@ export const marks={
   fuji:stages.map((label,i)=>{const {x,z}=trail[(i+1)*legSize];return [x,z,label];}),
   night:[[-5,10,'field'],[14,-19,'steeple'],[-35,-46,'windmill']],
   jade:[[-15,5,'pines'],[18,-24,'temple'],[5,-47,'ferry']],
-  bian:[[0,0,'rainbow'],[15,-30,'tea'],[-15,44,'quay']],
+  bian:[[0,0,'bianBridge'],[15,-30,'tea'],[-15,44,'quay']],
 };
 export const stampKey=(id,i)=>`${id}.${i}`;
 export function floorAt(id,x,z){

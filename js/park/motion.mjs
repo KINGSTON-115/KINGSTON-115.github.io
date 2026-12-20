@@ -53,6 +53,17 @@ export function buildWorld(canvas,state,t) {
   resize();window.addEventListener('resize',resize);
   return {
     pickLily:(u,v)=>pickLily(camera,u,v),
+    framePoint(tap){
+      if(painting?.id!=='studio')return;
+      const photo=painting.scene.getObjectByName('prism-frame');if(!photo)return;
+      const center=photo.getWorldPosition(new T.Vector3());
+      if(tap){
+        const ray=new T.Raycaster();ray.setFromCamera(tap,camera);
+        if(!ray.intersectObject(photo,false).length||camera.position.distanceTo(center)>6.7)return;
+      }
+      const p=center.clone().project(camera),top=photo.localToWorld(new T.Vector3(0,.39,0)).project(camera);
+      if(p.z>0&&p.z<1)return {x:(1+p.x)*50,y:(1-p.y)*50,h:Math.abs(top.y-p.y)};
+    },
     doorSeam({x,z,angle}){
       const q=new T.Vector3(x-4.06*Math.sin(angle),1.52,z+4.06*Math.cos(angle)).project(camera);
       return q.z<1&&q.z>0&&Math.abs(q.y)<.86?50+50*q.x:null;

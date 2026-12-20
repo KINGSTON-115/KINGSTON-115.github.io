@@ -17,7 +17,7 @@ function room(context) {
   return ir;
 }
 
-export function ensemble(context) {
+export function ensemble(context, guest) {
   function gain(value, destination) {
     const node = context.createGain();
     node.gain.value = value;
@@ -44,8 +44,7 @@ export function ensemble(context) {
   reflection.delayTime.value = eighth * 2;
   velvet.connect(reflection).connect(gain(.115,output));
 
-  const parts = {};
-  for (const name of Object.keys(scenes.opening)) parts[name] = gain(0,dry);
+  let parts, visiting=false, soloist;
   const wave = harmonics => context.createPeriodicWave(new Float32Array(harmonics.length+1),new Float32Array([0,...harmonics]));
   const piano = wave([1,.34,.107,.042,.02]);
   const string = wave([1,.45,.18,.08,.04,.025]);
@@ -62,10 +61,11 @@ export function ensemble(context) {
   }
   let scene;
 
-  function play({part,at,hz,level,duration}, start) {
+  function play(note, start) {
+    const {part,at,hz,level,duration} = note;
     const when = start + at;
     const pan = context.createStereoPanner();
-    pan.pan.value = {bass:0, felt:-.09, bow:hz<200 ? -.46 : .43, pick:.31, glass:-.36, chip:.16}[part];
+    pan.pan.value = note.pan ?? {bass:0, felt:-.09, bow:hz<200 ? -.46 : .43, pick:.31, glass:-.36, chip:.16}[part];
     pan.connect(parts[part]);
 
     function tone(timbre,ratio,peak,attack,decay,sustain=0) {
@@ -121,26 +121,39 @@ export function ensemble(context) {
         tone(null,2.004,.024,.017,duration*.64);
         tone(null,4.08,.008,.009,.46);
         break;
+      default:
+        soloist ??= guest.voices(context);
+        soloist(note,when,pan);
     }
   }
 
   let bar=0;
   return {
     output: output.gain,
+    get phrase(){ return visiting ? guest.phrase : undefined; },
     spectrum() {
       meter.getByteFrequencyData(bins);
       return edges.slice(1).map((end,i)=>Math.max(...bins.subarray(edges[i],end))/255);
     },
     arrange(name, time=context.currentTime) {
       if (name===scene) return;
-      for (const [part,value] of Object.entries(scenes[name])) {
-        parts[part].gain.setTargetAtTime(value,time,scene ? .44 : .01);
+      const mix=guest?.mixes[name], changed=visiting!==!!mix;
+      // Retire the previous bank, including notes queued ahead of the playhead.
+      // A fast round trip through the frame must not wake them up again.
+      if(changed||!parts){
+        if(parts)for(const node of Object.values(parts))node.gain.setTargetAtTime(0,time,.095);
+        parts={};bar=0;visiting=!!mix;
+      }
+      for (const [part,value] of Object.entries(mix ?? scenes[name])) {
+        parts[part] ??= gain(0,dry);
+        parts[part].gain.setTargetAtTime(value,time,scene&&!changed ? .44 : .01);
       }
       if(name==='cafe')bar=0;
       scene = name;
+      return changed;
     },
     playPhrase(index, time) {
-      const line=scene==='cafe'?cafeNotes(bar++):notes(index);
+      const line=visiting?guest.notes(bar++):scene==='cafe'?cafeNotes(bar++):notes(index);
       for (const note of line) play(note,time);
     },
     lift(index,time) {

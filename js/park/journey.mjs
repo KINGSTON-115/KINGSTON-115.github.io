@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { group,workshop,mesh,random,lights } from './art.mjs';
+import {haven} from './haven.mjs';
 import {routes} from './routes.mjs';
 import {plate} from './plates.mjs';
 import { daybreak } from './daybreak.mjs';
@@ -88,8 +89,8 @@ function release(scene){
 }
 export function journey(id){
   const scene=new T.Scene(),jade=id==='jade',night=id==='night';
-  if(id==='voyage'||id==='rouge'){
-    const draw=id==='rouge'?daybreak(scene):voyage(scene);
+  if(id==='rainbow'||id==='voyage'||id==='rouge'){
+    const draw=id==='rainbow'?haven(scene):id==='rouge'?daybreak(scene):voyage(scene);
     return {id,scene,draw,dispose(){draw.dispose();release(scene);}};
   }
   if(Object.hasOwn(routes,id))return {id,scene,dispose:()=>release(scene),draw:plate(scene,id)};
