@@ -1,3 +1,5 @@
+import {eighth} from '../tides.mjs';
+import {poolNote,performing,ringKeys} from './water-clock.mjs';
 import {starNotes,starBeat} from './again.mjs';
 import {weatherAt,inBedroom} from './evening.mjs';
 import {aboard} from './tideway.mjs';
@@ -89,11 +91,12 @@ function instruments(ctx){
 }
 export function soundscape(){
   let ctx,fx,last=-1,phase,stepAt=0,bellAt=0,failed=false,muted=false;
-  let stars,starAt,soaring;
+  let stars,starAt,soaring,arpeggio,recital,downbeat;
   let foldAt,slideAt,signalAt,sparkAt=0,lensAt,chimeAt,petAt,lastCall,reply,birdAt=0,paw,kick,heard,whale,clicked,blossom,chord,rail;
   return (state,p,mode,stride,t)=>{
     if(failed)return;
-    const audio=state.music?.();
+    const audio=state.music?.(),organ=state.organ;
+    if(organ&&(mode!=='play'||p.realm||state.drone||!audio&&fx))organ.pending.length=0;
     if(!audio){
       if(fx&&!muted){fx.master.setTargetAtTime(0,ctx.currentTime,.02);muted=true;}
       return;
@@ -102,6 +105,7 @@ export function soundscape(){
       if(ctx!==audio){ctx=audio;fx=instruments(ctx);last=-1;}
       const now=ctx.currentTime;
       if(muted){fx.master.setTargetAtTime(.38,now,.12);muted=false;}
+      if(organ?.pending.length)ringKeys(organ,t,now,fx.bell);
       if(now-last<.078)return;last=now;
       const race=state.contest?.id==='orbit',lab=state.contest?.id==='lab';
       const playing=mode==='play'||mode==='ride',drive=(race||lab)&&state.contest.phase==='play';
@@ -202,9 +206,24 @@ export function soundscape(){
       if(playing&&state.chapter&&state.chapter.flash>=0&&signalAt!==state.chapter.flash){
         signalAt=state.chapter.flash;fx.bell([392,493.88,587.33,783.99][state.chapter.done],.16);
       }
+      const playingWater=park&&playing&&!state.drone&&organ&&performing(organ,t);
+      if(playingWater&&Math.hypot(eye.x,eye.z)<20){
+        // Join the existing eighth-note grid. Rejoin after a pause instead
+        // of rushing through notes the visitor missed while reading a map.
+        const age=t-organ.since;
+        if(recital!==organ.since){recital=organ.since;arpeggio=-1;downbeat=null;}
+        if(downbeat==null||Math.abs(now-downbeat-age)>.86)
+          downbeat=state.music.nextPulse()-Math.floor(age/eighth)*eighth;
+        const note=poolNote(organ,organ.since+now+.29-downbeat);
+        if(note&&note.step>arpeggio){
+          arpeggio=note.step;
+          fx.bell(note.hz,note.pan,Math.max(now,downbeat+note.step*eighth));
+        }
+      }
+      const spray=playingWater?.093*Math.max(0,1-Math.hypot(eye.x,eye.z)/18):0;
       const waves=outside&&(park||pier||v||['jade','bian','garden','fuji','snow'].includes(p.realm));
       const angle=Math.atan2(-eye.x,eye.z)-eye.angle;
-      set(fx.water.gain,waves?(.047+.021*Math.cos(now*1.42))*(v?(v.count>=4?2.15:.41):pier?2.5:p.sailing||bench ? 2 : state.drone ? .18 : 1):0);
+      set(fx.water.gain,waves?spray+(.047+.021*Math.cos(now*1.42))*(v?(v.count>=4?2.15:.41):pier?2.5:p.sailing||bench ? 2 : state.drone ? .18 : 1):0);
       set(fx.water.pan,Math.sin(angle)*.65);
       let hum=0,pan=0,speed=0;
       if(playing&&park&&!indoor&&!state.drone&&eye.x>24){

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {enamelBands} from './enamel.mjs';
 import {lastFrame} from './return-flight.mjs';
 import {cityPrints} from './routes.mjs';
 import {printDoor} from '../exhibition.mjs';
@@ -36,8 +37,10 @@ function distantPortrait(parent,material,id,y) {
 export function showgrounds(scene,state,t) {
   const atlas=basic(print('assets/park-distant.webp',1280),{transparent:true,depthWrite:false});
   const labels=[];
+  const glaze=enamelBands();
   const venues=exhibits.map(site=>{
     const g=group(scene,site.x,0,site.z,-site.angle),b=workshop(g),hero=site===plaza;
+    const band=hero?null:glaze(g,site);
     if(hero) {
       // A brass orrery surrounds the same morphing ribbon as the home page.
       for(const r of [4.36,4.59])mesh(g,new T.TorusGeometry(r,.036,6,120),new T.MeshBasicMaterial({color:0xf8c67c}),0,3.93,-.92);
@@ -86,6 +89,7 @@ export function showgrounds(scene,state,t) {
     return (p,time,dt)=>{
       const d=distance(p,site);
       g.visible=hero||d<82;
+      if(band)band.visible=d<18;
       stand.visible=hero?d<50:!portrait||d<17;
       if(portrait){
         portrait.visible=!stand.visible;

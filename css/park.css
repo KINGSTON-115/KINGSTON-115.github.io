@@ -562,3 +562,14 @@ body[data-mode="ending"]::after{content:"";pointer-events:none;position:fixed;in
 [data-rainbow][data-mode=play][data-hushed] :is(header,#hud){opacity:0;transition-duration:1.24s}
 [data-rainbow][data-mode=play][data-hushed] :is(header,#hud) *{pointer-events:none!important}
 [data-rainbow] #toast{background:#101632df;max-width:min(540px,70vw);line-height:1.65;color:#fff4df}
+/* The water clock shares the view with the sculpture, not a separate menu. */
+#organ{position:fixed;right:var(--safe);bottom:max(7vh,env(safe-area-inset-bottom));min-height:44px;font-size:14px;color:#ffe1ae}
+[data-recital] #aim{display:none}
+@media(max-width:480px) and (orientation:portrait){
+  body:has(#organ:not([hidden])) #here{flex-direction:column;gap:0;padding:4px 11px;line-height:1.4}
+  body:has(#organ:not([hidden])) #here small{font-size:10px}
+}
+[data-recital][data-mode=play] :is(header,#hud){transition:opacity .25s}
+[data-recital][data-mode=play][data-hushed] :is(header,#hud){opacity:0;transition-duration:1.15s}
+[data-recital][data-mode=play][data-hushed] :is(header,#hud) *{pointer-events:none!important}
+@media(max-width:780px),(pointer:coarse){#organ{top:max(72px,calc(env(safe-area-inset-top) + 60px));bottom:auto;min-height:40px;padding:0 13px;font-size:12px}}

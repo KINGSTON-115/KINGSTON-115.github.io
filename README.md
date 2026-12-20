@@ -40,6 +40,12 @@
 
 [![浮光乐园：星夜下，栈桥通往花树环抱的莫比乌斯广场，右侧升起一座金色摩天轮。](docs/readme/park.webp)](https://kingston-115.github.io/game.html?lang=zh)
 
+**[六座桥](https://kingston-115.github.io/game.html?lang=zh#promenade)　→　[十岛水琴](https://kingston-115.github.io/game.html?lang=zh#waterclock)**　朝莫比乌斯环走，脚下的铜星会一颗一颗响起来。试试原路折返，六个音就倒过来唱。每座桥的曲子都不一样，每收集一枚项目星印，水池里也会多亮一盏花灯。
+
+站在池边按 `R`，或轻触「奏响十岛水琴」。听过十二小节的[回音](js/park/water-clock.mjs)，你会认出首页上那颗一笔画的心。想把这一刻寄走，按 `P`。想让莫比乌斯环展开成赛道，按 `E`。
+
+[![十岛水琴实景：两弧金红色水光从花灯之间升起，绕过莫比乌斯环，在星空下合成一颗心。](docs/readme/park-waterclock.webp)](https://kingston-115.github.io/game.html?lang=zh#waterclock)
+
 **[借一天给湖](https://kingston-115.github.io/game.html?lang=zh#lakeside)**　清晨五点二十四分，湖面有雾。沿 08、09 号岛之间的木桥走到底，长椅旁边有只三花猫。小火车从山里出来，07 号岛的北斗监测船也出来了。雨停的时候，记得往摩天轮上方看一眼。这里的一天只借你 96 秒，按一下 `E`，就可以多坐一会儿。
 
 [![湖畔长椅实景：早班列车穿过晨雾，三花猫看着一只金蝶在北斗监测船上方画出爱心。](docs/readme/park-lakeside.webp)](https://kingston-115.github.io/game.html?lang=zh#lakeside)

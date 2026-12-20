@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { group,mesh,workshop,lights,paint,basic,random,tau } from './art.mjs';
+import {orchard,ironwork} from './orchard.mjs';
 import { beacon } from './beacon.mjs';
 import { aerostats } from './aerial.mjs';
 import { polar,spokes,projects,pierAngle,coveAngle,west,turn,wheel } from './plan.mjs';
@@ -42,22 +43,35 @@ function lantern(b,x,z,h) {
   for(const [y,r,l,col] of [[.2,.19,.4,metal],[.43,.14,.08,gold],[h-.09,.13,.22,gold],[h,.29,.10,metal],[h+.31,.22,.51,'!#ffdf8e'],[h+.6,.3,.09,gold]])
     b.add('post',col,x,y,z,r,l,r);
   b.add('cone',metal,x,h+.81,z,.39,.42,.39);
+  b.add('post',gold,x,h+.631,z,.39,.031,.39);
+  b.add('post',metal,x,h-.245,z,.156,.08,.156);
+  for(let i=0;i<8;i++){
+    const a=tau*i/8,u=Math.sin(a),v=Math.cos(a);
+    b.rod(gold,.011,[x+u*.36,h+.638,z+v*.36],[x,h+1.028,z]);
+    b.add('orb',metal,x+u*.214,h+.079,z+v*.214,.057,.147,.023,a);
+    b.add('orb','!#ffb348',x+u*.233,h+.11,z+v*.233,.028,.072,.017,a);
+  }
   b.bulb(x,h+1.05,z,.059);b.bulb(x,h+.32,z,.13,2.4);
   for(let j=0;j<4;j++) b.add('post',gold,x+Math.sin(j*1.57)*.22,h+.3,z+Math.cos(j*1.57)*.22,.018,.58,.018);
 }
-function blossom(b,x,z,s,rng,autumn=false) {
+function blossom(b,clusters,x,z,s,rng,autumn=false) {
   const bark='#593538';
   b.rod(bark,.19*s,[x,0,z],[x+.21*s,1.85*s,z]);
-  const colors=autumn?['#ffac4c','#dd663b','#b84a42','#ef7b31']:['#ffa9a7','#e87685','#ab4465','#ffbec0'];
   for(let j=0;j<7;j++) {
     const angle=j*2.4,dx=Math.sin(angle)*s*1.14,dz=Math.cos(angle)*s*1.14;
     const y=(j===6?4.05:2.4+rng())*s;
     b.rod(bark,.10*s,[x+.16*s,1.36*s,z],[x+dx,y,z+dz]);
     for(let k=0;k<5;k++) {
       const r=(.46+rng()*.67)*s;
-      b.add('leaf',colors[(k+j)%4],x+dx+(rng()-.5)*1.42*s,y+rng()*.86*s,z+dz+(rng()-.5)*1.42*s,r,r*.75,r,rng()*6);
+      const px=x+dx+(rng()-.5)*1.42*s,py=y+rng()*.86*s,pz=z+dz+(rng()-.5)*1.42*s;
+      clusters.push([px,py,pz,r,autumn,rng()*6]);
     }
-    if(j%2) {b.rod(gold,.009,[x+dx,y,z+dz],[x+dx,y-.51*s,z+dz]);b.bulb(x+dx,y-.53*s,z+dz,.098,1.3);}
+    if(j%2) {
+      const px=x+dx,pz=z+dz,h=y-1.1*s;
+      b.rod(gold,.01,[px,y,pz],[px,h-.31,pz]);
+      for(let i=-1;i<=1;i++)b.add('post',i?metal:'!#ff784a',px,h+.133*i,pz,i?.087:.125,i?.025:.24,i?.087:.125);
+      b.add('post',gold,px,h-.22,pz,.023,.174,.023);b.bulb(px,h-.135,pz,.035,.91,'#ff824b');
+    }
   }
 }
 function flowerbed(b,x,z,s,rng) {
@@ -199,15 +213,16 @@ export function landscape(scene) {
   const tower=beacon(scene);
   bridge(scene,b,wood,west,26.68,36.19,3.46,false);
   bridge(scene,b,wood,coveAngle,26.68,40.51,3.4,false);
+  const clusters=[];
   // The garden beds sit between the six open bridge landings.
   for(let i=0;i<12;i++) {
     const a=i*turn;
     if(i%2) {
-      const p=polar(a,9.85);flowerbed(b,p.x,p.z,1.37,rng);blossom(b,p.x,p.z,1.12,rng,i===1||i===7);
+      const p=polar(a,9.85);flowerbed(b,p.x,p.z,1.37,rng);blossom(b,clusters,p.x,p.z,1.12,rng,i===1||i===7);
     }
     const q=polar((i+.5)*turn,20.1);
     b.add('circle',metal,q.x,-.43,q.z,2.2,1.16,2.2);flowerbed(b,q.x,q.z,1.8,rng);
-    if(i%3!==1 && i!==6 && i!==5)blossom(b,q.x,q.z,1.33,rng,i%2===0);
+    if(i%3!==1 && i!==6 && i!==5)blossom(b,clusters,q.x,q.z,1.33,rng,i%2===0);
     const lamp=polar((i+.5)*turn,20.83);lantern(b,lamp.x,lamp.z,2.07);
     if(i!==1&&i!==3&&i!==8){const post=polar((i+.5)*turn,27.15);lantern(b,post.x,post.z,2.6);}
   }
@@ -231,9 +246,9 @@ export function landscape(scene) {
       b.bulb(x,y-.064,z,.064,.91);last=next;
     }
   }
-  const village=lakeshore(scene,b);
-  const leaves=[];
-  b.finish((kind,m)=>{if(kind==='leaf')leaves.push(m);});
+  const rails=ironwork(scene,b);
+  const village=lakeshore(scene,b),crowns=orchard(scene,clusters);
+  b.finish();
   const flies=lights(scene,Array.from({length:440},()=>[rng()*66-33,rng()*6,rng()*63-31,.14+rng()*.29,'#ffdc6f']));
   const balloons=aerostats.map(([x,y,z,r],i)=>{
     const g=group(scene,x,y,z);g.scale.setScalar(r);
@@ -246,31 +261,8 @@ export function landscape(scene) {
     mesh(g,new T.BoxGeometry(.32,.23,.3),new T.MeshLambertMaterial({color:0xbb7342}),0,-1.36);
     lights(g,[[0,-1.14,0,2,'#ff9e2e']]);return {g,y};
   });
-  // The canopies are instanced: colour the original blossom ink once per
-  // season change without allocating another set of trees.
-  const colors=[0xf5faff,0xffbb25,0xf15116].map(c=>new T.Color(c));
-  const trees=leaves.flatMap(m=>{
-    const list=[];
-    for(let i=0;i<m.count;i++){
-      const color=new T.Color();m.getColorAt(i,color);
-      if(color.r>color.g*1.5&&color.r>.28)list.push({i,m,color});
-    }
-    return list;
-  });
-  let last='';const tint=new T.Color();
-  return (t,s)=>{
-    const season=s.weather+Math.round(10*s.opacity);
-    if(season!==last){
-      last=season;
-      for(const {i,m,color} of trees){
-        const winter=s.weather==='snow',fall=s.weather==='amber';
-        tint.copy(color);
-        if(winter||fall)tint.lerp(colors[winter?0:i%2?1:2],s.opacity*(.64+i%4*.075));
-        m.setColorAt(i,tint);
-      }
-      for(const m of leaves)m.instanceColor.needsUpdate=true;
-    }
-    tower(t);village(s);flies.visible=s.day<.7;flies.rotation.y=t*.016;flies.position.y=.32*Math.sin(t*.7);
+  return (t,s,p)=>{
+    rails(p);tower(t);village(s);crowns(s);flies.visible=s.day<.7;flies.rotation.y=t*.016;flies.position.y=.32*Math.sin(t*.7);
     balloons.forEach(({g,y},i)=>{g.position.y=y+Math.sin(t*.25+i)*.88;g.rotation.y=t*.06;});};
 }
 

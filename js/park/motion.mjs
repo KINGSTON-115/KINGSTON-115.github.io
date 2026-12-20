@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {fountains} from './fountains.mjs';
 import {flightHome} from './return-flight.mjs';
 import {waylights} from './plates.mjs';
 import {eyeLevel} from './routes.mjs';
@@ -40,6 +41,7 @@ export function buildWorld(canvas,state,t) {
   const rim=new T.DirectionalLight(0x97defa,1.16);rim.position.set(12,4,-9);scene.add(rim);
   const sky=horizon(scene),park=landscape(scene),wheel=ferris(scene),models=showgrounds(scene,state,t),hall=museum(scene,t),flight=planes(scene,state);
   const rng=random(204);const fireworks=Array.from({length:6},()=>lights(scene,Array.from({length:106},()=>[(rng()-.5)*11,(rng()-.5)*10,(rng()-.5)*10,.91,['#ffcc66','#ceff6a','#ffc0bc'][Math.floor(rng()*3)]])));
+  const recital=fountains(scene,mobile);
   const season=weather(scene,mobile,sun,hemi,rim),shore=landing(scene),lake=life(scene);
   const fold=flightHome(scene),mail=group(scene);let posts;
   let painting,balloon,homecoming;
@@ -117,7 +119,11 @@ export function buildWorld(canvas,state,t) {
       const gondola=wheel(time,ride,state.sky.day);
       const bench=state.seated?.phase==='lake'?state.seated:null;
       const eye=state.drone??bench??p;
-      const zoom=bench?(portrait?.83:Math.max(.78,Math.min(1,1.81/camera.aspect))):1;
+      // Give the entire dial room on a vertical phone while keeping the
+      // horizon and the mouse sensitivity fixed. No reframing on the paths.
+      const widen=!state.drone&&!p.trip&&!bench?1-T.MathUtils.smoothstep(Math.hypot(p.x,p.z),9,16):0;
+      const fit=portrait?Math.max(.55,camera.aspect*1.29):Math.max(.84,1.94/camera.aspect);
+      const zoom=bench?(portrait?.83:Math.max(.78,Math.min(1,1.81/camera.aspect))):1-widen*Math.max(0,1-fit);
       if(zoom!==camera.zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}
       if(state.drone)camera.position.set(eye.x,eye.y,eye.z);
       else if(bench)camera.position.set(eye.x-(portrait?.66:0),1.26,eye.z);
@@ -141,7 +147,7 @@ export function buildWorld(canvas,state,t) {
       season(state.sky,camera,time,reduced,indoors);
       shore(camera,time,bench,reduced,state.sky);
       lake(reduced?(bench?.elapsed??0):time-state.coveStart,state.sky,camera);
-      park(time,state.sky);models(camera.position,time,dt);hall(camera.position,state.journal?.photos[0]);flight(time);
+      recital(state,camera,time,reduced);park(time,state.sky,camera.position);models(camera.position,time,dt);hall(camera.position,state.journal?.photos[0]);flight(time);
       sky(camera,reduced?0:time,state.sky,renderer,bench);
       fireworks.forEach((m,i)=>{
         const v=(time-state.finished-i*.87)/2.6;m.visible=v>=0&&v<1;
