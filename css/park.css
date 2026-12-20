@@ -109,7 +109,7 @@ h2{font:400 32px/1.25 var(--song);margin-top:5px}
 #toy :is(label,output){width:100%;font-size:14px;color:var(--gold)}
 #toy input{width:100%;accent-color:var(--acid);border-radius:8px;border:none;padding:6px;user-select:text}
 #toy output{overflow-wrap:anywhere}
-#toy .ivory{flex:1;border-radius:2px 2px 6px 6px;height:80px;background:var(--paper);color:var(--ink);align-items:end;padding:8px 0}
+#toy .ivory{flex:1 0 10%;border-radius:2px 2px 6px 6px;height:80px;background:var(--paper);color:var(--ink);align-items:end;padding:8px 0}
 #toy .ivory.on{background:var(--acid);transform:translateY(4px)}
 #viewer{background:#050c11ed;flex-direction:column;gap:12px}
 #viewer img{display:block;max-width:92vw;max-height:calc(100dvh - 144px);object-fit:contain;box-shadow:0 8px 50px #000a}
@@ -573,3 +573,21 @@ body[data-mode="ending"]::after{content:"";pointer-events:none;position:fixed;in
 [data-recital][data-mode=play][data-hushed] :is(header,#hud){opacity:0;transition-duration:1.15s}
 [data-recital][data-mode=play][data-hushed] :is(header,#hud) *{pointer-events:none!important}
 @media(max-width:780px),(pointer:coarse){#organ{top:max(72px,calc(env(safe-area-inset-top) + 60px));bottom:auto;min-height:40px;padding:0 13px;font-size:12px}}
+/* The keys are part of the scene, so keep the centre of the view touchable. */
+#song-controls{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);display:flex;gap:10px;white-space:nowrap}
+#song-controls .glass{min-height:42px;padding:0 17px;font-size:13px}
+#song-controls kbd{margin:0}
+[data-song][data-mode=play] :is(header,#hud){transition:opacity .28s}
+[data-song][data-hushed][data-mode=play] :is(header,#hud){opacity:0;transition-duration:1.16s}
+[data-song][data-hushed][data-mode=play] :is(header,#hud) *{pointer-events:none!important}
+@media(max-width:900px),(max-height:530px){
+  #song-controls{gap:6px}#song-controls .glass,[data-song] #rise{padding:0 11px;font-size:12px;gap:5px}
+  [data-song] #hud :is(#song-controls,#rise,#compass){bottom:max(2.8vh,env(safe-area-inset-bottom))}
+}
+@media(max-width:740px){#song-controls kbd{display:none}}
+@media(max-width:580px){[data-song] #hud #song-controls{bottom:calc(max(2.8vh,env(safe-area-inset-bottom)) + 51px)}#song-controls .glass{padding:0 9px}}
+@media(max-width:560px){
+  [data-song] #here{display:grid;gap:1px!important;border-radius:16px;line-height:1.22;padding-block:5px}
+  [data-song] #here small{font-size:10px}[data-song] #here svg{display:none}
+}
+@media(max-height:530px) and (orientation:landscape){[data-song] #toast{top:13.5%;padding:6px 12px;font-size:12px}}

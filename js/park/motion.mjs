@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {pavilions} from './glasshouses.mjs';
+import {byMusic,houseAt} from './paper-song.mjs';
 import {fountains} from './fountains.mjs';
 import {flightHome} from './return-flight.mjs';
 import {waylights} from './plates.mjs';
@@ -41,7 +43,7 @@ export function buildWorld(canvas,state,t) {
   const rim=new T.DirectionalLight(0x97defa,1.16);rim.position.set(12,4,-9);scene.add(rim);
   const sky=horizon(scene),park=landscape(scene),wheel=ferris(scene),models=showgrounds(scene,state,t),hall=museum(scene,t),flight=planes(scene,state);
   const rng=random(204);const fireworks=Array.from({length:6},()=>lights(scene,Array.from({length:106},()=>[(rng()-.5)*11,(rng()-.5)*10,(rng()-.5)*10,.91,['#ffcc66','#ceff6a','#ffc0bc'][Math.floor(rng()*3)]])));
-  const recital=fountains(scene,mobile);
+  const recital=fountains(scene,mobile),venues=pavilions(scene,mobile);
   const season=weather(scene,mobile,sun,hemi,rim),shore=landing(scene),lake=life(scene);
   const fold=flightHome(scene),mail=group(scene);let posts;
   let painting,balloon,homecoming;
@@ -54,6 +56,7 @@ export function buildWorld(canvas,state,t) {
   }
   resize();window.addEventListener('resize',resize);
   return {
+    pickSong:uv=>venues.pick(camera,uv,state.seated?.phase==='rainCafe'),
     pickLily:(u,v)=>pickLily(camera,u,v),
     framePoint(tap){
       if(painting?.id!=='studio')return;
@@ -118,14 +121,23 @@ export function buildWorld(canvas,state,t) {
       balloon?.(p,reduced?0:time,true);homecoming?.(time,state.welcome);
       const gondola=wheel(time,ride,state.sky.day);
       const bench=state.seated?.phase==='lake'?state.seated:null;
-      const eye=state.drone??bench??p;
+      const chair=byMusic(state.seated)?state.seated:null;
+      const piano=chair?.phase==='musicRoom';
+      const eye=state.drone??bench??chair??p;
       // Give the entire dial room on a vertical phone while keeping the
       // horizon and the mouse sensitivity fixed. No reframing on the paths.
       const widen=!state.drone&&!p.trip&&!bench?1-T.MathUtils.smoothstep(Math.hypot(p.x,p.z),9,16):0;
       const fit=portrait?Math.max(.55,camera.aspect*1.29):Math.max(.84,1.94/camera.aspect);
-      const zoom=bench?(portrait?.83:Math.max(.78,Math.min(1,1.81/camera.aspect))):1-widen*Math.max(0,1-fit);
+      // Fit the playable fronts of all seven keys, even on a portrait phone.
+      let zoom=1-widen*Math.max(0,1-fit);
+      if(bench)zoom=portrait?.83:Math.max(.78,Math.min(1,1.81/camera.aspect));
+      if(chair){
+        const half=Math.tan(camera.fov*Math.PI/360);
+        zoom=piano?Math.min(.91,half*camera.aspect*.754):portrait?.73:Math.min(.89,half*1.32);
+      }
       if(zoom!==camera.zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}
       if(state.drone)camera.position.set(eye.x,eye.y,eye.z);
+      else if(chair)camera.position.set(eye.x,piano?1.59:1.455,eye.z);
       else if(bench)camera.position.set(eye.x-(portrait?.66:0),1.26,eye.z);
       else if(gondola) camera.position.copy(gondola);
       else camera.position.set(p.x,p.trip?p.eye:1.76+state.stride.y+bob+.79*lift,p.z);
@@ -143,11 +155,12 @@ export function buildWorld(canvas,state,t) {
         camera.position.y=eyeLevel(state.chapter,p);camera.rotation.set(p.pitch,-p.angle,0,'YXZ');
       }
       fold(camera,state.ending);
-      const indoors=p.z< -31&&Math.abs(p.x)<7&&!state.drone;
+      const indoors=!state.drone&&((p.z< -31&&Math.abs(p.x)<7)||!!houseAt(p.x,p.z,3.48));
       season(state.sky,camera,time,reduced,indoors);
       shore(camera,time,bench,reduced,state.sky);
       lake(reduced?(bench?.elapsed??0):time-state.coveStart,state.sky,camera);
       recital(state,camera,time,reduced);park(time,state.sky,camera.position);models(camera.position,time,dt);hall(camera.position,state.journal?.photos[0]);flight(time);
+      venues.draw(state,camera.position,time,reduced);
       sky(camera,reduced?0:time,state.sky,renderer,bench);
       fireworks.forEach((m,i)=>{
         const v=(time-state.finished-i*.87)/2.6;m.visible=v>=0&&v<1;

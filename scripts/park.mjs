@@ -81,6 +81,11 @@ export function parkPage(){return `<!DOCTYPE html>
     <button id="jump" type="button" class="round touch" aria-label="" data-i18n-aria-label="game.jump" hidden>${icon('jump')}</button>
     <div class="touch" id="swipe">‹　${text('swipe')}　›</div>
     <button id="rise" class="glass" hidden><kbd>Q</kbd>${text('rise')}</button>
+    <div id="song-controls" hidden>
+      <button id="strip" class="glass" type="button"><kbd>R</kbd>${text('cutRoll')}</button>
+      <button id="disc" class="glass" type="button"><kbd>E</kbd>${text('testRoll')}</button>
+      <button id="cross-lake" class="glass" type="button"><kbd>C</kbd>${text('toCafe')}</button>
+    </div>
     <button id="organ" class="glass" hidden><kbd>R</kbd>${text('playWater')}</button>
     <button id="armchair" class="glass" hidden><kbd>R</kbd>${text('armchair')}</button>
     <button id="calling-card" class="glass" hidden><kbd>C</kbd>${text('business')}</button>

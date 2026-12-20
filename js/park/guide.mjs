@@ -1,3 +1,4 @@
+import {houses,rainCafe,musicRoom} from './paper-song.mjs';
 import {byFrame,frame,grove,strand} from './promise.mjs';
 import { onFilm,coastRoll } from '../exhibition.mjs';
 import { chart,chartScale,logbook } from './logbook.mjs';
@@ -16,8 +17,8 @@ import { simulateResponse,initialKd } from '../pid-response.mjs';
 
 const $=q=>document.querySelector(q), t=k=>window.siteI18n.t(k);
 const tau=Math.PI*2,roomScale=5.28,planScale=.76,planX=-10;
-const markers=[...projects,plaza,wheel,entrance,gallery,lakeside,studio];
-const symbols=new Map([[studio,'XI'],[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥'],[lakeside,'☼']]);
+const markers=[...projects,plaza,wheel,entrance,gallery,lakeside,studio,...houses];
+const symbols=new Map([[rainCafe,'☕'],[musicRoom,'♪'],[studio,'XI'],[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥'],[lakeside,'☼']]);
 export const name=site=>t(site.index==null?'game.'+site.id:'photograph.'+site.id);
 export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives,story,returnAfternoon,replayCat,voyage,beginVoyage,leaveBay,study,visitStudio,walkTo,takeChair,upstairs,chapter,harbor,nightTrain,returnToPrint,moveAshore,changePrint}) {
   const canvas=$('#plan'),mini=$('#compass canvas');
@@ -133,6 +134,8 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
     }else{
       c.strokeStyle='#466b68';c.lineWidth=3.1;
       spokes.forEach(a=>line(polar(a,a?24:34)));line(wheel,polar(wheel.angle,24));line(studio,polar(studio.angle,24));line(lakeside,polar(lakeside.angle,24));
+      for(const h of houses)line(h,polar(h.angle,24));
+      line({x:8.32,z:-29.5},{x:0,z:-29.5});line(projects[8],polar(musicRoom.angle,28));
       ring(0,0,24,null,'#59817a',4);ring(0,0,9,'#466b68','#e5be79');
       c.fillStyle='#ffdc98';c.font='bold 3.8px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText('N',0,-40);
       markers.forEach((s,i)=>{
@@ -142,7 +145,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
       });
     }
     const view=harbor()&&aboard(harbor())?{x:Math.max(-19,player.x),z:29,angle:player.angle}:study()?.focus?.view??eye();
-    c.save();c.translate(id?view.x*factor:view.x,id?view.z*factor+offset:Math.max(-34,view.z));c.rotate(view.angle);
+    c.save();c.translate(id?view.x*factor:view.x,id?view.z*factor+offset:Math.max(-39,view.z));c.rotate(view.angle);
     c.fillStyle='#caff5b57';c.beginPath();c.moveTo(0,0);c.arc(0,0,11,-2.27,-.87);c.closePath();c.fill();
     c.beginPath();c.moveTo(0,-4.3);c.lineTo(-2.66,2.7);c.lineTo(0,1.55);c.lineTo(2.66,2.7);c.closePath();
     c.strokeStyle='#101911';c.lineWidth=1.2;c.stroke();c.fillStyle='#d1ff54';c.fill();c.restore();
@@ -255,7 +258,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
       }
       return;
     }
-    for(const s of destinations) {
+    for(const s of [...destinations,...houses]) {
       const btn=document.createElement('button'),number=document.createElement('b');
       const collected=found.has(s.id);btn.classList.toggle('found',collected);number.textContent=collected?'✦':s.number??symbols.get(s);
       btn.append(number,name(s));btn.onclick=()=>travel(s);list.append(btn);
@@ -282,7 +285,7 @@ function play(i,state){
   release=setTimeout(()=>{state.key=null;buttons[i]?.classList.remove('on');},260);
 }
 const toggles={hero:['race','race','fold'],pcb:['spread','spread','join'],drone:['fly','launch','land'],laser:['fast','scan','slow']};
-export function guideCard(site,state,now,enter,{challenge,adjustSky,launch,rest,beginVoyage,visitStudio}) {
+export function guideCard(site,state,now,enter,{challenge,adjustSky,launch,rest,beginVoyage,visitStudio,travel}) {
   const toy=$('#toy');toy.replaceChildren();
   $('#card small').textContent=site.number?`✦  ${site.number}  /  10  ·  ${t('game.stars')}`:'∞  /  LUMEN PARK';
   $('#card h2').textContent=name(site);$('#card p').textContent=t(site.summary??'game.heroText');
@@ -316,6 +319,7 @@ export function guideCard(site,state,now,enter,{challenge,adjustSky,launch,rest,
   else if(id==='piano'){
     add('label',t('game.pianoPlay'));
     Array.from('CDEFGAB',(letter,i)=>button(letter,()=>play(i,state),'ivory'));
+    button('♪　'+t('game.musicRoom')+' ↗',()=>travel(musicRoom),'journey-link');
   }
   const annex={ship:'survey',drone:'delivery',pcb:'copper',knowledge:'archive'}[id];
   if(annex)button(t('game.'+annex)+' ↗',()=>enter(annex),'journey-link');

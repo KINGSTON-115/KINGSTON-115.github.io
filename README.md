@@ -46,6 +46,16 @@
 
 [![十岛水琴实景：两弧金红色水光从花灯之间升起，绕过莫比乌斯环，在星空下合成一颗心。](docs/readme/park-waterclock.webp)](https://kingston-115.github.io/game.html?lang=zh#waterclock)
 
+**[09 · 纸带琴房](https://kingston-115.github.io/game.html?lang=zh#piano-house)　→　[雨声咖啡馆](https://kingston-115.github.io/game.html?lang=zh#raincafe)**　从 51 单片机电子琴右手边的小桥过去，门楣上有一扇音符花窗。按 `E` 坐到[琴前](https://kingston-115.github.io/game.html?lang=zh#pianola)，再按 `R`。试着弹 `1 3 5　6 5　3 2 1`，在第五个音上多停一会儿。左边的方波跟着音高变化，右边的纸带多了八个孔。
+
+[![纸带琴房实景：星夜下的木桥通向一扇音符花窗。琴键按下，屏幕上出现频率、方波和打孔纸带。](docs/readme/park-pianola.webp)](https://kingston-115.github.io/game.html?lang=zh#pianola)
+
+再按 `R` 收卷，按 `C` 去听雨。刚才那段停顿，留声机也记得。窗上七盏小灯一颗颗亮起来，玻璃外是还在转的摩天轮。也可以沿摄影馆门口的[东栈桥](https://kingston-115.github.io/game.html?lang=zh#cafe-pier)走来，坐下，点一下铜喇叭。没带纸带的话，店里备了一首小曲。
+
+[![雨声咖啡馆实景：留声机旁的纸带正在回放，咖啡冒着热气，雨滴后的摩天轮与七盏小灯交相辉映。](docs/readme/park-raincafe.webp)](https://kingston-115.github.io/game.html?lang=zh#raincafe)
+
+手机可以直接轻触白键。窗边按 `R` 换雨、雪或流星，`Q` 起身。最近一条[纸带](js/park/paper-song.mjs)只存于当前浏览器，最多 24 个音，只记键号和间隔，不录音、不上传。
+
 **[借一天给湖](https://kingston-115.github.io/game.html?lang=zh#lakeside)**　清晨五点二十四分，湖面有雾。沿 08、09 号岛之间的木桥走到底，长椅旁边有只三花猫。小火车从山里出来，07 号岛的北斗监测船也出来了。雨停的时候，记得往摩天轮上方看一眼。这里的一天只借你 96 秒，按一下 `E`，就可以多坐一会儿。
 
 [![湖畔长椅实景：早班列车穿过晨雾，三花猫看着一只金蝶在北斗监测船上方画出爱心。](docs/readme/park-lakeside.webp)](https://kingston-115.github.io/game.html?lang=zh#lakeside)

@@ -87,6 +87,6 @@ export function weather(scene,mobile,sun,hemi,rim){
     sun.color.copy(colors[4]).lerp(colors[5],day).lerp(colors[6],dusk);
     sun.intensity=2.04+day*.67-rain*1.19;hemi.intensity=1.64+.48*day;rim.intensity=1.16-.32*day;
     sun.position.set(-12+23*day*Math.sin((s.hour-12)*.28),17-10*dusk,8-18*day);
-    flakes(s,t,reduced||indoors);stars(s,camera,t,reduced||indoors);flock(s,reduced?0:t);
+    flakes(s,t,reduced||indoors);stars(s,camera,t,reduced);flock(s,reduced?0:t);
   };
 }

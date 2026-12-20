@@ -90,6 +90,8 @@ function bridge(scene,b,tex,angle,from,to,width,lamps=true) {
   b.add('box',metal,mid.x,-.35,mid.z,width,.65,length,-angle);
   const at=(r,k)=>[Math.sin(angle)*r+Math.cos(angle)*k,-Math.cos(angle)*r+Math.sin(angle)*k];
   for(const d of [-1,1]) {
+    // Leave the east side of the gallery landing open to the café deck.
+    if(angle===0&&from===26.68&&d===1)continue;
     const span=angle===coveAngle&&d===-1?length-1.45:length;
     const edge=width/2-.1, [x,z]=at(from+span/2,d*edge);
     for(const [k,h,w,col] of [[0,.09,.18,gold],[0,.85,.09,metal],[0,.90,.04,light],[0,.4,.045,gold],[-.34,.012,.05,light],[-.42,.012,.02,gold]]) {
@@ -178,7 +180,8 @@ export function landscape(scene) {
     // The glass gallery continues north through the belt of islands.
     if(p.z<0 && Math.abs(Math.sin(a))<.4){
       for(const side of [-1,1]){
-        const z=-46-i%10*6.2,offset=side*(14+noise()*7);
+        // Keep the first rock shelf clear of the café's rear wall and its window.
+        const z=-46-i%10*6.2-(side>0?6:0),offset=side*(14+noise()*7);
         b.add('leaf','#193e4a',offset,-1,z,8,2+noise()*4,9);
         for(let k=-2;k<=2;k++)b.add('cone','#16383c',offset+k,3,z+noise()*3,1.2,5+noise()*7,1.2);
       }
@@ -224,7 +227,7 @@ export function landscape(scene) {
     b.add('circle',metal,q.x,-.43,q.z,2.2,1.16,2.2);flowerbed(b,q.x,q.z,1.8,rng);
     if(i%3!==1 && i!==6 && i!==5)blossom(b,clusters,q.x,q.z,1.33,rng,i%2===0);
     const lamp=polar((i+.5)*turn,20.83);lantern(b,lamp.x,lamp.z,2.07);
-    if(i!==1&&i!==3&&i!==8){const post=polar((i+.5)*turn,27.15);lantern(b,post.x,post.z,2.6);}
+    if(![0,1,3,4,8].includes(i)){const post=polar((i+.5)*turn,27.15);lantern(b,post.x,post.z,2.6);}
   }
   for(const p of projects) {
     b.add('circle',metal,p.x,-.5,p.z,6,1,6);

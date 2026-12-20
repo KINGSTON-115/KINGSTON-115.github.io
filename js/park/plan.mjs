@@ -1,3 +1,4 @@
+import {houses,porch,annexFloor} from './paper-song.mjs';
 import { plates } from '../../scripts/print-composition.mjs';
 import { hanging } from '../exhibition.mjs';
 import manifest from '../../photos/gallery_manifest.json' with { type: 'json' };
@@ -36,6 +37,7 @@ export const photos = hanging.map(([stem],index)=>{
     angle:n<0?side*Math.PI/2:0};
 });
 export function arrival(site) {
+  if(houses.includes(site))return porch(site);
   if(site===studio)return {...polar(west,33.14),angle:west,pitch:.306};
   if(site===lakeside)return {...polar(coveAngle,39.5),angle:coveAngle,pitch:-.17};
   if(site===entrance || site===gallery) return {...site,z:site.z+(site===gallery?4:0),pitch:.06};
@@ -54,6 +56,7 @@ const onSpoke=(x,z,a,w,lo,hi)=>{
 export function walkable(x,z) {
   const r=Math.hypot(x,z);
   if(r<3.4 || beds.some(b=>Math.abs(x-b.x)<b.r && Math.hypot(x-b.x,z-b.z)<b.r)) return false;
+  if(r>26.38&&r<43&&annexFloor(x,z))return true;
   if(z < -32 && Math.abs(x)<7) return (z>backWall+.8 && Math.abs(x)<5.4 && (z< -32.65 || Math.abs(x)<2.85));
   if(r<10.65 || (r>21.52 && r<26.7)) return true;
   if(r<22 && spokes.some(a=>onSpoke(x,z,a,2.28,10,22))) return true;

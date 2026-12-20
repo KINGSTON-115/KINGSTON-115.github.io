@@ -2,6 +2,16 @@
 import {routeWords} from './routes.mjs';
 export const parkWords = {
   ...routeWords,
+  'game.musicRoom':['09 · 纸带琴房','09 · Piano House'],'game.rainCafe':['雨声咖啡馆','Rain Café'],
+  'game.tryKeys':['坐到琴前','Sit at the keys'],'game.byRain':['坐到窗边','Sit by the window'],
+  'game.cutRoll':['录纸带','Record'],'game.sealRoll':['收卷','Save strip'],'game.testRoll':['听一遍','Play strip'],
+  'game.endRoll':['停奏','Stop'],'game.toCafe':['去听雨','To the café'],'game.toKeys':['去琴房','To the piano'],
+  'game.changeWindow':['换天气','Weather'],'game.ourRoll':['我的纸带','My strip'],'game.demoRoll':['馆藏小曲','House tune'],
+  'game.readyRoll':['按 1–7 或轻点琴键，按 R 录下旋律。','Play 1–7 or tap the keys. Press R to record.'],
+  'game.cutHelp':['弹一下就开始。最多 24 个音，收卷后留在这台设备。','Play to begin. Save up to 24 notes on this device.'],
+  'game.rollSaved':['纸带已收好。咖啡馆的留声机也能读它了。','Strip saved. The café gramophone can play it now.'],
+  'game.rollHere':['纸带仅在这次漫游中保留。','Strip kept for this visit only.'],
+  'game.playDisc':['放唱片','Play record'],'game.guestKeys':['点琴键演奏，轻触「录纸带」保存旋律。','Tap the keys to play. Tap Record to keep a melody.'],
   'game.frameDoor':['桌上的《星游记》','The framed poster'],'game.rainbow':['彩虹海','Rainbow Sea'],
   'game.openPrism':['走进彩虹海','Enter Rainbow Sea'],'game.returnPrint':['回到相框前','Back to the frame'],
   'game.swapPrint':['更换相片 · 仅本机','Choose a local picture'],'game.defaultPrint':['放回纪念海报','Restore the poster'],

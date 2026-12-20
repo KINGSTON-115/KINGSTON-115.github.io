@@ -1,3 +1,4 @@
+import {byMusic,frequencies} from './paper-song.mjs';
 import {eighth} from '../tides.mjs';
 import {poolNote,performing,ringKeys} from './water-clock.mjs';
 import {starNotes,starBeat} from './again.mjs';
@@ -38,6 +39,19 @@ function instruments(ctx){
       src.buffer=noise;src.connect(hit.filter);hit.filter.Q.value=2;
       hit.gain.setValueAtTime(.27,at);hit.gain.exponentialRampToValueAtTime(.0001,at+.163);
       src.start(at,Math.random()*2);src.stop(at+.17);
+    }
+  }
+  // The same paper plays through two voices: a short square-wave attack
+  // in the 8051 room, or a softly detuned pair of reeds at the window.
+  function key(k,cafe,at){
+    const pan=cafe?-.34:(k-3)*.13;
+    const partials=cafe?[['sine',1,.156,1.68],['triangle',2.004,.044,.96],['sine',.5,.057,1.46]]:
+      [['triangle',1,.208,1.24],['square',1,.064,.42],['sine',2,.044,.66]];
+    for(const [wave,mult,level,tail] of partials){
+      const hz=frequencies[k]*mult,osc=ctx.createOscillator(),voice=pipe(hz,pan);
+      osc.type=wave;osc.frequency.value=hz;osc.connect(voice.filter);
+      voice.gain.setValueAtTime(0,at);voice.gain.linearRampToValueAtTime(level,at+(cafe?.024:.007));
+      voice.gain.exponentialRampToValueAtTime(.0001,at+tail);osc.start(at);osc.stop(at+tail+.01);
     }
   }
   function bell(hz,pan,at=ctx.currentTime){
@@ -87,7 +101,7 @@ function instruments(ctx){
     fold.gain.linearRampToValueAtTime(.016,at+.62);fold.gain.linearRampToValueAtTime(.034,at+.79);
     fold.gain.linearRampToValueAtTime(0,at+1.12);src.start(at,Math.random());src.stop(at+1.13);
   }
-  return {rustle,crackle,wind,rain,water,motor,engine,step,bell,joint,warble,song,master:bus.gain};
+  return {rustle,crackle,wind,rain,water,motor,engine,step,bell,key,joint,warble,song,master:bus.gain};
 }
 export function soundscape(){
   let ctx,fx,last=-1,phase,stepAt=0,bellAt=0,failed=false,muted=false;
@@ -98,6 +112,10 @@ export function soundscape(){
     const audio=state.music?.(),organ=state.organ;
     if(organ&&(mode!=='play'||p.realm||state.drone||!audio&&fx))organ.pending.length=0;
     if(!audio){
+      // Keep the first touch briefly while the browser unlocks audio, but
+      // never build up a queue behind the mute switch.
+      if(byMusic(state.seated)&&fx)state.seated.pending.length=0;
+      else if(byMusic(state.seated)&&state.seated.pending.length>8)state.seated.pending.shift();
       if(fx&&!muted){fx.master.setTargetAtTime(0,ctx.currentTime,.02);muted=true;}
       return;
     }
@@ -106,6 +124,11 @@ export function soundscape(){
       const now=ctx.currentTime;
       if(muted){fx.master.setTargetAtTime(.38,now,.12);muted=false;}
       if(organ?.pending.length)ringKeys(organ,t,now,fx.bell);
+      const seat=state.seated,cafe=seat?.phase==='rainCafe';
+      if(byMusic(seat)&&seat.pending.length){
+        for(const [k,when] of seat.pending)if(mode==='play'&&seat.t-when<.36)fx.key(k,cafe,now+Math.max(0,when-seat.t));
+        seat.pending.length=0;
+      }
       if(now-last<.078)return;last=now;
       const race=state.contest?.id==='orbit',lab=state.contest?.id==='lab';
       const playing=mode==='play'||mode==='ride',drive=(race||lab)&&state.contest.phase==='play';
@@ -144,7 +167,7 @@ export function soundscape(){
       set(fx.wind.filter.frequency,300+gust*190);
       set(fx.wind.pan,.42*Math.sin(now*.42));
       const wet=['shower','squall','metro'].includes(p.realm)?.76:state.study?weatherAt(state.study,t).rain:park?state.sky.rain:0;
-      set(fx.rain.gain,outside ? .16*wet : 0);set(fx.rain.filter.frequency,state.study?1840:3600);
+      set(fx.rain.gain,outside ? .16*wet : 0);set(fx.rain.filter.frequency,cafe?1450:state.study?1840:3600);
       if(playing&&state.cat&&t-state.cat.yarn.kick<.2&&kick!==state.cat.yarn.kick){
         kick=state.cat.yarn.kick;fx.bell(523.25,.13);
       }

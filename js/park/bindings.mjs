@@ -3,6 +3,7 @@ import {regions} from './regions.mjs';
 import {coastRoll} from '../exhibition.mjs';
 import {skies} from './almanac.mjs';
 import {inBedroom} from './evening.mjs';
+import {byMusic,houseAt} from './paper-song.mjs';
 import {backWall} from './plan.mjs';
 
 export const journalKey='charles-folio-v1';
@@ -22,6 +23,7 @@ export function bookmark(id,p,state){
     readings:state.voyage?.samples.map(({ph,ntu})=>({ph,ntu})),
     bearings:state.voyage?.line.map(({x,z,boat})=>[+x.toFixed(2),+z.toFixed(2),boat]),
     air:!!p.air,sailing:!!p.sailing,lateral:p.sailing?p.lateral:undefined,heading:p.sailing?p.heading:undefined,elapsed:lake?state.seated.elapsed:undefined,
+    windowSeat:id==='park'&&byMusic(state.seated)?{phase:state.seated.phase,angle:state.seated.angle,pitch:state.seated.pitch}:undefined,
     rainbow:state.rainbow?{rest:!!state.rainbow.rest}:undefined,
     studio:room?{fire:room.fire,weather:room.weather,up:room.up,eye:room.eye,seat:!!seat,cat:seat?.call!=null,desk:room.focus?.key,
       door:room.door?.open||undefined,dim:room.dim||undefined,bedFire:room.bedFire===false?false:undefined,covered:seat?.quilt?.covered}:undefined,
@@ -34,6 +36,8 @@ export function validateEntry(q){
   if(!skies.includes(q.sky)||!(q.hour>=0&&q.hour<=24)||!Number.isFinite(q.hour))return false;
   if(![q.rain,q.opacity,q.bow].every(k=>Number.isFinite(k)&&k>=0&&k<=1))return false;
   if(['flight','voyage'].includes(q.id)&&!Number.isFinite(q.y))return false;
+  if(q.windowSeat!==undefined&&(q.id!=='park'||!byMusic(q.windowSeat)||houseAt(q.pose.x,q.pose.z)?.id!==q.windowSeat.phase||
+    ![q.windowSeat.angle,q.windowSeat.pitch].every(Number.isFinite)))return false;
   if(q.id==='rainbow'&&(typeof q.rainbow?.rest!=='boolean'||Math.hypot(q.pose.x,q.pose.z)>37))return false;
   if(q.id==='voyage'){
     if(!Number.isInteger(q.progress)||q.progress<0||q.progress>7)return false;
@@ -124,7 +128,7 @@ export function writeBook(root,book,t,actions,album=false){
     }
   }
 }
-export const placeName=(q,t)=>q.id==='flight'?t('game.aerial'):q.id.startsWith('lens-')?t('photograph.'+coastRoll.find(r=>r.id===q.id).stem):t('game.'+(q.studio?.up?'loft':q.id==='studio'&&inBedroom(q.pose)?'bedroom':q.id==='park'?'name':q.id));
+export const placeName=(q,t)=>q.id==='flight'?t('game.aerial'):q.id.startsWith('lens-')?t('photograph.'+coastRoll.find(r=>r.id===q.id).stem):t('game.'+(q.studio?.up?'loft':q.id==='studio'&&inBedroom(q.pose)?'bedroom':q.id==='park'?q.windowSeat?.phase??'name':q.id));
 export const caption=q=>new Date(q.date).toLocaleDateString()+'   /   № '+q.serial;
 export async function printBook(book,t){
   const photos=book.photos,c=document.createElement('canvas');c.width=1840;c.height=286+Math.ceil(photos.length/2)*606;
