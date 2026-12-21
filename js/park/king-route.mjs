@@ -1,4 +1,4 @@
-import {uranus,atHome,homeKey,snowyBridge,walkHome,validMemory} from './uranus.mjs';
+import {uranus,atHome,inGlass,homeKey,snowyBridge,walkHome,validMemory} from './uranus.mjs';
 import {excursions,excursion,inside,explore,walkInterior} from './excursions.mjs';
 import {starsOverhead} from './promise.mjs';
 
@@ -56,6 +56,7 @@ export const changeCourse=(course,dir)=>course===uranus.id?ports[dir>0?0:ports.l
 export function embark(sea,player,course=sea.lastPort??ports[0].id,land=false){
   sea.rest=sea.shower=sea.flight=null;
   sea.ship={course,land,elapsed:null,effect:null};
+  if(course===uranus.id)sea.ship.lamps=sea.sails?.mask??0;
   Object.assign(player,land?arrivalPose(course):bridgePose);
 }
 export function arrivalPose(course){
@@ -83,11 +84,13 @@ export function homecoming(sea,p,spot,time){
     sea.welcomed=true;sea.save?.();starsOverhead(sea,p,time);
   }
 }
-export function helm(sea,p,key,time,reduced){
+export function helm(sea,p,key,time,reduced,tap){
   const s=sea.ship;
   if(atHome(s)){
     if(key==='Q'&&s.memory==null){embark(sea,p,uranus.id);return;}
-    return homeKey(s,p,key,time,reduced);
+    const result=homeKey(s,p,key,time,reduced,tap);
+    if(result==='chime')sea.sails?.add(s.chime.i);
+    return result;
   }
   if(s.land){
     const result=explore(sea,p,key,time);
@@ -130,10 +133,15 @@ export function walkShip(ship,x,z){
     default:return false;
   }
 }
-export const shipLabel=s=>!s.land?'game.kingBridge':(inside(s)?'game.walk_':'game.port_')+s.course;
+export const shipLabel=s=>inGlass(s)?'game.skySail':!s.land?'game.kingBridge':(inside(s)?'game.walk_':'game.port_')+s.course;
 export function seaPrint(sea){
   const s=sea.ship;
-  return s?{rest:false,course:s.course,land:s.land,lit:s.effect!=null,seat:!!s.seat,...(s.memory!=null?{memory:s.memory}:{}),...(inside(s)?{step:s.step}:{})}:{rest:!!sea.rest};
+  if(!s)return {rest:!!sea.rest};
+  const snap={rest:false,course:s.course,land:s.land,lit:s.effect!=null,seat:!!s.seat};
+  if(s.memory!=null)snap.memory=s.memory;
+  if(atHome(s))snap.lamps=s.lamps??0;
+  if(inside(s))snap.step=s.step;
+  return snap;
 }
 export function validSeaPrint(q,p){
   if(typeof q?.rest!=='boolean'||Math.hypot(p.x,p.z)>37)return false;

@@ -4,7 +4,7 @@ import {prismSea} from './prism-sea.mjs';
 import {landing} from './strands.mjs';
 import {king} from './king.mjs';
 import {bridge} from './bridge.mjs';
-import {atHome} from './uranus.mjs';
+import {atHome,inGlass} from './uranus.mjs';
 import {diyaHouse} from './diya-house.mjs';
 import {inside} from './excursions.mjs';
 import {interior} from './interiors.mjs';
@@ -94,10 +94,14 @@ export function haven(scene,release){
     change(sea);
     if(sea.ship){
       wasFlying=false;
-      const zoom=Math.tan(cam.fov*Math.PI/360)/(.622+portrait*.59);
+      const glass=inGlass(sea.ship);
+      const zoom=Math.tan(cam.fov*Math.PI/360)*(glass?Math.min(1,cam.aspect):1/(.622+portrait*.59));
       if(cam.zoom!==zoom){cam.zoom=zoom;cam.updateProjectionMatrix();}
-      cam.position.set(p.x,(sea.ship.memory!=null?1.424:sea.ship.seat?1.873:sea.ship.land?1.63:1.76)+state.stride.y+bob,p.z);
-      cam.rotation.set(p.pitch,-p.angle,0,'YXZ');
+      if(glass){cam.position.set(0,0,0);cam.rotation.set(0,0,0);}
+      else{
+        cam.position.set(p.x,(sea.ship.memory!=null?1.424:sea.ship.seat?1.873:sea.ship.land?1.63:1.76)+state.stride.y+bob,p.z);
+        cam.rotation.set(p.pitch,-p.angle,0,'YXZ');
+      }
       update(sea.ship,time,reduced,renderer,cam,p);renderer.render(scene,cam);return true;
     }
     if(wasFlying&&!flight)starsOverhead(sea,p,time);

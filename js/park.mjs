@@ -28,7 +28,8 @@ import { scoreboard } from './park/scoreboard.mjs';
 import { setupSoundtrack } from './soundtrack.mjs';
 import { ensemble } from './ensemble.mjs';
 import {soaring} from './park/soaring.mjs';
-import {atHome,uranus,homeActions,glideHome,interruptHome,openPrint,windowIndex,prints} from './park/uranus.mjs';
+import {skyLedger,beacons,starAt,shineCount,steerGlass,followStar} from './park/star-sail.mjs';
+import {atHome,uranus,homeActions,glideHome,interruptHome,openPrint,windowIndex,tableIndex,prints,inGlass,lookGlass} from './park/uranus.mjs';
 import {boardingPass} from './park/boarding-pass.mjs';
 import {excursion,inside,focus,stepInside} from './park/excursions.mjs';
 import {passport,attachPassport,shipLabel,embark,nearKing,captain,homecoming,helm,walkShip,travelTime,crossing} from './park/king-route.mjs';
@@ -51,7 +52,7 @@ const byLake=()=>state.seated?.phase==='lake';
 // An explicit turn of the dial takes ownership of the forecast. Simply
 // opening the dial to check the time must not interrupt the performance.
 const syncSky=bindAlmanac(state.sky,()=>{if(byLake()||byMusic(state.seated))state.seated.saved=null;}),foley=soundscape();
-const bookOfStars=passport();
+const bookOfStars=passport(),sails=skyLedger();
 const key='charles-park-stamps-v1';
 let found=new Set();
 try{const list=JSON.parse(localStorage.getItem(key));if(Array.isArray(list))found=new Set(projects.filter(p=>list.includes(p.id)).map(p=>p.id));}catch{}
@@ -117,6 +118,7 @@ function recall(q){
     if(q.rainbow.course){
       embark(state.rainbow,player,q.rainbow.course,q.rainbow.land);
       if(inside(q.rainbow))stepInside(state.rainbow.ship,player,q.rainbow.step);
+      if(atHome(state.rainbow.ship))state.rainbow.ship.lamps=q.rainbow.lamps??0;
       if(q.rainbow.memory!=null)state.rainbow.ship.memory=q.rainbow.memory;
       if(q.rainbow.seat)captain(state.rainbow.ship,player);
       if(q.rainbow.lit)state.rainbow.ship.effect=time-3;
@@ -485,7 +487,7 @@ function throughGlass(fromLink=false){
       fade.onfinish=()=>{sheet.hidden=true;sheet.width=sheet.height=1;};
     }else dissolve();
   }
-  placeInRegion('rainbow',strand);state.rainbow=rainbow(room,time);attachPassport(state.rainbow,bookOfStars);state.clockView=null;$('#toast').hidden=true;
+  placeInRegion('rainbow',strand);state.rainbow=rainbow(room,time);state.rainbow.sails=sails;attachPassport(state.rainbow,bookOfStars);state.clockView=null;$('#toast').hidden=true;
   if(fromLink){parkPose=arrival(studio);show('play');}else resume();
   if(!fromLink)toast(t('game.kingHint'),6500);
 }
@@ -510,7 +512,7 @@ function pilotSeat(){
 $('#pilot').onclick=pilotSeat;
 const beacon=$('#detour');
 beacon.onclick=()=>seaKey('G');
-function seaKey(code){
+function seaKey(code,tap){
   const s=state.rainbow;if(mode!=='play'||!s)return;
   if(s.ship){
     if(s.ship.land&&code==='C'){atlas();return;}
@@ -518,7 +520,7 @@ function seaKey(code){
     const land=s.ship.land;
     const skip=!land&&code==='E'&&(reduced.matches||s.ship.elapsed!=null);
     if(code==='Q'||land&&code==='R'||skip)dissolve();
-    const result=helm(s,player,code,time,reduced.matches);
+    const result=helm(s,player,code,time,reduced.matches,tap);
     if(result==='move'){
       if(code!=='Q'&&code!=='R')dissolve();
       $('#toast').hidden=true;
@@ -545,7 +547,7 @@ function rainbowHud(s){
   const port=ship&&t('game.port_'+ship.course);
   const home=atHome(ship)&&homeActions(ship,player);
   label('#here span',t(ship?shipLabel(ship):'game.rainbow'));
-  label('#here b',state.music?.()?'♫  '+t(ship?'game.kingTrack':'game.prismTrack'):'✦');
+  label('#here b',inGlass(ship)?`✦  ${shineCount(ship.lamps)} / 3`:state.music?.()?'♫  '+t(ship?'game.kingTrack':'game.prismTrack'):'✦');
   trigger.hidden=!!s.flight;$('#armchair').hidden=!!s.flight||crossingNow;$('#calling-card').hidden=crossingNow;
   if(ship){
     $('#pilot').hidden=landing||crossingNow;
@@ -559,6 +561,7 @@ function rainbowHud(s){
       beacon.hidden=trigger.hidden=!!ship.arriving&&ship.memory==null;arrow.hidden=true;
       label('#detour span','✦ '+t('game.'+(home?home.shortcut:'toDiya')));
       if(detail.textContent)detail.textContent='';
+      if(home?.focus>=0)action+=' · '+t('game.'+beacons[home.focus].key);
       if(ship.memory<windowIndex)action+=` · ${ship.memory+1}/${prints.length}`;
     }else if(excursion(ship)){
       const [,arrow,,distance]=beacon.children,f=focus(ship,player),done=ship.step===3;
@@ -1048,6 +1051,8 @@ function hud() {
   if(!state.voyage)document.body.removeAttribute('data-sailing');
   document.body.toggleAttribute('data-studio',!!state.study||!!state.chapter||!!state.rainbow);
   document.body.toggleAttribute('data-rainbow',!!state.rainbow);
+  document.body.toggleAttribute('data-starsail',inGlass(voyageShip)||voyageShip?.memory===tableIndex);
+  document.body.toggleAttribute('data-starglass',inGlass(voyageShip));
   state.music?.title(state.rainbow?.ship?'game.kingMusic':state.rainbow?'game.prismMusic':'common.music');
   document.body.toggleAttribute('data-chapter',!!state.chapter);
   $('#calling-card').hidden=!state.chapter&&!state.study&&!state.rainbow;
@@ -1290,6 +1295,9 @@ function interact() {
   guideCard(site,state,()=>time,enterRegion,{challenge,adjustSky,launch,rest,beginVoyage,visitStudio,travel});show('card');
 }
 function rotate(dx,dy,multiplier) {
+  if(inGlass(state.rainbow?.ship)){
+    steerGlass(state.rainbow.ship,player,dx*multiplier,-dy*multiplier);return;
+  }
   if(dx||dy)interruptHome(state.rainbow?.ship);
   if(dx||dy)state.organ.view=null;
   if(state.rainbow?.flight&&(dx||dy))state.rainbow.flight.free=true;
@@ -1311,13 +1319,19 @@ function rotate(dx,dy,multiplier) {
 function inspectPrint(index){
   const s=state.rainbow?.ship;
   if(mode!=='play'||!atHome(s)||s.arriving)return;
-  if(openPrint(s,player,index,reduced.matches)==='move')dissolve();
+  if(inGlass(s)){seaKey('E',index);return;}
+  if(index==='scope'){dissolve();lookGlass(s,player);}
+  else if(openPrint(s,player,index,reduced.matches)==='move')dissolve();
   clearInput();resetStride();wake();hud();
 }
 canvas.addEventListener('pointerdown',event=>{
   let photo;
   if(mode==='play'&&event.button===0&&atHome(state.rainbow?.ship)&&!state.rainbow.ship.arriving&&player.z<5.48){
-    photo=world.pickPrint(document.pointerLockElement===canvas?{x:0,y:0}:{x:event.clientX/innerWidth*2-1,y:1-event.clientY/innerHeight*2});
+    const uv=document.pointerLockElement===canvas?{x:0,y:0}:{x:event.clientX/innerWidth*2-1,y:1-event.clientY/innerHeight*2};
+    if(inGlass(state.rainbow.ship)){
+      const d=Math.min(innerWidth,innerHeight),i=starAt(player,uv.x*innerWidth/d,uv.y*innerHeight/d);
+      if(i>=0)photo=i;
+    }else photo=world.pickPrint(uv);
     if(photo!=null&&event.pointerType==='mouse'&&!preferences.drag){inspectPrint(photo);return;}
   }
   if(mode==='play'&&byMusic(state.seated)&&event.button===0){
@@ -1568,6 +1582,9 @@ function move(dt,elapsed) {
     if(s.ship?.elapsed!=null){
       if(travelTime(s,player,Math.min(.5,elapsed),reduced.matches)){dissolve();clearInput();resetStride();wake();hud();}return 0;
     }
+    if(inGlass(s.ship)){
+      steerGlass(s.ship,player,dx*dt,dy*dt);followStar(s.ship,player,Math.min(.16,elapsed),reduced.matches);return 0;
+    }
     if(s.ship?.arriving){
       if(dx||dy)interruptHome(s.ship);
       else{if(glideHome(s.ship,player,Math.min(.16,elapsed),reduced.matches)){wake();hud();}return 0;}
@@ -1804,9 +1821,13 @@ try {
     }else if(link==='rouge'){
       if(mode==='contest')matches.close();
       departHarbor(true,true);
-    }else if(link==='rainbow'||link==='king'||link===uranus.id){
+    }else if(link==='rainbow'||link==='king'||link===uranus.id||link==='starglass'){
       if(mode==='contest')matches.close();throughGlass(true);
-      if(link===uranus.id){embark(state.rainbow,player,uranus.id,true);hud();}
+      if(link===uranus.id||link==='starglass'){
+        embark(state.rainbow,player,uranus.id,true);
+        if(link==='starglass')lookGlass(state.rainbow.ship,player);
+        hud();
+      }
       else if(link==='king'){embark(state.rainbow,player);hud();}else toast(t('game.kingHint'),6000);
     }else if(['promise','studio','evening','hearth','loft','cabinet','bed','bedroom'].includes(link)){
       if(mode==='contest')matches.close();

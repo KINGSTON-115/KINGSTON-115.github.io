@@ -560,6 +560,13 @@ body[data-mode="ending"]::after{content:"";pointer-events:none;position:fixed;in
 #pilot{position:fixed;right:var(--safe);bottom:calc(6vh + 156px);min-height:42px;font-size:13px;color:#ffe5ac}
 @media(pointer:coarse),(hover:none){#pilot{bottom:max(10vh,env(safe-area-inset-bottom));padding:0 15px;font-size:12px}}
 [data-rainbow] #here small svg{display:none}
+@media(orientation:landscape) and (max-height:530px){
+  [data-starsail] #detour{top:max(12px,env(safe-area-inset-top))}
+  [data-starsail] #here{max-width:calc(50vw - var(--safe) - 90px)}
+  [data-starsail] #here span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  [data-starsail]:not([data-starglass]) #here small{display:none}
+  [data-starsail] #hud #use{bottom:max(2vh,env(safe-area-inset-bottom))}
+}
 [data-rainbow] #here b{font:italic 13px var(--song);letter-spacing:.045em;color:#ffda9c}
 @media(max-width:480px){[data-rainbow] #here small{display:none}}
 [data-rainbow] #hud #use{background:#182044c9;border-color:#ffdfab;color:#fff2d9}

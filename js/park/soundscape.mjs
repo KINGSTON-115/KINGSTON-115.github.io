@@ -2,6 +2,7 @@ import {byMusic,frequencies} from './paper-song.mjs';
 import {eighth} from '../tides.mjs';
 import {poolNote,performing,ringKeys} from './water-clock.mjs';
 import {crossing,ports} from './king-route.mjs';
+import {beacons,fullSail} from './star-sail.mjs';
 import {starNotes,starBeat} from './again.mjs';
 import {weatherAt,inBedroom} from './evening.mjs';
 import {aboard} from './tideway.mjs';
@@ -106,7 +107,7 @@ function instruments(ctx){
 }
 export function soundscape(){
   let ctx,fx,last=-1,phase,stepAt=0,bellAt=0,failed=false,muted=false;
-  let stars,starAt,soaring,arpeggio,recital,downbeat,course,landed,effect,pulse;
+  let stars,starAt,soaring,arpeggio,recital,downbeat,course,landed,effect,pulse,chime;
   let foldAt,slideAt,signalAt,sparkAt=0,lensAt,chimeAt,petAt,lastCall,reply,birdAt=0,paw,kick,heard,whale,clicked,blossom,chord,rail;
   return (state,p,mode,stride,t)=>{
     if(failed)return;
@@ -265,6 +266,10 @@ export function soundscape(){
           const hz=starNotes[i]??starNotes[3]*.75;fx.bell(hz*.5,-.21);
           if(king.land)fx.bell(hz,.21,now+.185);
         }
+        if(king.chime&&king.chime!==chime){
+          const b=beacons[king.chime.i];fx.bell(b.note,b.x);
+          if(king.lamps===fullSail)beacons.forEach((v,j)=>fx.bell(v.note*1.5,v.x,now+.34+j*.23));
+        }
         if(king.pulse!=null&&king.pulse!==pulse){
           const hz=starNotes[[0,1,3][king.step-1]];
           fx.bell(hz,-.32);fx.bell(hz*1.5,.32,now+.21);
@@ -275,7 +280,7 @@ export function soundscape(){
           speed=thrust*6.2;hum=.009+.025*thrust;
         }
       }
-      course=king?.course;landed=king?.land;effect=king?.effect;pulse=king?.pulse;
+      course=king?.course;landed=king?.land;effect=king?.effect;pulse=king?.pulse;chime=king?.chime;
       set(fx.motor.pan,pan);
       set(fx.motor.gain,drive ? .059 : playing&&(state.drone||p.realm==='delivery'||state.chapter?.air) ? .021 : hum);
       set(fx.engine.frequency,drive?57+4*state.contest.speed:v?.count<4?144+speed*5:hum?85+speed*15:149);

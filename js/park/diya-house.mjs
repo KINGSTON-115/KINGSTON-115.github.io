@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {mesh,group,basic,print,paint,workshop,lights,random,tau} from './art.mjs';
+import {nightInstrument} from './ice-optics.mjs';
 import {oval,hoop} from './king.mjs';
 import {prints,threshold,windowIndex} from './uranus.mjs';
 
@@ -398,15 +399,22 @@ function furniture(g,b,rng){
     b.add('box',z>0?plum:'#ffc775',4.736,1,z*.57,.298,.628,.6,0,.23,-.2);
   }
   // A long brass telescope with an indigo barrel.
-  const x=3.65,z=-2.69;
+  // Point through the high window, not at the adjacent bookshelf.
+  const x=3.65,z=-2.69,axis=new T.Vector3(-.17,.455,-.874).normalize();
+  // A transparent touch target follows the barrel rather than its thin tripod.
+  const tube=mesh(g.getObjectByName('diya-photos'),new T.CapsuleGeometry(.27,1.94,4,10),
+    new T.MeshBasicMaterial({visible:false}),x,1.61,z);
+  tube.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),axis);
+  tube.userData.photo='scope';
   for(let i=0;i<3;i++){
     const a=i*tau/3;b.rod(wood,.057,[x,.01+1.319,z],[x+.742*Math.sin(a),.019,z+.742*Math.cos(a)]);
   }
-  const at=d=>[x+d*.347,1.61+d*.411,z-d*.847];
+  const at=d=>[x+d*axis.x,1.61+d*axis.y,z+d*axis.z];
   b.add('leaf',gold,x,1.381,z,.218,.235,.218);b.rod(blue,.167,at(-.77),at(.943));
   for(const d of [-.77,-.18,.74,.967])b.rod(gold,.196,at(d-.048),at(d+.048));
   b.rod(brass,.084,at(-1.16),at(-.77));b.rod(ink,.107,at(-1.182),at(-1.098));
   b.rod('!#96ecff',.152,at(1.011),at(1.025));
+  b.rod('!#59bbcf',.077,at(-1.19),at(-1.184));b.bulb(...at(-1.192),.016,.53,'#83f9ff');
 }
 function orrery(g,b,rng){
   b.add('post',brass,0,7.69,0,.061,7.9,.061);
@@ -429,7 +437,8 @@ function orrery(g,b,rng){
   const dust=lights(g,Array.from({length:269},()=>[(rng()-.5)*9,.13+6*rng(),(rng()-.5)*9,.014+.084*rng(),rng()>.45?'#ffdd8d':'#a2ecff']));
   return (t,lit)=>{wheel.rotation.y=.062*t;wheel.position.y=4.23+.058*Math.sin(t*.56);dust.rotation.y=-.022*t;dust.position.y=.15*Math.cos(t*.74)+lit*.42;};
 }
-export function diyaHouse(scene,g){
+export function diyaHouse(scene,stage){
+  const g=group(stage),instrument=nightInstrument(stage,g);
   const rng=random(304198),b=workshop(g);
   scene.fog=new T.FogExp2('#7c9ccf',.0176);
   g.add(new T.HemisphereLight('#d5e5ff','#ab819b',1.47));
@@ -440,6 +449,7 @@ export function diyaHouse(scene,g){
   drum(g,b,rng);parquet(g,b,rng);keepsakes(g,b,rng);furniture(g,b,rng);
   const mobile=orrery(g,b,rng);b.finish();
   return (ship,time,reduced,renderer,cam,p)=>{
+    instrument(ship,p,time,reduced,cam.aspect);if(!g.visible)return;
     const t=reduced?0:time,age=ship.effect==null?-1:reduced?3:time-ship.effect;
     const lit=age<0?0:T.MathUtils.smoothstep(age,0,1.4)*(1-T.MathUtils.smoothstep(age,6,11));
     night(t,age,reduced);gate(p.z,t);mobile(t,lit);

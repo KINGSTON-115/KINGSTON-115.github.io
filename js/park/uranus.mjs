@@ -1,3 +1,5 @@
+import {aimFor,fullSail,readSky,validLights,withinSky} from './star-sail.mjs';
+
 // A house at the centre of the chart, not an eighth compulsory stop.
 export const uranus={id:'uranus',name:['天王星 · 笛亚的家','Uranus · Diya’s home'],ink:'#74f2ed'};
 export const atHome=s=>s?.course===uranus.id&&s.land;
@@ -10,7 +12,10 @@ export const prints=[
   {id:'king',x:.898,w:.741,h:.556},
 ];
 export const windowIndex=prints.length;
-export const viewing=i=>i===windowIndex?{x:0,z:-4.89,angle:0,pitch:.296}:
+export const scopeIndex=windowIndex+1,tableIndex=windowIndex+2;
+export const inGlass=s=>atHome(s)&&s.memory===scopeIndex;
+const eyepiece={x:3.02,z:-.81,angle:0,pitch:0};
+export const viewing=i=>i===scopeIndex?{...eyepiece}:i===tableIndex?{x:0,z:.94,angle:0,pitch:.181}:i===windowIndex?{x:0,z:-4.89,angle:0,pitch:.296}:
   {x:prints[i].x,z:-.642,angle:0,pitch:Math.atan2(prints[i].h/2-.386,1.306)};
 export function walkHome(x,z){
   const a=Math.abs(x);
@@ -24,16 +29,26 @@ export function walkHome(x,z){
   return z> -5.1||a>1.63;
 }
 export function validMemory(q,p){
+  if(q.lamps!==undefined&&(!atHome(q)||!validLights(q.lamps)))return false;
   if(q.memory===undefined)return true;
-  if(!atHome(q)||!Number.isInteger(q.memory)||q.memory<0||q.memory>windowIndex)return false;
+  if(q.memory===scopeIndex&&(!withinSky(p)||q.lamps===undefined))return false;
+  if(q.memory===tableIndex&&!q.lamps)return false;
+  if(!atHome(q)||!Number.isInteger(q.memory)||q.memory<0||q.memory>tableIndex)return false;
   const v=viewing(q.memory);return v.x===p.x&&v.z===p.z;
 }
 export function homeActions(s,p){
+  if(inGlass(s)){
+    const done=s.lamps===fullSail,{focus,ready}=aimFor(s,p);
+    return {use:done?'carrySail':ready?'catchStar':'aimStar',focus,shortcut:done?'retraceSky':'skyCentre',
+      reset:s.lamps&&!done?'toDesk':'studyDoor',back:'leaveGlass'};
+  }
+  if(s.memory===tableIndex)return {use:'diyaAlbum',shortcut:'lookGlass',reset:'studyDoor',back:'stand'};
   const window=s.memory===windowIndex,reading=s.memory!=null&&!window,outside=p.z>threshold;
+  const byGlass=Math.hypot(p.x-3.65,p.z+2.69)<2.14;
   const byWindow=p.z< -3.33&&Math.abs(p.x)<2.8;
-  return {use:window?'snowStars':reading?'nextPrint':outside?'enterDiya':byWindow?'sitDiya':'diyaAlbum',
+  return {use:window?'snowStars':reading?'nextPrint':outside?'enterDiya':byGlass?'lookGlass':byWindow?'sitDiya':'diyaAlbum',
     shortcut:outside||window||byWindow&&!reading?'diyaAlbum':'sitDiya',
-    back:s.memory!=null?'stand':'kingReturn',reset:outside?'diyaBridge':'studyDoor'};
+    back:s.memory!=null?'stand':'kingReturn',reset:outside?'diyaBridge':p.z>2.5?'lookGlass':'studyDoor'};
 }
 // Slide parallel to the desk only between prints. A walk from elsewhere
 // uses the usual dissolve so the camera never travels through furniture.
@@ -46,10 +61,25 @@ export function openPrint(s,p,index,reduced){
   }
   delete s.arriving;Object.assign(p,viewing(index));return 'move';
 }
-export function homeKey(s,p,key,time,reduced){
+export function lookGlass(s,p){
+  delete s.arriving;delete s.slew;s.memory=scopeIndex;s.lamps??=0;
+  Object.assign(p,viewing(scopeIndex));return 'move';
+}
+export function homeKey(s,p,key,time,reduced,tap){
   const labels=homeActions(s,p);
   if(s.memory==null&&(key==='Q'||key==='E'&&s.arriving))return;
-  const action=key==='E'?labels.use:key==='G'?labels.shortcut:null;
+  const action=key==='E'?labels.use:key==='G'?labels.shortcut:key==='R'?labels.reset:null;
+  if(inGlass(s)){
+    if(key==='G'||key==='E'&&(s.lamps!==fullSail||tap!=null))return readSky(s,p,key,time,reduced,tap);
+    delete s.slew;
+    if(key==='Q'){
+      delete s.memory;Object.assign(p,eyepiece,{angle:.156,pitch:.01});return 'move';
+    }
+    if(action==='carrySail'||action==='toDesk'){
+      s.memory=tableIndex;Object.assign(p,viewing(tableIndex));s.returned=time;return 'move';
+    }
+  }
+  if(action==='lookGlass')return lookGlass(s,p);
   delete s.arriving;
   if(action==='snowStars'){s.effect=time;return 'stars';}
   if(action==='enterDiya'&&!reduced){
