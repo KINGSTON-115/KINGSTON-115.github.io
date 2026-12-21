@@ -54,8 +54,9 @@ function firmament(g){
   b.finish();
   return (s,t,u,speed)=>{
     const index=ports.indexOf(destination(s));
-    surface.uniforms.ink.value.set(ports[index].ink);surface.uniforms.clock.value=t;surface.uniforms.kind.value=index;
-    halo.visible=index>=4;
+    surface.uniforms.ink.value.set(destination(s).ink);surface.uniforms.clock.value=t;surface.uniforms.kind.value=index<0?7:index;
+    halo.visible=index<0||index>=4;halo.rotation.z=index<0?1.37:.3;
+    halo.material.color.set(index<0?'#a3f6ff':'#ffdb9e');
     planet.scale.setScalar(7.85-5*Math.sin(Math.PI*u)+29*u**5);
     planet.position.y=9.13+.45*Math.sin(t*.23);skybox.rotation.y=.09+.003*t;dots.rotation.y=-.012*t;
     streaks.visible=speed>.01;streaks.scale.z=speed;streaks.position.z=-58*(1-speed)+u*10;
@@ -196,11 +197,11 @@ function instruments(g,log,stamps){
     updateSign(dial,(c,w,h)=>{
       c.fillStyle='#388b94';c.fillRect(0,0,w,h);c.save();c.translate(w/2,h/2);c.strokeStyle='#a0fdff';c.lineWidth=5;
       for(const r of [82,166,257,360]){c.beginPath();c.arc(0,0,r,0,tau);c.stroke();}
-      const [x,z]=orbit(index,257);c.beginPath();c.moveTo(0,0);c.lineTo(x,z);c.stroke();
+      if(index>=0){const [x,z]=orbit(index,257);c.beginPath();c.moveTo(0,0);c.lineTo(x,z);c.stroke();}
       for(const [i,p] of ports.entries()){
         const [x,y]=orbit(i,257);c.fillStyle=p.ink;c.beginPath();c.arc(x,y,i===index?48:21,0,tau);c.fill();c.stroke();
       }
-      c.fillStyle='#fceabf';c.textAlign='center';c.font='bold 95px serif';c.fillText(index+1,0,36);c.restore();
+      c.fillStyle='#fceabf';c.textAlign='center';c.font='bold 95px serif';c.fillText(index<0?'✦':index+1,0,36);c.restore();
     });
   };
 }

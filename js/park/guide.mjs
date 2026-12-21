@@ -1,3 +1,4 @@
+import {uranus} from './uranus.mjs';
 import {ports,orbit,mooring} from './king-route.mjs';
 import {houses,rainCafe,musicRoom} from './paper-song.mjs';
 import {byFrame,frame,grove,strand} from './promise.mjs';
@@ -50,7 +51,9 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
         if(s.stamps?.has(port.id))ring(x,z,8.3,null,'#ffba57',1.1);
         if(large){c.fillStyle=s.log?.has(port.id)?'#11212c':'#ffecad';c.font='bold 5px sans-serif';c.fillText(i+1,x,z);}
       }
-      ring(0,0,4,'#ffc654','#fff4be');return;
+      const home=s.ship.course===uranus.id;
+      ring(0,0,home?7:5.4,home?uranus.ink:'#1b505b',uranus.ink);
+      c.font='bold 7px serif';c.fillStyle=home?'#183249':'#fff1bd';c.fillText('✦',0,0);return;
     }else if(id==='rainbow'){
       for(let j=0;j<7;j++)ring(0,0,39-j*1.37,null,['#f55a62','#f4884e','#fcd36d','#8ee4b3','#83d0ff','#8094ef','#cc99df'][j],1.3);
       ring(0,2.6*factor,5.35*factor,'#a35842','#ffcb84');ring(-13*factor,-8*factor,6,'#398e87','#ffb1b3');
@@ -169,6 +172,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
       if(sea().ship){
         const i=ports.findIndex((v,j)=>{const [a,b]=orbit(j,28);return Math.hypot(a-x,b-z)<9;});
         if(i>=0)boardKing(ports[i].id);
+        else if(Math.hypot(x,z)<10)boardKing(uranus.id);
       }else if(Math.hypot(x-mooring.x,z-mooring.z)<8)boardKing();
       else moveAshore(Math.hypot(x+13,z+8)<9?grove:strand);
       return;
@@ -208,6 +212,10 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
         btn.classList.toggle('found',!!lit);btn.textContent=`${i+1}　${t('game.port_'+id)} ${lit?'✦':'↗'}`;
         if(s.stamps?.has(id)){const seal=document.createElement('b');seal.textContent=' ✧ '+t('game.stamp_'+id);btn.append(seal);}
         btn.onclick=()=>boardKing(id);list.append(btn);
+      }
+      if(s.ship){
+        const house=document.createElement('button');house.textContent='✦　'+t('game.port_uranus');
+        house.style.color=uranus.ink;house.onclick=()=>boardKing(uranus.id);list.append(house);
       }
       const home=s.ship?[['kingHome',()=>moveAshore(strand)]]:
         [['boardKing',()=>boardKing()],['jetty',()=>moveAshore(strand)],['grove',()=>moveAshore(grove)]];

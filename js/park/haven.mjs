@@ -4,6 +4,8 @@ import {prismSea} from './prism-sea.mjs';
 import {landing} from './strands.mjs';
 import {king} from './king.mjs';
 import {bridge} from './bridge.mjs';
+import {atHome} from './uranus.mjs';
+import {diyaHouse} from './diya-house.mjs';
 import {inside} from './excursions.mjs';
 import {interior} from './interiors.mjs';
 import {landscapeAt} from './ports.mjs';
@@ -74,7 +76,7 @@ export function haven(scene,release){
   const shore=new T.Group(),haze=scene.fog;
   shore.add(...scene.children.slice());scene.add(shore);
   // Keep the same Scene for the postcard camera and the mirror. Only one of
-  // the seven sets (or the bridge) can own GPU resources at any given time.
+  // the landing sets (or the bridge) can own GPU resources at any given time.
   let wasFlying=false,stage,place,update;
   function change({ship,log,stamps}){
     const next=inside(ship)?'walk-'+ship.course:ship?.land?ship.course:ship?'bridge':undefined;
@@ -83,7 +85,7 @@ export function haven(scene,release){
     place=next;shore.visible=!next;scene.fog=haze;
     if(next){
       stage=group(scene);scene.fog=null;
-      update=inside(ship)?interior(scene,stage,ship):ship.land?landscapeAt(scene,stage,ship):bridge(stage,log,stamps);
+      update=atHome(ship)?diyaHouse(scene,stage):inside(ship)?interior(scene,stage,ship):ship.land?landscapeAt(scene,stage,ship):bridge(stage,log,stamps);
     }
   }
   const draw=(renderer,cam,p,state,time,dt,bob,reduced)=>{
@@ -94,9 +96,9 @@ export function haven(scene,release){
       wasFlying=false;
       const zoom=Math.tan(cam.fov*Math.PI/360)/(.622+portrait*.59);
       if(cam.zoom!==zoom){cam.zoom=zoom;cam.updateProjectionMatrix();}
-      cam.position.set(p.x,(sea.ship.seat?1.873:sea.ship.land?1.63:1.76)+state.stride.y+bob,p.z);
+      cam.position.set(p.x,(sea.ship.memory!=null?1.424:sea.ship.seat?1.873:sea.ship.land?1.63:1.76)+state.stride.y+bob,p.z);
       cam.rotation.set(p.pitch,-p.angle,0,'YXZ');
-      update(sea.ship,time,reduced,renderer,cam);renderer.render(scene,cam);return true;
+      update(sea.ship,time,reduced,renderer,cam,p);renderer.render(scene,cam);return true;
     }
     if(wasFlying&&!flight)starsOverhead(sea,p,time);
     wasFlying=!!flight;

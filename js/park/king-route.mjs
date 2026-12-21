@@ -1,3 +1,4 @@
+import {uranus,atHome,homeKey,snowyBridge,walkHome,validMemory} from './uranus.mjs';
 import {excursions,excursion,inside,explore,walkInterior} from './excursions.mjs';
 import {starsOverhead} from './promise.mjs';
 
@@ -49,21 +50,22 @@ export function captain(s,p){
 }
 export const nearKing=p=>Math.hypot(p.x-mooring.x,p.z-mooring.z)<9.85;
 export const crossing=5.4;
-export const destination=ship=>ports.find(v=>v.id===ship.course);
+export const destination=ship=>ship.course===uranus.id?uranus:ports.find(v=>v.id===ship.course);
 export const orbit=(i,r)=>[r*Math.sin(i*Math.PI*2/ports.length),-r*Math.cos(i*Math.PI*2/ports.length)];
-export const changeCourse=(course,dir)=>ports[(ports.findIndex(v=>v.id===course)+dir+ports.length)%ports.length].id;
+export const changeCourse=(course,dir)=>course===uranus.id?ports[dir>0?0:ports.length-1].id:ports[(ports.findIndex(v=>v.id===course)+dir+ports.length)%ports.length].id;
 export function embark(sea,player,course=sea.lastPort??ports[0].id,land=false){
   sea.rest=sea.shower=sea.flight=null;
   sea.ship={course,land,elapsed:null,effect:null};
   Object.assign(player,land?arrivalPose(course):bridgePose);
 }
 export function arrivalPose(course){
+  if(course===uranus.id)return snowyBridge;
   const z={crater:11,laurel:12,boulevard:14,mesa:16,bigTop:9,drift:15,ring:13}[course];
   return {x:0,z,angle:0,pitch:course==='crater'?.24:course==='boulevard'?.21:.145};
 }
 function landAt(sea,p){
   const s=sea.ship;s.elapsed=s.seat=null;s.land=true;sea.lastPort=s.course;
-  (sea.log??=new Set()).add(s.course);sea.save?.();
+  if(!atHome(s)){(sea.log??=new Set()).add(s.course);sea.save?.();}
   Object.assign(p,arrivalPose(s.course));
 }
 export function travelTime(sea,p,dt,reduced){
@@ -83,6 +85,10 @@ export function homecoming(sea,p,spot,time){
 }
 export function helm(sea,p,key,time,reduced){
   const s=sea.ship;
+  if(atHome(s)){
+    if(key==='Q'&&s.memory==null){embark(sea,p,uranus.id);return;}
+    return homeKey(s,p,key,time,reduced);
+  }
   if(s.land){
     const result=explore(sea,p,key,time);
     if(result==='stamp')sea.save?.();
@@ -105,6 +111,7 @@ export const iceWalls=[[-8,9,11,1.1],[9,9,9,1.1],[1,4,14,1.1],[-6,.5,1.1,8],
   [-11,-3,10,1.1],[9,-3,11,1.1],[3.5,-6,1.1,7],[-8,-9,13,1.1],[12,1,1.1,7]];
 export const crystalPath=[[0,14],[0,7],[9.35,7],[9.35,0],[.6,0],[.6,-14]];
 export function walkShip(ship,x,z){
+  if(atHome(ship))return walkHome(x,z);
   if(inside(ship))return walkInterior(ship,x,z);
   const r=Math.hypot(x,z);
   if(!ship.land){
@@ -126,10 +133,11 @@ export function walkShip(ship,x,z){
 export const shipLabel=s=>!s.land?'game.kingBridge':(inside(s)?'game.walk_':'game.port_')+s.course;
 export function seaPrint(sea){
   const s=sea.ship;
-  return s?{rest:false,course:s.course,land:s.land,lit:s.effect!=null,seat:!!s.seat,...(inside(s)?{step:s.step}:{})}:{rest:!!sea.rest};
+  return s?{rest:false,course:s.course,land:s.land,lit:s.effect!=null,seat:!!s.seat,...(s.memory!=null?{memory:s.memory}:{}),...(inside(s)?{step:s.step}:{})}:{rest:!!sea.rest};
 }
 export function validSeaPrint(q,p){
   if(typeof q?.rest!=='boolean'||Math.hypot(p.x,p.z)>37)return false;
+  if(!validMemory(q,p))return false;
   if(inside(q)&&(!excursion(q)||!Number.isInteger(q.step)||q.step<0||q.step>3))return false;
   if(q.course===undefined)return q.land===undefined&&q.lit===undefined&&q.seat===undefined;
   return !q.rest&&typeof q.land==='boolean'&&typeof q.lit==='boolean'&&typeof q.seat==='boolean'&&

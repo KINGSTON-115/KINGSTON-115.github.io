@@ -89,9 +89,9 @@ test('changes of arrangement keep the playhead, changes of score restart it and 
   const heard=[];
   const guest=(id,mixes)=>({mixes,notes:i=>[{part:'solo',at:0,hz:440,level:1,pan:0,duration:1,i}],voices:()=>note=>heard.push([id,note.i])});
   const band=ensemble(ctx,guest('sea',again.mixes),guest('king',soaring.mixes));
-  for(const [mix,reset] of [['prism',true],['petals',false],['orbiting',true],['afterburn',false],['outbound',false],['prism',true]]){
+  for(const [mix,reset] of [['prism',true],['petals',false],['orbiting',true],['afterburn',false],['snowfall',false],['outbound',false],['prism',true]]){
     assert.equal(band.arrange(mix,0),reset);band.playPhrase(0,0);
   }
-  assert.deepEqual(heard,[['sea',0],['sea',1],['king',0],['king',1],['king',2],['sea',0]]);
+  assert.deepEqual(heard,[['sea',0],['sea',1],['king',0],['king',1],['king',2],['king',3],['sea',0]]);
   assert.equal(band.arrange('opening',0),true);assert.equal(band.phrase,undefined);
 });

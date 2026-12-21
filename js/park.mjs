@@ -28,6 +28,7 @@ import { scoreboard } from './park/scoreboard.mjs';
 import { setupSoundtrack } from './soundtrack.mjs';
 import { ensemble } from './ensemble.mjs';
 import {soaring} from './park/soaring.mjs';
+import {atHome,uranus,homeActions,glideHome,interruptHome,openPrint,windowIndex,prints} from './park/uranus.mjs';
 import {boardingPass} from './park/boarding-pass.mjs';
 import {excursion,inside,focus,stepInside} from './park/excursions.mjs';
 import {passport,attachPassport,shipLabel,embark,nearKing,captain,homecoming,helm,walkShip,travelTime,crossing} from './park/king-route.mjs';
@@ -116,6 +117,7 @@ function recall(q){
     if(q.rainbow.course){
       embark(state.rainbow,player,q.rainbow.course,q.rainbow.land);
       if(inside(q.rainbow))stepInside(state.rainbow.ship,player,q.rainbow.step);
+      if(q.rainbow.memory!=null)state.rainbow.ship.memory=q.rainbow.memory;
       if(q.rainbow.seat)captain(state.rainbow.ship,player);
       if(q.rainbow.lit)state.rainbow.ship.effect=time-3;
     }else if(q.rainbow.rest)takeSeatBySea(state.rainbow,player);
@@ -512,6 +514,7 @@ function seaKey(code){
   const s=state.rainbow;if(mode!=='play'||!s)return;
   if(s.ship){
     if(s.ship.land&&code==='C'){atlas();return;}
+    if(s.ship.land&&s.ship.course==='drift'&&code==='G'){boardKing(uranus.id);return;}
     const land=s.ship.land;
     const skip=!land&&code==='E'&&(reduced.matches||s.ship.elapsed!=null);
     if(code==='Q'||land&&code==='R'||skip)dissolve();
@@ -521,7 +524,7 @@ function seaKey(code){
       $('#toast').hidden=true;
     }
     if(result==='stamp')toast(`✧ ${t('game.stamp_'+s.ship.course)}　${s.stamps.size} / 3　·　${t('game.passReady')}`,3300);
-    if(result==='move'||!s.ship||land!==s.ship.land||code==='R'&&land||s.ship.elapsed!=null){resetStride();clearInput();}
+    if(result==='approach'||result==='move'||!s.ship||land!==s.ship.land||code==='R'&&land||s.ship.elapsed!=null){resetStride();clearInput();}
     wake();hud();return;
   }
   if(code==='E'&&!s.flight&&!s.rest&&nearKing(player)){boardKing();return;}
@@ -540,6 +543,7 @@ function rainbowHud(s){
   const label=(q,v)=>{if($(q).textContent!==v)$(q).textContent=v;};
   const ship=s.ship,landing=ship?.land,crossingNow=ship?.elapsed!=null;
   const port=ship&&t('game.port_'+ship.course);
+  const home=atHome(ship)&&homeActions(ship,player);
   label('#here span',t(ship?shipLabel(ship):'game.rainbow'));
   label('#here b',state.music?.()?'♫  '+t(ship?'game.kingTrack':'game.prismTrack'):'✦');
   trigger.hidden=!!s.flight;$('#armchair').hidden=!!s.flight||crossingNow;$('#calling-card').hidden=crossingNow;
@@ -547,10 +551,16 @@ function rainbowHud(s){
     $('#pilot').hidden=landing||crossingNow;
     const chair=$('#pilot span'),key=ship.seat?'game.kingStand':'game.kingSeat';
     if(chair.dataset.i18n!==key)window.siteI18n.setText(chair,key);
-    jump.hidden=!landing;
-    let action=landing?t('game.do_'+ship.course):crossingNow?
+    jump.hidden=!landing||ship.memory!=null||!!ship.arriving;
+    let action=home?t('game.'+home.use):landing?t('game.do_'+ship.course):crossingNow?
       `${t('game.kingSkip')} · ${Math.floor(100*ship.elapsed/crossing)}%`:t('game.kingLaunch')+' · '+port;
-    if(excursion(ship)){
+    if(home||landing&&ship.course==='drift'){
+      const [,arrow,,detail]=beacon.children;
+      beacon.hidden=trigger.hidden=!!ship.arriving&&ship.memory==null;arrow.hidden=true;
+      label('#detour span','✦ '+t('game.'+(home?home.shortcut:'toDiya')));
+      if(detail.textContent)detail.textContent='';
+      if(ship.memory<windowIndex)action+=` · ${ship.memory+1}/${prints.length}`;
+    }else if(excursion(ship)){
       const [,arrow,,distance]=beacon.children,f=focus(ship,player),done=ship.step===3;
       beacon.hidden=false;arrow.hidden=done;
       arrow.style.transform=`rotate(${f.angle-player.angle-Math.PI/2}rad)`;
@@ -565,7 +575,7 @@ function rainbowHud(s){
     }
     label('#use span',action);
   }else if(!s.flight)label('#use span',t(!s.rest&&nearKing(player)?'game.boardKing':'game.moonward'));
-  const choices=ship?landing?[inside(ship)?'walkBack':'kingReturn','kingView','kingChart']:[crossingNow?'kingAbort':'kingHome','kingPrev','kingNext']:
+  const choices=home?[home.back,home.reset,'kingChart']:ship?landing?[inside(ship)?'walkBack':'kingReturn','kingView','kingChart']:[crossingNow?'kingAbort':'kingHome','kingPrev','kingNext']:
     ['returnPrint',s.rest?'stand':'swing',s.flight?'landKite':'liftKite'];
   for(const [i,q] of ['#rise','#armchair','#calling-card'].entries()){
     const el=$(q+' span'),k='game.'+choices[i];if(el.dataset.i18n!==k)window.siteI18n.setText(el,k);
@@ -1014,7 +1024,8 @@ function playOrgan(){
 $('#organ').onclick=playOrgan;
 function hud() {
   if(!state.rainbow?.ship)$('#pilot').hidden=true;
-  if(!excursion(state.rainbow?.ship))beacon.hidden=true;
+  const voyageShip=state.rainbow?.ship;
+  if(!voyageShip?.land||!(excursion(voyageShip)||atHome(voyageShip)||voyageShip.course==='drift'))beacon.hidden=true;
   const organ=$('#organ'),show=performing(state.organ,time);
   organ.hidden=!atOrgan();
   if(!organ.hidden){
@@ -1041,7 +1052,7 @@ function hud() {
   document.body.toggleAttribute('data-chapter',!!state.chapter);
   $('#calling-card').hidden=!state.chapter&&!state.study&&!state.rainbow;
   const reading=!!state.study?.seat;
-  document.body.toggleAttribute('data-reading',reading||state.study?.eye!=null||!!state.rainbow?.rest||!!state.rainbow?.flight);
+  document.body.toggleAttribute('data-reading',reading||state.study?.eye!=null||!!state.rainbow?.rest||!!state.rainbow?.flight||voyageShip?.memory!=null);
   document.body.toggleAttribute('data-loft',!!state.study?.up);
   document.body.toggleAttribute('data-curio',!!state.study&&!!pickCurio(state.study,player));
   $('#armchair').hidden=!state.chapter&&(!state.study||!!state.study.focus||state.study.up||!!state.study.climb);
@@ -1146,7 +1157,7 @@ function photograph(){
   const ship=state.rainbow?.ship;
   const title=ship?t(shipLabel(ship)):byMusic(state.seated)?t('game.'+state.seated.phase):state.study&&inBedroom(player)?t('game.bedroom'):state.study?.up?t('game.loft'):state.study?.seat?t('game.'+nights[state.study.weather]):byLake()?t('game.'+verse(state.sky))+'  ·  '+clockFace(state.sky.hour):film?t('photograph.'+film.stem):drone?t('game.aerial')+' · '+label:t('game.'+(player.realm||'name'))+(stride.index===summit?' · '+t('game.dawn'):'');
   try{
-    const stable=state.rainbow?.ship?.elapsed==null&&!state.rainbow?.flight&&!player.trip&&ride===null&&!state.study?.climb&&!state.chapter?.ride&&!(state.harbor&&aboard(state.harbor))&&!state.cat?.shot&&stride.tour==null;
+    const stable=state.rainbow?.ship?.elapsed==null&&!state.rainbow?.ship?.arriving&&!state.rainbow?.flight&&!player.trip&&ride===null&&!state.study?.climb&&!state.chapter?.ride&&!(state.harbor&&aboard(state.harbor))&&!state.cat?.shot&&stride.tour==null;
     const negative=stable?bookmark(id,player,state):null;
     const src=world.photograph(frame=>{
       if(negative)negative.src=tinyPrint(frame);
@@ -1279,6 +1290,7 @@ function interact() {
   guideCard(site,state,()=>time,enterRegion,{challenge,adjustSky,launch,rest,beginVoyage,visitStudio,travel});show('card');
 }
 function rotate(dx,dy,multiplier) {
+  if(dx||dy)interruptHome(state.rainbow?.ship);
   if(dx||dy)state.organ.view=null;
   if(state.rainbow?.flight&&(dx||dy))state.rainbow.flight.free=true;
   if(state.study?.focus||state.study?.climb||state.study?.eye!=null||state.cat?.shot||state.voyage&&busy(state.voyage))return;
@@ -1296,7 +1308,18 @@ function rotate(dx,dy,multiplier) {
   }
   eye.pitch=Math.max(state.drone?-Math.PI/2:-1.28,Math.min(1.31,eye.pitch-dy*multiplier));
 }
+function inspectPrint(index){
+  const s=state.rainbow?.ship;
+  if(mode!=='play'||!atHome(s)||s.arriving)return;
+  if(openPrint(s,player,index,reduced.matches)==='move')dissolve();
+  clearInput();resetStride();wake();hud();
+}
 canvas.addEventListener('pointerdown',event=>{
+  let photo;
+  if(mode==='play'&&event.button===0&&atHome(state.rainbow?.ship)&&!state.rainbow.ship.arriving&&player.z<5.48){
+    photo=world.pickPrint(document.pointerLockElement===canvas?{x:0,y:0}:{x:event.clientX/innerWidth*2-1,y:1-event.clientY/innerHeight*2});
+    if(photo!=null&&event.pointerType==='mouse'&&!preferences.drag){inspectPrint(photo);return;}
+  }
   if(mode==='play'&&byMusic(state.seated)&&event.button===0){
     const k=world.pickSong({x:event.clientX/innerWidth*2-1,y:1-event.clientY/innerHeight*2});
     if(k==='disc'){songControl(k);return;}
@@ -1311,6 +1334,7 @@ canvas.addEventListener('pointerdown',event=>{
   const dragging=event.pointerType==='mouse';
   if(dragging&&event.button!==0)return;
   look={id:event.pointerId,x:event.clientX,y:event.clientY,dragging};canvas.setPointerCapture(look.id);
+  if(photo!=null)look.tap={photo,x:look.x,y:look.y};
   if(dragging)lock();
 });
 canvas.addEventListener('pointermove',event=>{
@@ -1323,6 +1347,7 @@ canvas.addEventListener('pointermove',event=>{
   }
   if(!look||look.id!==event.pointerId||document.pointerLockElement)return;
   const dx=event.clientX-look.x,dy=event.clientY-look.y,scale=2.72/Math.max(400,innerHeight);
+  if(look.tap&&Math.hypot(event.clientX-look.tap.x,event.clientY-look.tap.y)>8)delete look.tap;
   // Rebase even on a rejected packet, or the next drag repeats the same jump.
   look.x=event.clientX;look.y=event.clientY;
   if(!look.dragging)rotate(dx,dy,scale);
@@ -1330,7 +1355,9 @@ canvas.addEventListener('pointermove',event=>{
   else look=null;
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,event=>{
-  if(look?.id===event.pointerId)look=null;
+  if(look?.id!==event.pointerId)return;
+  const tap=look.tap;look=null;
+  if(type==='pointerup'&&tap)inspectPrint(tap.photo);
 });
 document.addEventListener('mousemove',e=>{
   // Some browsers only emit mousemove while locked. Never count both streams.
@@ -1354,7 +1381,7 @@ function steer(e) {
 pad.onpointerdown=e=>{if(stick==null){stick=e.pointerId;pad.setPointerCapture(stick);steer(e);}};
 pad.onpointermove=steer;pad.onlostpointercapture=center;
 const jump=$('#jump');let jumpId=null,thumbX=0,thumbY=0;
-function canJump(){return (!state.rainbow?.ship||state.rainbow.ship.land)&&!state.rainbow?.flight&&!state.rainbow?.rest&&!state.chapter&&mode==='play'&&!(state.harbor&&aboard(state.harbor))&&!state.study&&!state.seated&&!state.drone&&!state.voyage&&!state.cat?.shot&&!player.trip&&!player.air&&!player.sailing&&stride.tour==null;}
+function canJump(){return (!state.rainbow?.ship||state.rainbow.ship.land&&state.rainbow.ship.memory==null&&!state.rainbow.ship.arriving)&&!state.rainbow?.flight&&!state.rainbow?.rest&&!state.chapter&&mode==='play'&&!(state.harbor&&aboard(state.harbor))&&!state.study&&!state.seated&&!state.drone&&!state.voyage&&!state.cat?.shot&&!player.trip&&!player.air&&!player.sailing&&stride.tour==null;}
 jump.onpointerdown=e=>{
   if(!canJump()||jumpId!=null)return;
   e.preventDefault();thumbX=e.clientX;thumbY=e.clientY;jumpId=e.pointerId;jump.setPointerCapture(jumpId);pushOff(stride);
@@ -1440,7 +1467,7 @@ window.addEventListener('keydown',e=>{
   if(mode==='ending'){if(e.code==='Escape')goHome();return;}
   if(mode==='journal'){if(['Escape','KeyB','KeyM'].includes(e.code)&&!e.repeat)closeBook();return;}
   if(e.code==='KeyB'&&!e.repeat&&['play','intro','pause','map','journeys'].includes(mode)){journal();return;}
-  if(e.code==='KeyG'&&!e.repeat&&excursion(state.rainbow?.ship)){seaKey('G');return;}
+  if(e.code==='KeyG'&&!e.repeat&&!beacon.hidden){seaKey('G');return;}
   if(state.rainbow&&mode==='play'&&!e.repeat&&['KeyR','KeyC','KeyQ'].includes(e.code)){seaKey(e.code[3]);return;}
   if(state.chapter&&mode==='play'&&!e.repeat){
     if(e.code==='KeyR'){routeAction(true);return;}
@@ -1541,6 +1568,11 @@ function move(dt,elapsed) {
     if(s.ship?.elapsed!=null){
       if(travelTime(s,player,Math.min(.5,elapsed),reduced.matches)){dissolve();clearInput();resetStride();wake();hud();}return 0;
     }
+    if(s.ship?.arriving){
+      if(dx||dy)interruptHome(s.ship);
+      else{if(glideHome(s.ship,player,Math.min(.16,elapsed),reduced.matches)){wake();hud();}return 0;}
+    }
+    if(s.ship?.memory!=null){if(!dx&&!dy)return 0;delete s.ship.memory;wake();hud();}
     if(s.ship?.seat){if(dx||dy)pilotSeat();return 0;}
     if(s.flight){if(flyKite(s,player,dt,reduced.matches)){dissolve();clearInput();hud();}return 0;}
     if(s.rest){if(dx||dy)seaKey('R');return 0;}
@@ -1722,7 +1754,7 @@ try {
     if(onFilm(player.realm))return player.realm==='lens-harbor'?'summit':'water';
     if(state.ending)return 'opening';
     if(state.chapter)return ({copper:'workshop',delivery:'flight',archive:'keys',codex:'workshop',mist:'summit',stag:'winter',metro:'paper'})[player.realm]||'water';
-    if(state.rainbow?.ship){const {land,elapsed}=state.rainbow.ship;return elapsed!=null?'afterburn':land?'outbound':'orbiting';}
+    if(state.rainbow?.ship){const {land,elapsed}=state.rainbow.ship;return elapsed!=null?'afterburn':atHome(state.rainbow.ship)?'snowfall':land?'outbound':'orbiting';}
     if(state.rainbow)return seaMix(state.rainbow,time);
     if(state.voyage)return state.voyage.count===7?'summit':afloat(state.voyage)?'water':'flight';
     if(state.harbor)return aboard(state.harbor)?'paper':state.harbor.finish!=null?'summit':'water';
@@ -1772,9 +1804,10 @@ try {
     }else if(link==='rouge'){
       if(mode==='contest')matches.close();
       departHarbor(true,true);
-    }else if(link==='rainbow'||link==='king'){
+    }else if(link==='rainbow'||link==='king'||link===uranus.id){
       if(mode==='contest')matches.close();throughGlass(true);
-      if(link==='king'){embark(state.rainbow,player);hud();}else toast(t('game.kingHint'),6000);
+      if(link===uranus.id){embark(state.rainbow,player,uranus.id,true);hud();}
+      else if(link==='king'){embark(state.rainbow,player);hud();}else toast(t('game.kingHint'),6000);
     }else if(['promise','studio','evening','hearth','loft','cabinet','bed','bedroom'].includes(link)){
       if(mode==='contest')matches.close();
       visitStudio(true);

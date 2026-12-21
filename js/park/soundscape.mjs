@@ -262,7 +262,7 @@ export function soundscape(){
       if(playing&&king){
         const i=ports.findIndex(v=>v.id===king.course);
         if(course!==king.course||landed!==king.land||effect!==king.effect){
-          const hz=starNotes[i];fx.bell(hz*.5,-.21);
+          const hz=starNotes[i]??starNotes[3]*.75;fx.bell(hz*.5,-.21);
           if(king.land)fx.bell(hz,.21,now+.185);
         }
         if(king.pulse!=null&&king.pulse!==pulse){

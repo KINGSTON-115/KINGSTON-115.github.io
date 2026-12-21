@@ -58,6 +58,12 @@ export function buildWorld(canvas,state,t) {
   return {
     pickSong:uv=>venues.pick(camera,uv,state.seated?.phase==='rainCafe'),
     pickLily:(u,v)=>pickLily(camera,u,v),
+    pickPrint(tap){
+      if(painting?.id!=='rainbow')return;
+      const frames=painting.scene.getObjectByName('diya-photos');if(!frames)return;
+      const ray=new T.Raycaster();ray.setFromCamera(tap,camera);
+      return ray.intersectObjects(frames.children,false)[0]?.object.userData.photo;
+    },
     framePoint(tap){
       if(painting?.id!=='studio')return;
       const photo=painting.scene.getObjectByName('prism-frame');if(!photo)return;
