@@ -1,55 +1,61 @@
-// 再飞行 · 彩虹海 / Fly Again · Rainbow Sea. A free instrumental variation
-// on the opening theme of 星游记. B flat, 4/4 at 81, two bars per line.
-// Upper case starts at Bb3 (T), lower case at Bb4 (t); E/e are E flats.
-// One character per eighth. Dashes let the previous note ring out.
-const eighth=30/81;
-const pitch={T:58,C:60,D:62,E:63,F:65,G:67,A:69,t:70,c:72,d:74,e:75,f:77,g:79,a:81,h:82};
-const chords={
-  Bb:[46,53,58,62,65], A:[45,53,57,60,65], Gm:[43,50,58,62,65],
-  Dm:[50,53,57,60,65], Eb:[39,51,58,63,67], D:[38,53,58,62,65],
-  Cm:[48,55,58,63,67], F:[41,53,57,60,65], Sus:[41,53,58,60,65],
-  G:[43,55,58,63,67], Bb9:[46,53,60,62,65],
-};
-// Start on the familiar little arch, but let it hang in the air. The second
-// time the ship passes over the pier the answering line climbs an octave.
-const score=[
-  // I. Through glass. A high reply in the left of the stereo field.
-  ['Bb','A',  .28,'d--ef--- e-d--c--','-------F --t-----'],
-  ['Gm','Dm', .32,'t--ct--- --F-G-A-','---d---- c-------'],
-  ['Eb','D',  .38,'t---G-F- --D--F-G','----d--- --c-t---'],
-  ['Cm','Sus',.40,'E--G-t-- c-----F-','---t---- ----A---'],
-  // II. Footprints. The tune sits just above the picked strings.
-  ['Bb','A',  .46,'-D-D-EDC D-C--T-C','-------- ------F-'],
-  ['Gm','Dm', .44,'D---F-G- F-----D-','-----t-- --A-F---'],
-  ['Eb','D',  .49,'-G-G-tGF G-F--G-D','-------- ------t-'],
-  ['Cm','F',  .53,'E--D-C-- --F-G-A-','--G----- c-------'],
-  // III. The line goes taut. Leave space before the downbeat.
-  ['Eb','G',  .66,'t--Gt--c d---c-t-','-------G ------G-'],
-  ['Cm','F',  .78,'G--t-c-- F--A--tc','----G--- --F-----'],
-  // IV. First crossing.
-  ['Bb','A',  .93,'d-de-f-- --e-d---','---F---- -c-----A'],
-  ['Gm','Dm', .87,'-t-ct--- F--G-A--','------d- ----c---'],
-  ['Eb','D',  .94,'t--cd--e f--d--t-','----G--- ----F---'],
-  ['Cm','F',  .84,'G-t--G-- c-----A-','----e--- ---t----'],
-  // V. A swing at the far end of the island. Echo, then a breath.
-  ['Gm','D',  .36,'t---d--- --------','-------- c--t-F--'],
-  ['Eb','Sus',.52,'----G-t- c----F-c','--d----- ---A----'],
-  // VI. Out over the clouds. The piano and electric strings trade the lead.
-  ['Bb','A',  .99,'d--ef-f- e-d--c--','---t---- --A-----'],
-  ['Gm','Dm', .95,'t--ct--d c---F-GA','-----d-- -----F--'],
-  ['Eb','D', 1.00,'t--cd-ef --g-f-d-','----t--- ---d----'],
-  ['Cm','F',  .96,'e--dc--t c--f----','---G---- ------A-'],
-  // VII. Return the light to the frame. Let the tide carry the last bar.
-  ['Eb','F',  .73,'g---f-e- c---A--c','--t----- ------F-'],
-  ['Dm','Gm', .60,'d---c--A t---G---','----F--- ------d-'],
-  ['Cm','Sus',.43,'E--G--t- c--A--F-','------e- ----c---'],
-  ['Bb9','Bb',.23,'T------- --------','--F--t-- ---c----'],
+import {eighth} from '../tides.mjs';
+
+// 再飞行 / Fly Again — 星游记, opening theme (music: 格非, performed by 逃跑计划).
+// Instrumental arrangement for the sea. TV reference and credits: docs/workshop.md.
+// 4/4, quarter = 81. Each bar has two bass changes and a sung line in B flat.
+// Each sixteenth is a scale degree (1 = Bb4, v = F4), a tie (-) or a rest (.).
+// Read across phrase boundaries so a held note gets just one attack.
+const tick=eighth/2;
+const pitch={v:65,1:70,2:72,3:74,4:75,5:77,6:79};
+const bars=[
+  // Opening: piano over a returning low F, then the long, rising answer.
+  ['Eb','F', .32,'1-v-2-v- 1-v-3-v-'],
+  ['Dm','Gm',.36,'3-v-2-v- 1-v-5---'],
+  ['Eb','F', .41,'1-v-2-v- 1-v-3-v-'],
+  ['Dm','Gm',.46,'3-v-2-v- 1-v-5---'],
+  ['Eb','F', .55,'2-3-5--- ----3-2-'],
+  ['Dm','Gm',.60,'2-3-5--- ----3-2-'],
+  ['Eb','F', .63,'2-3-5--- ----3-2-'],
+  ['Dm','Gm',.51,'2-3-5--- -----...'],
+  // Verse. Short repeated notes need a new hammer stroke, not a tied note.
+  ['Bb','Bb',.34,'1--..33- 4-3-2-3-'],
+  ['F', 'F', .37,'2---.22- 4-3-1-2-'],
+  ['Gm','Gm',.39,'1---.11- 2--1-2-3'],
+  ['Eb','Eb',.44,'1---.11- 4-3-1-2-'],
+  ['Bb','Bb',.46,'3---...3 343-4-5-'],
+  ['F', 'F', .48,'2---...2 232-3-2-'],
+  ['Gm','Gm',.52,'1---.11- 2-1-2-3-'],
+  ['Eb','Eb',.57,'1---.11- 4--3-1-2'],
+  // The tied C leads into a breath before the first chorus pickup.
+  ['Gm','Eb',.61,'-3--.33- 4--3-13-'],
+  ['Fs','F', .68,'2------- ---..34-'],
+  // Refrain. The little rest after 5–4 matters as much as the two short 3s.
+  ['Eb','F', .86,'5--4.331 3-2-.34-'],
+  ['Dm','Gm',.80,'5--4.331 2-1-.34-'],
+  ['Eb','F', .87,'5--4.331 3-2-2-34'],
+  ['Bb','Gm',.77,'3---.34- 5---.34-'],
+  ['Eb','F', .96,'5--4.331 3-2-.34-'],
+  ['Dm','Gm',.91,'5--4.331 2-1-.34-'],
+  ['Eb','F', 1.0,'5--4.331 3-2-1-2-'],
+  // Keep the last sung note over the change of bass. Let the opening
+  // figure surface again above it, then leave the last pedal to decay.
+  ['Eb','F', .77,'1------- -------.'],
+  ['Dm','Gm',.62,'2-3-5--- ----3-2-'],
+  ['Eb','F', .52,'2-3-5--- ----3-2-'],
+  ['Dm','Gm',.44,'2-3-5--- 6-5-3-2-'],
+  ['Gm','Gm',.25,'1------- ----....'],
 ];
+const line=bars.map(bar=>bar[3].replace(' ','')).join('');
+// Bass, fifth, two inner strings and the top of a broken chord.
+const chords={
+  Bb:[46,53,58,62,65], F:[41,48,57,60,65], Fs:[41,48,58,60,65],
+  Gm:[43,50,58,62,67], Dm:[38,45,53,57,62], Eb:[39,46,55,58,63],
+};
 const mixes={
-  prism:    {felt:.89,bass:.74,bow:.64,pick:.74,glass:.41,lead:.46,drums:.36},
-  petals:   {felt:.88,bass:.48,bow:.35,pick:.38,glass:.71,lead:.09,drums:0},
-  stardust: {felt:.70,bass:.58,bow:.80,pick:.36,glass:.86,lead:.20,drums:.08},
-  updraft:  {felt:.58,bass:.98,bow:.93,pick:.94,glass:.34,lead:.95,drums:.90},
+  prism:    {piano:.97,cello:.64,felt:.65,bass:.66,bow:.57,pick:.51,glass:.34},
+  petals:   {piano:1,  cello:.32,felt:.66,bass:.46,bow:.30,pick:.22,glass:.33},
+  stardust: {piano:.92,cello:.56,felt:.58,bass:.51,bow:.60,pick:.32,glass:.76},
+  updraft:  {piano:.83,cello:.93,felt:.62,bass:.74,bow:.86,pick:.63,glass:.44},
 };
 export function seaMix(sea,time){
   if(sea.flight)return 'updraft';
@@ -57,94 +63,125 @@ export function seaMix(sea,time){
   return sea.rest?'petals':'prism';
 }
 const hz=n=>440*2**((n-69)/12);
-// The seven lights overhead answer the same phrase in B flat pentatonic.
-export const starNotes=[74,77,82,79,77,72,70].map(hz);
+// The meteors trace the seven upper notes of the opening figure.
+export const starNotes=[70,72,70,74,74,72,70].map(hz);
 export const starBeat=eighth*2;
+
 function notes(index){
-  const i=index%score.length,[a,b,power,line,reply]=score[i];
   const events=[];
-  const add=(part,step,midi,level,duration,pan,hit)=>events.push({part,at:step*eighth,hz:hz(midi),level,duration,pan,hit});
-  const melody=line.replace(' ',''),answer=reply.replace(' ','');
-  for(let j=0;j<16;j++){
-    const key=pitch[melody[j]],echo=pitch[answer[j]];
-    if(key){
-      let end=j+1;
-      while(melody[end]==='-')end++;
-      const hold=Math.min(2.6,(end-j)*eighth),loud=.77+.15*power-(j%2?.092:0);
-      add('felt',j,key,loud,1.22+hold*.75,-.09);
-      add('lead',j+.026,key,loud*(.54+.44*power),hold,.16);
-      if(hold>1&&i!==23)add('glass',j+.043,key+12,.18,2.66,-.26);
-    }
-    if(echo)add('glass',j+.037,echo+12,.36,2.32,-.49);
+  function add(part,step,key,level,duration,pan){
+    events.push({part,at:step*tick,hz:hz(key),level,duration,pan});
   }
-  for(let bar=0;bar<2;bar++){
-    const start=bar*8,[root,...frets]=chords[bar?b:a];
-    const open=i===23&&bar===1;
-    add('bass',start,root,.59+.32*power,3.39,0);
-    if(power>.45)add('bass',start+(bar?5:4),root+12,.46*power,1.24,0);
-    for(const k of [1,2])add('bow',start+.021*k,frets[k],.26+.39*power,3.84,k===1?-.56:.49);
-    const pattern=bar?[0,2,1,3,0,1,2,1]:[0,1,3,2,1,3,2,3];
-    for(const [j,k] of pattern.entries()){
-      if(open&&j>1||power<.4&&[3,6].includes(j))continue;
-      const level=(j%4===0?.69:j%2?.39:.49)*(.67+.33*power);
-      add('pick',start+j+(j%2?.029:.012),frets[k],level,1.39,k%2?.42:-.43);
+  for(let half=0;half<2;half++){
+    const i=(index*2+half)%bars.length,start=half*16,[a,b,power]=bars[i];
+    const opening=i<4,verse=i>=8&&i<18,ending=i===bars.length-1;
+    for(let j=0;j<16;j++){
+      const pos=i*16+j,key=pitch[line[pos]];
+      if(!key)continue;
+      let end=pos+1;
+      while(line[end]==='-')end++;
+      const hold=(end-pos)*tick,accent=j%4===0?1:j%2===0?.91:.79;
+      // Lean into long arrivals and ease off the last, softer syllable.
+      const velocity=(.56+.42*power)*accent*(line[end]==='.'?.90:1);
+      const at=start+j;
+      // The low F is a distant response, not a second melody. Let the
+      // piano speak alone at first; the cello enters under its longer notes.
+      if(line[pos]==='v'){
+        add('felt',at+.048,key,.42,1.26,-.27);
+        continue;
+      }
+      add('piano',at,key,velocity,hold,-.07);
+      if(!opening&&(i>=12||hold>eighth)){
+        const weight=verse&&i<12?.45:hold<eighth?.54:1;
+        add('cello',at+.058,key-12,velocity*weight,hold,.14);
+      }
+      if((opening&&j%4===0)||hold>=1.35)add('glass',at+.09,key+12,.33*velocity,2.42,.38);
     }
-    if(open)continue;
-    // The downstroke spreads across 32 ms; the return stroke runs backwards.
-    if(power>.64)for(let k=0;k<3;k++){
-      add('pick',start+k*.043,frets[k+1],.39*power,2.03,.56);
-      add('pick',start+5+k*.032,frets[3-k],.24*power,1.16,-.56);
+    for(let beat=0;beat<2;beat++){
+      if(ending&&beat)break;
+      const at=start+beat*8,[root,fifth,low,high,top]=chords[beat?b:a];
+      const whole=a===b;
+      if(!beat||!whole){
+        const time=(whole?16:8)*tick;
+        add('bass',at,root,.48+.44*power,time+.39,0);
+        if(i>=2){
+          add('bow',at,low,.26+.41*power,time+.68,-.56);
+          add('bow',at+.07,high,.24+.38*power,time+.79,.52);
+        }
+      }
+      // Each hand has its own breathing room. The two halves of a sustained
+      // chord form a single ascending and descending left-hand figure.
+      const level=.30+.29*power;
+      if(ending){
+        add('felt',at+.08,root+12,level,4.1,-.33);
+        add('felt',at+.28,high,.31,3.82,-.13);
+        add('glass',at+.56,top+12,.14,3.28,.32);
+        continue;
+      }
+      const hand=whole&&beat?[top,high,low,fifth]:[fifth,root+12,low,high];
+      add('felt',at+.08,hand[0],level,2.08,-.33);
+      // Leave the pickup exposed. On the second crest a wider pair of
+      // piano strings answers it instead of adding percussion.
+      if(opening||(i===17&&beat))continue;
+      if(i>=22&&i<=24){
+        add('felt',at+.17,high,level*.75,1.94,.22);
+        add('felt',at+.25,top,level*.64,1.87,.34);
+      }
+      add('pick',at+2.06,hand[1],level,1.46,.36);
+      add('felt',at+4.03,hand[2],level*.79,1.66,-.24);
+      if(power>.5)add('pick',at+6.07,hand[3],level*.73,1.32,.33);
     }
-    for(const j of (power>.63?[0,3.5,4.5]:[0,4]))add('drums',start+j,34,(j===0?.98:.66)*power,.36,0,'kick');
-    for(const j of [2,6])add('drums',start+j+.02,50,.84*power,.24,-.13,'brush');
-    for(let j=0;j<8;j++)if(power>.62||j%2)add('drums',start+j+.012,96,(j%2?.64:.38)*power,j===7?.23:.11,.36,'hat');
-    if(!bar&&[10,16,18].includes(i))add('drums',start,93,.66,1.86,-.47,'wash');
   }
   return events;
 }
 
-// A sustained electric string with a soft bend and delayed vibrato. The kit
-// underneath it is a pitched membrane and a filtered, seeded noise buffer.
+// Two slightly beating piano strings and a shorter, stretched hammer partial.
+// The damper comes down at note-off, not at a fixed delay: a sixteenth can
+// speak twice in a row without the long notes losing their resonance.
 function voices(ctx){
-  const wave=ctx.createPeriodicWave(new Float32Array(8),new Float32Array([0,1,.44,.24,.13,.08,.049,.031]));
-  const air=ctx.createBuffer(1,2*ctx.sampleRate,ctx.sampleRate),noise=air.getChannelData(0);
-  let seed=115;
-  for(let i=0;i<noise.length;i++){
-    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-    noise[i]=seed/2147483648-1;
-  }
-  return ({part,hz,level,duration,hit},at,out)=>{
-    const end=at+duration,amp=ctx.createGain(),v=amp.gain;
-    amp.connect(out);v.setValueAtTime(0,at);
-    let source;
-    if(part==='lead'){
-      source=ctx.createOscillator();source.setPeriodicWave(wave);source.frequency.value=hz;
-      source.detune.setValueAtTime(-21,at);source.detune.setTargetAtTime(0,at,.037);
-      if(duration>.61){
-        const lfo=ctx.createOscillator(),depth=ctx.createGain();lfo.frequency.value=4.93;
-        depth.gain.setValueAtTime(0,at+.21);depth.gain.linearRampToValueAtTime(9,at+.57);
-        lfo.connect(depth).connect(source.detune);lfo.start(at);lfo.stop(end+.21);
-      }
-      source.connect(amp);
-      v.linearRampToValueAtTime(.112*level,at+.054);
-      v.exponentialRampToValueAtTime(.075*level,end-.065);
-      v.exponentialRampToValueAtTime(.0001,end+.2);
-    }else if(hit==='kick'){
-      source=ctx.createOscillator();source.frequency.setValueAtTime(148,at);
-      source.frequency.exponentialRampToValueAtTime(hz,at+.088);
-      source.connect(amp);
-      v.linearRampToValueAtTime(.21*level,at+.006);
-      v.exponentialRampToValueAtTime(.0001,end);
-    }else{
-      source=ctx.createBufferSource();source.buffer=air;
-      const filter=ctx.createBiquadFilter(),brush=hit==='brush';
-      filter.type=brush?'bandpass':'highpass';filter.Q.value=.61;
-      filter.frequency.value=brush?1540:hit==='wash'?4350:6830;
-      source.connect(filter).connect(amp);
-      v.linearRampToValueAtTime((brush?.15:hit==='hat'?.038:.056)*level,at+.012);
-      v.exponentialRampToValueAtTime(.0001,end);
+  const wave=partials=>ctx.createPeriodicWave(new Float32Array(partials.length+1),new Float32Array([0,...partials]));
+  const piano=wave([1,.49,.19,.078,.039,.021,.012]);
+  const cello=wave([1,.61,.48,.21,.26,.14,.086,.04,.026,.017,.011]);
+  // Wave, frequency ratio, peak, hammer travel time and damping rate.
+  const strings=[[piano,1,.149,.009,1.36],[null,1.0021,.052,.014,1.03],[null,3.005,.039,.005,8]];
+  return ({part,hz,level,duration},at,out)=>{
+    const end=at+duration;
+    function string(timbre,ratio,tail){
+      const source=ctx.createOscillator(),amp=ctx.createGain();
+      if(timbre)source.setPeriodicWave(timbre);
+      source.frequency.value=hz*ratio;
+      source.connect(amp).connect(out);
+      amp.gain.setValueAtTime(0,at);
+      source.start(at);source.stop(end+tail+.01);
+      return [source,amp.gain];
     }
-    v.linearRampToValueAtTime(0,end+.21);source.start(at);source.stop(end+.22);
+    if(part==='piano'){
+      const tail=.27+Math.min(.6,duration*.6);
+      for(const [timbre,ratio,peak,attack,decay] of strings){
+        const [,v]=string(timbre,ratio,tail);
+        const touch=peak*level*(ratio>2?level:1);
+        v.linearRampToValueAtTime(touch,at+attack);
+        v.exponentialRampToValueAtTime(touch*.67,at+.102);
+        v.exponentialRampToValueAtTime(Math.max(.00001,touch*.67*Math.exp(-decay*(duration-.102))),end);
+        v.exponentialRampToValueAtTime(.00001,end+tail);
+        v.linearRampToValueAtTime(0,end+tail+.008);
+      }
+      return;
+    }
+    // The bow follows the breath, an octave under the piano. Bring vibrato
+    // in only after the initial attack, and only if the note has time for it.
+    const [bow,v]=string(cello,1,.19),peak=.132*level;
+    bow.detune.setValueAtTime(-8,at);bow.detune.setTargetAtTime(0,at,.041);
+    if(duration>.52){
+      const lfo=ctx.createOscillator(),depth=ctx.createGain();
+      lfo.frequency.value=4.6+level*.48;
+      depth.gain.setValueAtTime(0,at+.18);depth.gain.linearRampToValueAtTime(7.5,at+.49);
+      lfo.connect(depth).connect(bow.detune);lfo.start(at);lfo.stop(end+.19);
+    }
+    v.linearRampToValueAtTime(peak*.79,at+Math.min(.12,duration*.36));
+    v.linearRampToValueAtTime(peak,at+duration*.58);
+    v.linearRampToValueAtTime(peak*.64,end);
+    v.exponentialRampToValueAtTime(.0001,end+.18);v.linearRampToValueAtTime(0,end+.19);
   };
 }
-export const again={mixes,phrase:eighth*16,length:score.length,notes,voices};
+export const again={mixes,phrase:eighth*16,length:bars.length/2,notes,voices};
