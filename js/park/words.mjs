@@ -1,7 +1,20 @@
 // Names on the map, brass signs, and the field guide share one key.
+import {ports} from './king-route.mjs';
 import {routeWords} from './routes.mjs';
 export const parkWords = {
   ...routeWords,
+  ...Object.fromEntries(ports.flatMap(p=>[['game.port_'+p.id,p.name],['game.do_'+p.id,p.action]])),
+  'game.kingBridge':['国王号 · 驾驶舱','King · Bridge'],'game.boardKing':['登上国王号','Board the King'],
+  'game.kingHint':['沿右边的金色航标登上国王号，也可以在地图里直接登船。','Follow the gold lights on the right or board the King from the map.'],
+  'game.chartHelp':['在星图上选一站，回到舵前启航。亮起的星星记录这次旅程。','Plot a course, then launch from the wheel. Lit stars mark this voyage.'],
+  'game.kingSeat':['坐上驾驶位','Take the helm'],'game.kingStand':['离开驾驶位','Leave the helm'],
+  'game.kingPrev':['上一站','Previous'],'game.kingNext':['下一站','Next stop'],
+  'game.kingLaunch':['启航','Launch'],'game.kingSkip':['直接降落','Land now'],'game.kingAbort':['停止航行','Abort flight'],
+  'game.kingReturn':['回驾驶舱','To the bridge'],'game.kingHome':['回彩虹海','Rainbow Sea'],'game.kingChart':['航线图','Star chart'],
+  'game.kingView':['回到观景点','Viewpoint'],'game.kingTrack':['再飞行 · 启航','Fly Again · Outbound'],
+  'game.kingMusicLabel':['背景音乐《再飞行》· 启航变奏','Background music: Fly Again · Outbound'],
+  'game.kingMusicPlay':['播放《再飞行》· 启航变奏','Play Fly Again · Outbound'],
+  'game.kingMusicPause':['暂停《再飞行》· 启航变奏','Pause Fly Again · Outbound'],
   'game.musicRoom':['09 · 纸带琴房','09 · Piano House'],'game.rainCafe':['雨声咖啡馆','Rain Café'],
   'game.tryKeys':['坐到琴前','Sit at the keys'],'game.byRain':['坐到窗边','Sit by the window'],
   'game.cutRoll':['录纸带','Record'],'game.sealRoll':['收卷','Save strip'],'game.testRoll':['听一遍','Play strip'],
@@ -21,7 +34,7 @@ export const parkWords = {
   'game.prismMusicPlay':['播放《再飞行》· 抒情器乐版','Play Fly Again · Instrumental Ballad'],
   'game.prismMusicPause':['暂停《再飞行》· 抒情器乐版','Pause Fly Again · Instrumental Ballad'],
   'game.jetty':['星盘码头','Compass pier'],'game.grove':['桃树下','Peach blossom island'],
-  'game.isleHelp':['踩着海面的光走到桃树下，再乘风筝飞一圈。秋千上听钢琴弹《再飞行》，飞起来时，听大提琴在低一个八度的地方应和。','Walk to the peach tree and take a ride on the kite. On the swing, listen for the piano in Fly Again. In flight, the cello sings an octave below.'],
+  'game.isleHelp':['右侧金色航标通往国王号，左侧是桃树与秋千。秋千上听钢琴弹《再飞行》，飞起来时，听大提琴在低一个八度的地方应和。','Gold lights lead to the King on the right. The swing is on the left. On the swing, listen for the piano in Fly Again. In flight, the cello sings an octave below.'],
   'game.liftKite':['乘风筝去兜风','Fly with the kite'],'game.landKite':['收线 · 落地','Reel in & land'],
   'game.swing':['坐上秋千','Sit on the swing'],'game.moonward':['放一场流星雨','Call the stars'],
   'game.openWeb':['打开个人网站','Open website'],

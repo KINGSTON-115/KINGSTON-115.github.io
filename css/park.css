@@ -553,6 +553,8 @@ body[data-mode="ending"]::after{content:"";pointer-events:none;position:fixed;in
 @media(max-width:560px){[data-chapter] #hud #wayfinder{top:70px;left:46%}[data-chapter] #hud #studio-note{max-width:84vw;bottom:calc(12vh + 152px)}.photoleaves img{height:96px}#journal article{padding:16px}.itineraries,.photoleaves{gap:0 11px}#postcard:has(#bind-print:not([hidden])) img{max-height:calc(100% - 107px)}}
 @media(max-height:530px) and (orientation:landscape){[data-chapter] #hud #wayfinder{top:15px}#journal>div{max-height:89dvh}#journal nav button{min-height:36px}#journal article{padding:17px 28px}#journal p{margin-block:5px}#journal h2{margin-top:3px}.itineraries button{min-height:60px}}
 /* Nothing to collect at sea. Let the UI fade until the visitor moves again. */
+#pilot{position:fixed;right:var(--safe);bottom:calc(6vh + 156px);min-height:42px;font-size:13px;color:#ffe5ac}
+@media(pointer:coarse),(hover:none){#pilot{bottom:max(10vh,env(safe-area-inset-bottom));padding:0 15px;font-size:12px}}
 [data-rainbow] #here small svg{display:none}
 [data-rainbow] #here b{font:italic 13px var(--song);letter-spacing:.045em;color:#ffda9c}
 @media(max-width:480px){[data-rainbow] #here small{display:none}}

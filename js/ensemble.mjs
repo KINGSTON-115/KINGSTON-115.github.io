@@ -17,7 +17,7 @@ function room(context) {
   return ir;
 }
 
-export function ensemble(context, guest) {
+export function ensemble(context, ...guests) {
   function gain(value, destination) {
     const node = context.createGain();
     node.gain.value = value;
@@ -44,7 +44,7 @@ export function ensemble(context, guest) {
   reflection.delayTime.value = eighth * 2;
   velvet.connect(reflection).connect(gain(.115,output));
 
-  let parts, visiting=false, soloist;
+  let parts, visiting, soloist;
   const wave = harmonics => context.createPeriodicWave(new Float32Array(harmonics.length+1),new Float32Array([0,...harmonics]));
   const piano = wave([1,.34,.107,.042,.02]);
   const string = wave([1,.45,.18,.08,.04,.025]);
@@ -122,7 +122,7 @@ export function ensemble(context, guest) {
         tone(null,4.08,.008,.009,.46);
         break;
       default:
-        soloist ??= guest.voices(context);
+        soloist ??= visiting.voices(context);
         soloist(note,when,pan);
     }
   }
@@ -130,19 +130,19 @@ export function ensemble(context, guest) {
   let bar=0;
   return {
     output: output.gain,
-    get phrase(){ return visiting ? guest.phrase : undefined; },
+    get phrase(){ return visiting?.phrase; },
     spectrum() {
       meter.getByteFrequencyData(bins);
       return edges.slice(1).map((end,i)=>Math.max(...bins.subarray(edges[i],end))/255);
     },
     arrange(name, time=context.currentTime) {
       if (name===scene) return;
-      const mix=guest?.mixes[name], changed=visiting!==!!mix;
+      const score=guests.find(g=>g.mixes[name]), mix=score?.mixes[name], changed=visiting!==score;
       // Retire the previous bank, including notes queued ahead of the playhead.
       // A fast round trip through the frame must not wake them up again.
       if(changed||!parts){
         if(parts)for(const node of Object.values(parts))node.gain.setTargetAtTime(0,time,.095);
-        parts={};bar=0;visiting=!!mix;
+        parts={};bar=0;visiting=score;soloist=undefined;
       }
       for (const [part,value] of Object.entries(mix ?? scenes[name])) {
         parts[part] ??= gain(0,dry);
@@ -153,7 +153,7 @@ export function ensemble(context, guest) {
       return changed;
     },
     playPhrase(index, time) {
-      const line=visiting?guest.notes(bar++):scene==='cafe'?cafeNotes(bar++):notes(index);
+      const line=visiting?visiting.notes(bar++):scene==='cafe'?cafeNotes(bar++):notes(index);
       for (const note of line) play(note,time);
     },
     lift(index,time) {

@@ -1,3 +1,4 @@
+import {ports,orbit,mooring} from './king-route.mjs';
 import {houses,rainCafe,musicRoom} from './paper-song.mjs';
 import {byFrame,frame,grove,strand} from './promise.mjs';
 import { onFilm,coastRoll } from '../exhibition.mjs';
@@ -20,7 +21,7 @@ const tau=Math.PI*2,roomScale=5.28,planScale=.76,planX=-10;
 const markers=[...projects,plaza,wheel,entrance,gallery,lakeside,studio,...houses];
 const symbols=new Map([[rainCafe,'☕'],[musicRoom,'♪'],[studio,'XI'],[plaza,'∞'],[wheel,'◎'],[entrance,'↓'],[gallery,'▥'],[lakeside,'☼']]);
 export const name=site=>t(site.index==null?'game.'+site.id:'photograph.'+site.id);
-export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives,story,returnAfternoon,replayCat,voyage,beginVoyage,leaveBay,study,visitStudio,walkTo,takeChair,upstairs,chapter,harbor,nightTrain,returnToPrint,moveAshore,changePrint}) {
+export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives,story,returnAfternoon,replayCat,voyage,beginVoyage,leaveBay,study,visitStudio,walkTo,takeChair,upstairs,chapter,harbor,nightTrain,returnToPrint,moveAshore,boardKing,sea,changePrint}) {
   const canvas=$('#plan'),mini=$('#compass canvas');
   const positions=markers.map(s=>s===gallery?{x:0,z:-34}:s);
   const show=(el,large)=>{
@@ -38,10 +39,21 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
     }
     const id=player.realm;
     const film=onFilm(id),climbing=id==='fuji',factor=id==='rainbow'?1.055:chapter()?1:harbor()?1.16:study()?roomScale:voyage()?chartScale:story()?2:film?1.2:climbing?mapScale:id==='arles'?1.05:.45,offset=climbing?36:film?-6:0;
-    if(id==='rainbow'){
+    if(id==='rainbow'&&sea().ship){
+      const s=sea();
+      for(const radius of [11,28,36])ring(0,0,radius,null,'#95724e');
+      c.textAlign='center';c.textBaseline='middle';
+      for(const [i,port] of ports.entries()){
+        const [x,z]=orbit(i,28),current=s.ship.course===port.id;
+        if(current){c.strokeStyle='#ffe098';line({x,z},{x:0,z:0});ring(x,z,7,null,'#ffefaa');}
+        ring(x,z,large?5.4:3.6,s.log?.has(port.id)?port.ink:'#183249',port.ink,.86);
+        if(large){c.fillStyle=s.log?.has(port.id)?'#11212c':'#ffecad';c.font='bold 5px sans-serif';c.fillText(i+1,x,z);}
+      }
+      ring(0,0,4,'#ffc654','#fff4be');return;
+    }else if(id==='rainbow'){
       for(let j=0;j<7;j++)ring(0,0,39-j*1.37,null,['#f55a62','#f4884e','#fcd36d','#8ee4b3','#83d0ff','#8094ef','#cc99df'][j],1.3);
       ring(0,2.6*factor,5.35*factor,'#a35842','#ffcb84');ring(-13*factor,-8*factor,6,'#398e87','#ffb1b3');
-      ring(-14.5*factor,-9.2*factor,3,'#ff9bb7');ring(7.25*factor,-15*factor,3.21,'#ffae49','#fff1ab');
+      ring(-14.5*factor,-9.2*factor,3,'#ff9bb7');ring(mooring.x*factor,mooring.z*factor,3.21,'#ffae49','#fff1ab');
       for(let i=1;i<9;i++)ring(-3-i*.61,-1-i*.42,.46,'#fff7b3');
     }else if(chapter()){
       const a=chapter();let previous;
@@ -152,7 +164,14 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
   };
   canvas.onclick=e=>{
     const b=canvas.getBoundingClientRect();let x=(e.clientX-b.left)*90/b.width-45,z=(e.clientY-b.top)*90/b.height-45;
-    if(player.realm==='rainbow'){moveAshore(Math.hypot(x+13,z+8)<9?grove:strand);return;}
+    if(player.realm==='rainbow'){
+      if(sea().ship){
+        const i=ports.findIndex((v,j)=>{const [a,b]=orbit(j,28);return Math.hypot(a-x,b-z)<9;});
+        if(i>=0)boardKing(ports[i].id);
+      }else if(Math.hypot(x-mooring.x,z-mooring.z)<8)boardKing();
+      else moveAshore(Math.hypot(x+13,z+8)<9?grove:strand);
+      return;
+    }
     if(study()){
       if(study().up){
         if(Math.abs(x)<13&&Math.abs(z-25)<6)enter('cabinet');
@@ -179,8 +198,17 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
     const id=player.realm;
     const film=onFilm(id);
     if(id==='rainbow'){
-      window.siteI18n.setText($('.map-copy h2'),'game.rainbow');window.siteI18n.setText($('.map-copy p'),'game.isleHelp');canvas.style.cursor='pointer';
-      for(const [key,cb] of [['jetty',()=>moveAshore(strand)],['grove',()=>moveAshore(grove)],['returnPrint',returnToPrint]]){
+      const s=sea();
+      window.siteI18n.setText($('.map-copy h2'),s.ship?'game.kingChart':'game.rainbow');
+      window.siteI18n.setText($('.map-copy p'),s.ship?'game.chartHelp':'game.isleHelp');canvas.style.cursor='pointer';
+      if(s.ship)for(const [i,{id}] of ports.entries()){
+        const btn=document.createElement('button'),lit=s.log?.has(id);
+        btn.classList.toggle('found',!!lit);btn.textContent=`${i+1}　${t('game.port_'+id)} ${lit?'✦':'↗'}`;
+        btn.onclick=()=>boardKing(id);list.append(btn);
+      }
+      const home=s.ship?[['kingHome',()=>moveAshore(strand)]]:
+        [['boardKing',()=>boardKing()],['jetty',()=>moveAshore(strand)],['grove',()=>moveAshore(grove)]];
+      for(const [key,cb] of [...home,['returnPrint',returnToPrint]]){
         const btn=document.createElement('button');btn.textContent=t('game.'+key)+' ↗';btn.onclick=cb;list.append(btn);
       }
       return;

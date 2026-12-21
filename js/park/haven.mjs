@@ -1,7 +1,10 @@
 import * as T from 'three';
 import {mesh,group,lights,vec,random} from './art.mjs';
 import {prismSea} from './prism-sea.mjs';
-import {landing,king} from './strands.mjs';
+import {landing} from './strands.mjs';
+import {king} from './king.mjs';
+import {bridge} from './bridge.mjs';
+import {landscapeAt} from './ports.mjs';
 import {kitePoint,flightLength,deckLevel,starsOverhead,swing} from './promise.mjs';
 
 // A thread from the first journey. When it lifts the visitor, leave the star
@@ -57,7 +60,7 @@ function fallingStars(scene){
     pos.needsUpdate=true;
   };
 }
-export function haven(scene){
+export function haven(scene,release){
   const manager=new T.LoadingManager(),loader=new T.TextureLoader(manager);
   let ready=false;manager.onLoad=()=>{ready=true;};
   const sky=loader.load('assets/prism-firmament.webp');
@@ -66,10 +69,33 @@ export function haven(scene){
   const sun=new T.DirectionalLight(0xffdeb1,2.12);sun.position.set(-4,8,4);scene.add(sun);
   const rim=new T.DirectionalLight(0xff9758,2.71);rim.position.set(2,4,-7);scene.add(rim);
   const water=prismSea(scene,sky),petals=landing(scene),ship=king(scene),kite=swallow(scene),stars=fallingStars(scene);
-  let wasFlying=false;
+  const shore=new T.Group(),haze=scene.fog;
+  shore.add(...scene.children.slice());scene.add(shore);
+  // Keep the same Scene for the postcard camera and the mirror. Only one of
+  // the seven sets (or the bridge) can own GPU resources at any given time.
+  let wasFlying=false,stage,place,update;
+  function change({ship,log}){
+    const next=ship?.land?ship.course:ship?'bridge':undefined;
+    if(next===place)return;
+    if(stage){scene.remove(stage);release(stage);stage=update=null;}
+    place=next;shore.visible=!next;scene.fog=haze;
+    if(next){
+      stage=group(scene);scene.fog=null;
+      update=ship.land?landscapeAt(scene,stage,ship):bridge(stage,log);
+    }
+  }
   const draw=(renderer,cam,p,state,time,dt,bob,reduced)=>{
     const sea=state.rainbow,age=time-sea.since,t=reduced?0:age,flight=sea.flight;
     const portrait=1-T.MathUtils.smoothstep(cam.aspect,.5,1.18);
+    change(sea);
+    if(sea.ship){
+      wasFlying=false;
+      const zoom=Math.tan(cam.fov*Math.PI/360)/(.622+portrait*.59);
+      if(cam.zoom!==zoom){cam.zoom=zoom;cam.updateProjectionMatrix();}
+      cam.position.set(p.x,(sea.ship.seat?1.873:sea.ship.land?1.63:1.76)+state.stride.y+bob,p.z);
+      cam.rotation.set(p.pitch,-p.angle,0,'YXZ');
+      update(sea.ship,time,reduced);renderer.render(scene,cam);return true;
+    }
     if(wasFlying&&!flight)starsOverhead(sea,p,time);
     wasFlying=!!flight;
     const arc=reduced?0:Math.sin(t*1.162)*.068;

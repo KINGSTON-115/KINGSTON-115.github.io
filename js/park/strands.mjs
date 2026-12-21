@@ -2,70 +2,7 @@ import {swing} from './promise.mjs';
 import * as T from 'three';
 import {group,lights,mesh,vec,tau,workshop,random,paint,basic} from './art.mjs';
 
-const gold='#ffb331',ochre='#bb6424',red='#de2544',navy='#28223b',cream='#ffebba';
-// Copper rivets, berry-coloured windows, horns, two outboard engines and the
-// small star slung underneath the ship, from the print over the notebooks.
-export function king(scene){
-  const ship=group(scene),b=workshop(ship),cabin=group(ship);
-  function shell(parent,color,x,y,z,w,h,d,rot=0){
-    const m=mesh(parent,new T.SphereGeometry(1,36,22),new T.MeshPhongMaterial({color,shininess:52,specular:0xffce89}),x,y,z);
-    m.scale.set(w,h,d);m.rotation.z=rot;return m;
-  }
-  shell(cabin,gold,0,0,0,1.5,1.26,1.43);shell(cabin,navy,0,-.14,0,1.536,.52,1.474);
-  shell(cabin,gold,0,.197,0,1.53,.997,1.45);shell(cabin,'#df7d31',0,-.58,0,1.36,.65,1.26);
-  shell(cabin,navy,0,-.628,0,1.33,.57,1.24);
-  for(const s of [-1,1]){
-    const pane=group(cabin,s*.84,.64,.852,s*.574);
-    shell(pane,navy,0,0,0,.415,.537,.107,s*.41);
-    shell(pane,cream,0,0,.017,.386,.506,.12,s*.41);
-    shell(pane,red,0,0,.052,.337,.451,.135,s*.41);
-    shell(pane,'#ff8491',-.11,.21,.16,.079,.137,.015,-.55);
-    const x=1.765*s;
-    b.rod(navy,.17,[s,0,0],[x,.096,0]);
-    b.add('circle',navy,x,-.12,0,.455,.42,.455);
-    b.add('circle',ochre,x,-.29,0,.416,.125,.416);
-    b.add('circle','!#fff6dc',x,-.366,0,.347,.038,.347);
-    b.add('circle',cream,x,.051,0,.632,.092,.632);
-    shell(ship,red,x,.147,0,.637,.218,.637);shell(ship,gold,x,.214,0,.527,.157,.527);
-    for(let j=0;j<14;j++){
-      const a=j*tau/14;
-      b.add('box',gold,x+.458*Math.cos(a),-.12,.458*Math.sin(a),.038,.293,.028,-a);
-      b.add('orb',navy,x+.611*Math.cos(a),.132,.611*Math.sin(a),.036,.036,.036);
-    }
-    b.bulb(x,-.41,0,.22,2.61,'#ff9c47');b.rod(navy,.023,[s*.55,.939,0],[s*.84,1.56,0]);
-    b.add('cone','#b8af42',s*.914,1.609,0,.176,.286,.176,0,0,s*1.91);
-    b.add('post',navy,s*1.03,1.644,0,.142,.043,.142,0,0,s*1.91);
-    for(let j=0;j<4;j++)b.rod(ochre,.044,[s*(1.13-.212*j),-.77-.172*j,.61],[s*(.94-.212*j),-.936-.173*j,.61]);
-    b.bulb(s*.822,-.371,1.12,.04,.5,'#4affff');
-  }
-  for(let j=0;j<14;j++){
-    const a=j*tau/14;b.add('orb',ochre,1.23*Math.sin(a),-.867,1.06*Math.cos(a),.194,.105,.11,-a);
-  }
-  shell(cabin,navy,0,.209,1.374,.35,.361,.124);shell(cabin,'#a2947f',0,.22,1.41,.296,.343,.136);
-  shell(cabin,'#ffdc96',0,.22,1.526,.149,.144,.035);shell(cabin,navy,0,.22,1.548,.101,.105,.035);
-  shell(ship,red,0,1.15,0,.245,.141,.245);
-  for(let j=-1;j<2;j++){
-    b.rod(gold,.024,[j*.081,1.164,0],[j*.149,1.431-.079*Math.abs(j),0]);b.bulb(j*.149,1.431-.079*Math.abs(j),0,.043,.291);
-  }
-  b.rod(ochre,.064,[0,-.927,0],[0,-1.598,0]);shell(ship,gold,0,-1.61,0,.322,.316,.322);
-  const star=new T.Shape();
-  for(let i=0;i<10;i++){const a=i*tau/10,r=i%2?.159:.31;star[i?'lineTo':'moveTo'](r*Math.sin(a),r*Math.cos(a));}
-  mesh(ship,new T.ExtrudeGeometry(star,{depth:.021,bevelSize:.014,bevelThickness:.012,bevelSegments:1}),new T.MeshBasicMaterial({color:'#fff4b0'}),0,-1.617,.292);
-  b.finish();
-  const jets=[-1,1].map(side=>{
-    const base=group(ship,side*1.765,-.365,0),shape=new T.CylinderGeometry(.33,.091,3.62,16,28,true);
-    const flame=mesh(base,shape,new T.ShaderMaterial({blending:T.AdditiveBlending,side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{time:{value:0}},
-      vertexShader:`varying vec2 v;void main(){v=uv;vec3 p=position;p.z-=pow(1.-uv.y,2.)*3.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-      fragmentShader:`uniform float time;varying vec2 v;void main(){gl_FragColor=vec4(mix(vec3(.83,.26,.13),vec3(1.,.89,.61),v.y),v.y*(.61+.12*sin(v.x*80.+v.y*20.+time*6.)));}`
-    }),0,-1.81,0);return flame.material.uniforms.time;
-  });
-  return t=>{
-    ship.position.set(7.25+1.29*Math.sin(t*.11),5.47+.424*Math.sin(t*.71),-15+1.68*Math.sin(t*.137));
-    ship.rotation.set(.046*Math.sin(t*.6),-.36+.23*Math.sin(t*.4),.104*Math.sin(t*.63));
-    ship.scale.setScalar(1.24);for(const u of jets)u.value=t;
-  };
-}
-
+const gold='#ffb331',ochre='#bb6424',navy='#28223b';
 function flowers(){
   return paint(256,256,c=>{
     const rng=random(64616);
@@ -173,12 +110,12 @@ function shoreGarden(b,rng){
       }else if(i%21===0)b.bulb(x,h+.21,z,.021,.668);
     }
     for(let i=0;i<4;i++){
-      const a=.632+i*.628,x=side*5.12*Math.sin(a),z=2.6-5.12*Math.cos(a);
+      const a=.863+i*.564,x=side*5.12*Math.sin(a),z=2.6-5.12*Math.cos(a);
       b.add('post','#1e3646',x,.847,z,.088,1.23,.088);b.add('post',gold,x,1.44,z,.105,.055,.105);
       b.add('post','!#fff4c8',x,1.65,z,.132,.388,.132);b.bulb(x,1.65,z,.063,1.909,'#ffc66f');
       for(let j=0;j<5;j++)b.add('post',navy,x+.135*Math.cos(j*tau/5),1.65,z+.135*Math.sin(j*tau/5),.014,.411,.014);
       b.add('cone',navy,x,1.932,z,.237,.236,.237);b.add('orb',gold,x,2.064,z,.041,.086,.041);
-      if(i)tie(b,x,1.39,z,side*5.12*Math.sin(a-.628),1.39,2.6-5.12*Math.cos(a-.628),.385,16);
+      if(i)tie(b,x,1.39,z,side*5.12*Math.sin(a-.564),1.39,2.6-5.12*Math.cos(a-.564),.385,16);
     }
   }
   for(let i=0;i<260;i++){

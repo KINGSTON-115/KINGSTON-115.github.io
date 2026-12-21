@@ -1,3 +1,4 @@
+import {seaPrint,validSeaPrint} from './king-route.mjs';
 import {chapterNames,startChapter,routes} from './routes.mjs';
 import {regions} from './regions.mjs';
 import {coastRoll} from '../exhibition.mjs';
@@ -24,7 +25,7 @@ export function bookmark(id,p,state){
     bearings:state.voyage?.line.map(({x,z,boat})=>[+x.toFixed(2),+z.toFixed(2),boat]),
     air:!!p.air,sailing:!!p.sailing,lateral:p.sailing?p.lateral:undefined,heading:p.sailing?p.heading:undefined,elapsed:lake?state.seated.elapsed:undefined,
     windowSeat:id==='park'&&byMusic(state.seated)?{phase:state.seated.phase,angle:state.seated.angle,pitch:state.seated.pitch}:undefined,
-    rainbow:state.rainbow?{rest:!!state.rainbow.rest}:undefined,
+    rainbow:state.rainbow?seaPrint(state.rainbow):undefined,
     studio:room?{fire:room.fire,weather:room.weather,up:room.up,eye:room.eye,seat:!!seat,cat:seat?.call!=null,desk:room.focus?.key,
       door:room.door?.open||undefined,dim:room.dim||undefined,bedFire:room.bedFire===false?false:undefined,covered:seat?.quilt?.covered}:undefined,
     chapter:a?{done:a.done,order:a.order,mask:a.mask,choice:a.choice,extra:a.extra,air:a.air,alt:a.alt,age:a.age,lift:a.lift,phase:a.phase,clock:a.clock,charge:a.charge,score:a.score}:undefined,
@@ -38,7 +39,7 @@ export function validateEntry(q){
   if(['flight','voyage'].includes(q.id)&&!Number.isFinite(q.y))return false;
   if(q.windowSeat!==undefined&&(q.id!=='park'||!byMusic(q.windowSeat)||houseAt(q.pose.x,q.pose.z)?.id!==q.windowSeat.phase||
     ![q.windowSeat.angle,q.windowSeat.pitch].every(Number.isFinite)))return false;
-  if(q.id==='rainbow'&&(typeof q.rainbow?.rest!=='boolean'||Math.hypot(q.pose.x,q.pose.z)>37))return false;
+  if(q.id==='rainbow'&&!validSeaPrint(q.rainbow,q.pose))return false;
   if(q.id==='voyage'){
     if(!Number.isInteger(q.progress)||q.progress<0||q.progress>7)return false;
     if(!Array.isArray(q.readings)||q.readings.length!==Math.max(0,q.progress-4)||!q.readings.every(s=>/^\d+\.\d{2}$/.test(s?.ph)&&/^\d+\.\d$/.test(s?.ntu)))return false;
@@ -128,7 +129,8 @@ export function writeBook(root,book,t,actions,album=false){
     }
   }
 }
-export const placeName=(q,t)=>q.id==='flight'?t('game.aerial'):q.id.startsWith('lens-')?t('photograph.'+coastRoll.find(r=>r.id===q.id).stem):t('game.'+(q.studio?.up?'loft':q.id==='studio'&&inBedroom(q.pose)?'bedroom':q.id==='park'?q.windowSeat?.phase??'name':q.id));
+export const placeName=(q,t)=>q.id==='rainbow'&&q.rainbow?.course?t(q.rainbow.land?'game.port_'+q.rainbow.course:'game.kingBridge'):
+  q.id==='flight'?t('game.aerial'):q.id.startsWith('lens-')?t('photograph.'+coastRoll.find(r=>r.id===q.id).stem):t('game.'+(q.studio?.up?'loft':q.id==='studio'&&inBedroom(q.pose)?'bedroom':q.id==='park'?q.windowSeat?.phase??'name':q.id));
 export const caption=q=>new Date(q.date).toLocaleDateString()+'   /   № '+q.serial;
 export async function printBook(book,t){
   const photos=book.photos,c=document.createElement('canvas');c.width=1840;c.height=286+Math.ceil(photos.length/2)*606;

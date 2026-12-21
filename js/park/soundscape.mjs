@@ -1,6 +1,7 @@
 import {byMusic,frequencies} from './paper-song.mjs';
 import {eighth} from '../tides.mjs';
 import {poolNote,performing,ringKeys} from './water-clock.mjs';
+import {crossing,ports} from './king-route.mjs';
 import {starNotes,starBeat} from './again.mjs';
 import {weatherAt,inBedroom} from './evening.mjs';
 import {aboard} from './tideway.mjs';
@@ -105,7 +106,7 @@ function instruments(ctx){
 }
 export function soundscape(){
   let ctx,fx,last=-1,phase,stepAt=0,bellAt=0,failed=false,muted=false;
-  let stars,starAt,soaring,arpeggio,recital,downbeat;
+  let stars,starAt,soaring,arpeggio,recital,downbeat,course,landed,effect;
   let foldAt,slideAt,signalAt,sparkAt=0,lensAt,chimeAt,petAt,lastCall,reply,birdAt=0,paw,kick,heard,whale,clicked,blossom,chord,rail;
   return (state,p,mode,stride,t)=>{
     if(failed)return;
@@ -143,7 +144,7 @@ export function soundscape(){
       const set=(param,v)=>param?.setTargetAtTime(v,now,.14);
       const gust=.82+.17*Math.sin(now*.67)+.1*Math.sin(now*1.02);
       const v=state.voyage;
-      if(playing&&state.rainbow){
+      if(playing&&state.rainbow&&!state.rainbow.ship){
         const {shower,flight}=state.rainbow;
         // Land each light on the instrument clock, not on a variable GPU frame.
         if(stars!==shower){stars=shower;starAt=state.music.nextPulse();}
@@ -225,7 +226,7 @@ export function soundscape(){
       if(park&&outside&&state.sky.hour>5&&state.sky.hour<11&&now>birdAt&&state.sky.rain<.1){
         fx.warble(.68*Math.cos(now*.4));birdAt=now+5+Math.random()*6;
       }
-      const pier=!!onFilm(p.realm)||['rainbow','rouge','squall','survey','shower','dawnSail'].includes(p.realm);
+      const pier=!!onFilm(p.realm)||p.realm==='rainbow'&&!state.rainbow?.ship||['rouge','squall','survey','shower','dawnSail'].includes(p.realm);
       if(playing&&state.chapter&&state.chapter.flash>=0&&signalAt!==state.chapter.flash){
         signalAt=state.chapter.flash;fx.bell([392,493.88,587.33,783.99][state.chapter.done],.16);
       }
@@ -257,6 +258,19 @@ export function soundscape(){
       if(playing&&v){
         speed=Math.abs(v.speed);hum=(v.count<4?.017:.009)+speed*.002;
       }
+      const king=state.rainbow?.ship;
+      if(playing&&king){
+        const i=ports.findIndex(v=>v.id===king.course);
+        if(course!==king.course||landed!==king.land||effect!==king.effect){
+          const hz=starNotes[i];fx.bell(hz*.5,-.21);
+          if(king.land)fx.bell(hz,.21,now+.185);
+        }
+        if(!king.land){
+          const thrust=Math.sin(Math.PI*(king.elapsed??0)/crossing)**2;
+          speed=thrust*6.2;hum=.009+.025*thrust;
+        }
+      }
+      course=king?.course;landed=king?.land;effect=king?.effect;
       set(fx.motor.pan,pan);
       set(fx.motor.gain,drive ? .059 : playing&&(state.drone||p.realm==='delivery'||state.chapter?.air) ? .021 : hum);
       set(fx.engine.frequency,drive?57+4*state.contest.speed:v?.count<4?144+speed*5:hum?85+speed*15:149);

@@ -87,6 +87,7 @@ export function parkPage(){return `<!DOCTYPE html>
       <button id="cross-lake" class="glass" type="button"><kbd>C</kbd>${text('toCafe')}</button>
     </div>
     <button id="organ" class="glass" hidden><kbd>R</kbd>${text('playWater')}</button>
+    <button id="pilot" class="glass" hidden><kbd>Space</kbd>${text('kingSeat')}</button>
     <button id="armchair" class="glass" hidden><kbd>R</kbd>${text('armchair')}</button>
     <button id="calling-card" class="glass" hidden><kbd>C</kbd>${text('business')}</button>
     <p id="studio-note" hidden></p>
