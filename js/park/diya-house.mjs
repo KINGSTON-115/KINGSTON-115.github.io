@@ -2,7 +2,8 @@ import * as T from 'three';
 import {mesh,group,basic,print,paint,workshop,lights,random,tau} from './art.mjs';
 import {nightInstrument} from './ice-optics.mjs';
 import {oval,hoop} from './king.mjs';
-import {prints,threshold,windowIndex} from './uranus.mjs';
+import {auroraPassage} from './aurora-passage.mjs';
+import {prints,threshold,windowIndex,aloft} from './uranus.mjs';
 
 const flat=tau/4,wood='#632f26',walnut='#381e29',ink='#14233e',blue='#204469',brass='#c38243',gold='#efb45c',
   honey='!#ffe392',milk='!#fff2cf',snow='#d5edff',plum='#8b3140';
@@ -440,16 +441,27 @@ function orrery(g,b,rng){
 export function diyaHouse(scene,stage){
   const g=group(stage),instrument=nightInstrument(stage,g);
   const rng=random(304198),b=workshop(g);
-  scene.fog=new T.FogExp2('#7c9ccf',.0176);
+  const homeFog=new T.FogExp2('#7c9ccf',.0176),air=new T.FogExp2('#777db1',.013);
+  scene.fog=homeFog;
+  let voyage;
   g.add(new T.HemisphereLight('#d5e5ff','#ab819b',1.47));
   const key=new T.DirectionalLight('#b6dcff',1.41);key.position.set(-4,9,6);g.add(key);
   const warm=point(g,'#ffb165',0,3.64,0,39,10);
   point(g,'#ffa856',-4.13,2.39,.77,12,5.4);point(g,'#83d4ff',0,3.36,-5,23,8);
-  const night=sky(g,b,rng),gate=causeway(g,b);
+  const outside=group(g),city=workshop(outside),night=sky(outside,city,rng),gate=causeway(g,b);
+  city.finish();
   drum(g,b,rng);parquet(g,b,rng);keepsakes(g,b,rng);furniture(g,b,rng);
   const mobile=orrery(g,b,rng);b.finish();
   return (ship,time,reduced,renderer,cam,p)=>{
+    const flying=aloft(ship);
+    outside.visible=!flying;scene.fog=flying?air:homeFog;
+    if(voyage)voyage.visible=flying;
     instrument(ship,p,time,reduced,cam.aspect);if(!g.visible)return;
+    if(flying){
+      if(!voyage){voyage=group(stage);voyage.draw=auroraPassage(voyage);}
+      gate(-5,0);mobile(0,0);
+      voyage.draw(ship,p,time,reduced,cam);return;
+    }
     const t=reduced?0:time,age=ship.effect==null?-1:reduced?3:time-ship.effect;
     const lit=age<0?0:T.MathUtils.smoothstep(age,0,1.4)*(1-T.MathUtils.smoothstep(age,6,11));
     night(t,age,reduced);gate(p.z,t);mobile(t,lit);

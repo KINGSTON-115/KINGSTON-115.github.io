@@ -13,9 +13,14 @@ export const prints=[
 ];
 export const windowIndex=prints.length;
 export const scopeIndex=windowIndex+1,tableIndex=windowIndex+2;
+export const sailIndex=tableIndex+1;
+export const aloft=s=>atHome(s)&&s.memory===sailIndex;
 export const inGlass=s=>atHome(s)&&s.memory===scopeIndex;
 const eyepiece={x:3.02,z:-.81,angle:0,pitch:0};
-export const viewing=i=>i===scopeIndex?{...eyepiece}:i===tableIndex?{x:0,z:.94,angle:0,pitch:.181}:i===windowIndex?{x:0,z:-4.89,angle:0,pitch:.296}:
+// A real seat by the window remains the anchor for every aerial photograph.
+// Only the rail camera moves; landing can never strand a walker over the fjord.
+const berth={x:0,z:-4.89,angle:0,pitch:0};
+export const viewing=i=>i===sailIndex?{...berth}:i===scopeIndex?{...eyepiece}:i===tableIndex?{x:0,z:.94,angle:0,pitch:.181}:i===windowIndex?{x:0,z:-4.89,angle:0,pitch:.296}:
   {x:prints[i].x,z:-.642,angle:0,pitch:Math.atan2(prints[i].h/2-.386,1.306)};
 export function walkHome(x,z){
   const a=Math.abs(x);
@@ -28,27 +33,85 @@ export function walkHome(x,z){
   if(x>3.78&&Math.abs(z)<1.53)return false; // reading nook
   return z> -5.1||a>1.63;
 }
+export const vistas=[12,30,53,76],nightLength=vistas.at(-1);
+const nextVista=s=>vistas.find(v=>v>s.arc)??0;
+const priorVista=s=>vistas.findLast(v=>v<s.arc)??nightLength;
+export const nightTitle=s=>s.arc<23?'lanternReach':s.arc<43?'brassPass':s.arc<64?'starShoal':'quietPole';
+export function castStarSail(s,p,reduced){
+  delete s.arriving;delete s.slew;delete s.signal;delete s.fold;delete s.unfurled;
+  s.memory=sailIndex;s.arc=reduced?vistas[0]:0;s.moored=false;s.lamps??=0;
+  Object.assign(p,berth);return 'move';
+}
+export function driftSail(s,p,dt,reduced,dx,dy){
+  p.angle+=dx*dt*1.22;p.pitch=Math.max(-1.28,Math.min(1.31,p.pitch+dy*dt));
+  const before=s.arc;
+  if(!s.moored&&!reduced)s.arc=Math.min(nightLength,s.arc+dt);
+  if(s.arc===nightLength){
+    const k=s.unfurled?1:0;
+    s.fold=reduced?k:Math.max(0,Math.min(1,(s.fold??0)+(k?dt/2.9:-dt/1.63)));
+  }
+  return before<nightLength&&s.arc===nightLength;
+}
+function nightKey(s,p,key,time,reduced){
+  if(key==='R'){
+    if(s.signal==null||time-s.signal>1.2){s.signal=time;return 'bell';}
+    return;
+  }
+  if(key==='G'||key==='E'&&reduced&&s.arc<nightLength){
+    s.arc=reduced&&key==='G'?priorVista(s):nextVista(s);
+    delete s.signal;delete s.fold;delete s.unfurled;
+    if(!s.arc)s.moored=false;
+    Object.assign(p,berth);return 'move';
+  }
+  if(key==='E'&&s.arc<nightLength){s.moored=!s.moored;return 'hold';}
+  if(key==='E'){
+    s.unfurled=!s.unfurled;
+    if(reduced)s.fold=Number(s.unfurled);
+    if(s.unfurled){
+      s.signal=time;
+      // Only an explicit invitation to see the constellation may reframe a
+      // turned head. Use the normal dissolve, never pull against a live drag.
+      if(Math.cos(p.angle)<.946||Math.abs(p.pitch)>.19){Object.assign(p,berth);return 'move';}
+    }
+    return 'fold';
+  }
+  if(key==='Q'){
+    delete s.arc;delete s.moored;delete s.signal;delete s.fold;delete s.unfurled;
+    s.memory=s.lamps?tableIndex:windowIndex;s.returned=time;
+    Object.assign(p,viewing(s.memory));return 'move';
+  }
+}
 export function validMemory(q,p){
+  if(q.unfurled!==undefined&&(q.unfurled!==true||q.arc!==nightLength))return false;
+  if(aloft(q)){
+    if(!Number.isFinite(q.arc)||q.arc<0||q.arc>nightLength||q.lamps===undefined||p.pitch< -1.28||p.pitch>1.31)return false;
+  }else if(q.arc!==undefined)return false;
   if(q.lamps!==undefined&&(!atHome(q)||!validLights(q.lamps)))return false;
   if(q.memory===undefined)return true;
   if(q.memory===scopeIndex&&(!withinSky(p)||q.lamps===undefined))return false;
   if(q.memory===tableIndex&&!q.lamps)return false;
-  if(!atHome(q)||!Number.isInteger(q.memory)||q.memory<0||q.memory>tableIndex)return false;
+  if(!atHome(q)||!Number.isInteger(q.memory)||q.memory<0||q.memory>sailIndex)return false;
   const v=viewing(q.memory);return v.x===p.x&&v.z===p.z;
 }
-export function homeActions(s,p){
+export function homeActions(s,p,reduced=false){
+  if(aloft(s)){
+    const back=s.lamps?'toDesk':'sitDiya',end=s.arc===nightLength;
+    return {use:end?s.unfurled?'hideSail':'lightSail':reduced?'nextVista':s.moored?'nightResume':'nightPause',
+      shortcut:reduced?'priorVista':end?'nightAgain':'nextVista',reset:'sailBell',back};
+  }
+  const launch=s.lamps===fullSail;
   if(inGlass(s)){
     const done=s.lamps===fullSail,{focus,ready}=aimFor(s,p);
     return {use:done?'carrySail':ready?'catchStar':'aimStar',focus,shortcut:done?'retraceSky':'skyCentre',
       reset:s.lamps&&!done?'toDesk':'studyDoor',back:'leaveGlass'};
   }
-  if(s.memory===tableIndex)return {use:'diyaAlbum',shortcut:'lookGlass',reset:'studyDoor',back:'stand'};
+  if(s.memory===tableIndex)return {use:'diyaAlbum',shortcut:'lookGlass',reset:launch?'castSail':'studyDoor',back:'stand'};
   const window=s.memory===windowIndex,reading=s.memory!=null&&!window,outside=p.z>threshold;
   const byGlass=Math.hypot(p.x-3.65,p.z+2.69)<2.14;
   const byWindow=p.z< -3.33&&Math.abs(p.x)<2.8;
   return {use:window?'snowStars':reading?'nextPrint':outside?'enterDiya':byGlass?'lookGlass':byWindow?'sitDiya':'diyaAlbum',
     shortcut:outside||window||byWindow&&!reading?'diyaAlbum':'sitDiya',
-    back:s.memory!=null?'stand':'kingReturn',reset:outside?'diyaBridge':p.z>2.5?'lookGlass':'studyDoor'};
+    back:s.memory!=null?'stand':'kingReturn',reset:outside?'diyaBridge':window&&launch?'castSail':p.z>2.5?'lookGlass':'studyDoor'};
 }
 // Slide parallel to the desk only between prints. A walk from elsewhere
 // uses the usual dissolve so the camera never travels through furniture.
@@ -66,6 +129,7 @@ export function lookGlass(s,p){
   Object.assign(p,viewing(scopeIndex));return 'move';
 }
 export function homeKey(s,p,key,time,reduced,tap){
+  if(aloft(s))return nightKey(s,p,key,time,reduced);
   const labels=homeActions(s,p);
   if(s.memory==null&&(key==='Q'||key==='E'&&s.arriving))return;
   const action=key==='E'?labels.use:key==='G'?labels.shortcut:key==='R'?labels.reset:null;
@@ -79,6 +143,7 @@ export function homeKey(s,p,key,time,reduced,tap){
       s.memory=tableIndex;Object.assign(p,viewing(tableIndex));s.returned=time;return 'move';
     }
   }
+  if(action==='castSail')return castStarSail(s,p,reduced);
   if(action==='lookGlass')return lookGlass(s,p);
   delete s.arriving;
   if(action==='snowStars'){s.effect=time;return 'stars';}

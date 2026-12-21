@@ -25,7 +25,7 @@ function line(c,ink,width,...coords){
 function orbit(c,x,y,w,h,r,ink,width,a=0,b=tau){
   c.beginPath();c.ellipse(x,y,w,h,r,a,b);stroke(c,ink,width);
 }
-function planet(c,rng,x,y,r,tilt,halo){
+export function planet(c,rng,x,y,r,tilt,halo){
   c.save();c.translate(x,y);c.rotate(tilt);
   gleam(c,0,0,2.35*r,halo,.54);gleam(c,-r*.69,-r*.56,r*.65,'#fff0c7',.75);
   const belt=(a,b)=>{
@@ -49,7 +49,7 @@ function planet(c,rng,x,y,r,tilt,halo){
   if(r>100)belt(0,Math.PI);c.restore();
 }
 // Limit large sky plates on phones without reducing the printable sail.
-function skyPlate(w,h,draw){
+export function skyPlate(w,h,draw){
   const k=matchMedia('(pointer:coarse)').matches ? .6875 : 1;
   return paint(w*k,h*k,c=>{c.scale(k,k);draw(c,w,h);});
 }
@@ -255,17 +255,51 @@ function optics(parent,plates){
     animate(s,p,time,reduced);
   };
 }
+// The final constellation uses the very same sheets as the desk and lens.
+// Three different shooting-star paths trace them into the sky in reverse.
+function unfurl(parent,plates){
+  const chart=group(parent,0,39.6,-157);
+  const marks=beacons.map((b,i)=>{
+    const sail=plate(chart,plates[i].leaf,1.6,1.2,4+i),pin=plate(chart,plates[i].jewel,.42,.42,9);
+    const tail=lights(chart,Array.from({length:59},(_,j)=>[0,0,0,1.9*(1-j/59),j%2?b.color:'#fff4b1']));
+    tail.frustumCulled=false;return {sail,pin,tail};
+  });
+  return (phase,t,aspect)=>{
+    chart.visible=phase>0;if(!chart.visible)return;
+    chart.scale.setScalar(20.2*Math.min(1,aspect*2.27));
+    chart.position.y=39.6+.28*Math.sin(t*.98);
+    for(const [i,{sail,pin,tail}] of marks.entries()){
+      const b=beacons[i],age=phase*2.9-i*.247,k=T.MathUtils.smoothstep(age,1.1,2.4);
+      const p=tail.geometry.attributes.position;tail.visible=age<1.92&&age>0;
+      for(let j=0;j<p.count;j++){
+        const u=T.MathUtils.smoothstep(age-.012*j,0,1.26),bend=Math.sin(u*Math.PI);
+        p.setXYZ(j,b.x*u+(i===0?.23*Math.sin(u*tau):i===1?-.41:.41)*bend,-.62+(b.y+.62)*u+.26*bend,.004);
+      }
+      pin.position.fromBufferAttribute(p,0);p.needsUpdate=true;
+      pin.scale.setScalar(T.MathUtils.smoothstep(age,0,.27)*(1.19-.47*k));
+      sail.scale.setScalar(k);sail.position.set(b.x*(1-k),b.y*(1-k),0);sail.material.opacity=k;
+    }
+  };
+}
 export function nightInstrument(parent,room){
-  let glass,desk,plates;
+  let glass,desk,plates,target,stars;
   const display=group(room,0,2.426,-2.07);display.scale.setScalar(1.406);
   const light=new T.PointLight('#91faff',0,3.5);light.position.set(0,2.24,-1.68);room.add(light);
   return (s,p,time,reduced,aspect)=>{
     const using=inGlass(s);room.visible=!using;
-    if(using||s.lamps)plates??=beacons.map((b,i)=>({leaf:leaf(i),jewel:jewel(b.color)}));
+    if(using||s.lamps||s.fold)plates??=beacons.map((b,i)=>({leaf:leaf(i),jewel:jewel(b.color)}));
+    if(s.fold)stars??=unfurl(parent,plates);
+    stars?.(s.fold??0,reduced?0:time,aspect);
     if(using)glass??=optics(parent,plates);
     glass?.(s,p,time,reduced,aspect);
     if(using)return;
     display.visible=!!s.lamps;
+    if(!target&&s.lamps===fullSail){
+      target=mesh(room.getObjectByName('diya-photos'),new T.PlaneGeometry(1.68,1.03),
+        new T.MeshBasicMaterial({visible:false}),0,2.47,-2.07);
+    }
+    // Raycasts include invisible materials. Remove the boarding target on replay.
+    if(target)target.userData.photo=s.lamps===fullSail?'sail':undefined;
     light.intensity=s.lamps===fullSail?2.5:0;
     if(display.visible){desk??=buildSail(display,plates,true);desk(s,p,time,reduced);}
   };

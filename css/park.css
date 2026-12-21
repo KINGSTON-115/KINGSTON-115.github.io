@@ -560,6 +560,16 @@ body[data-mode="ending"]::after{content:"";pointer-events:none;position:fixed;in
 #pilot{position:fixed;right:var(--safe);bottom:calc(6vh + 156px);min-height:42px;font-size:13px;color:#ffe5ac}
 @media(pointer:coarse),(hover:none){#pilot{bottom:max(10vh,env(safe-area-inset-bottom));padding:0 15px;font-size:12px}}
 [data-rainbow] #here small svg{display:none}
+/* The brightest point of the sky sail is directly over the mast. */
+@media(min-width:780px) and (min-height:531px){
+  [data-starsail] #detour{top:max(23px,env(safe-area-inset-top))}
+}
+@media(max-width:440px) and (orientation:portrait){
+  [data-starsail] #detour{padding-inline:10px;left:calc(50% - 12px)}
+}
+@media(max-width:379px) and (orientation:portrait){
+  [data-starsail] #detour{top:max(65px,calc(env(safe-area-inset-top) + 52px));min-height:34px;font-size:11px;padding-inline:8px}
+}
 @media(orientation:landscape) and (max-height:530px){
   [data-starsail] #detour{top:max(12px,env(safe-area-inset-top))}
   [data-starsail] #here{max-width:calc(50vw - var(--safe) - 90px)}

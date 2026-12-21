@@ -1,4 +1,4 @@
-import {uranus,atHome,inGlass,homeKey,snowyBridge,walkHome,validMemory} from './uranus.mjs';
+import {uranus,atHome,inGlass,aloft,nightTitle,homeKey,snowyBridge,walkHome,validMemory} from './uranus.mjs';
 import {excursions,excursion,inside,explore,walkInterior} from './excursions.mjs';
 import {starsOverhead} from './promise.mjs';
 
@@ -133,12 +133,13 @@ export function walkShip(ship,x,z){
     default:return false;
   }
 }
-export const shipLabel=s=>inGlass(s)?'game.skySail':!s.land?'game.kingBridge':(inside(s)?'game.walk_':'game.port_')+s.course;
+export const shipLabel=s=>aloft(s)?'game.'+nightTitle(s):inGlass(s)?'game.skySail':!s.land?'game.kingBridge':(inside(s)?'game.walk_':'game.port_')+s.course;
 export function seaPrint(sea){
   const s=sea.ship;
   if(!s)return {rest:!!sea.rest};
   const snap={rest:false,course:s.course,land:s.land,lit:s.effect!=null,seat:!!s.seat};
   if(s.memory!=null)snap.memory=s.memory;
+  if(aloft(s)){snap.arc=s.arc;if(s.unfurled)snap.unfurled=true;}
   if(atHome(s))snap.lamps=s.lamps??0;
   if(inside(s))snap.step=s.step;
   return snap;

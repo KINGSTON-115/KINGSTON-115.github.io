@@ -29,7 +29,7 @@ import { setupSoundtrack } from './soundtrack.mjs';
 import { ensemble } from './ensemble.mjs';
 import {soaring} from './park/soaring.mjs';
 import {skyLedger,beacons,starAt,shineCount,steerGlass,followStar} from './park/star-sail.mjs';
-import {atHome,uranus,homeActions,glideHome,interruptHome,openPrint,windowIndex,tableIndex,prints,inGlass,lookGlass} from './park/uranus.mjs';
+import {atHome,uranus,homeActions,glideHome,interruptHome,openPrint,windowIndex,tableIndex,prints,inGlass,lookGlass,aloft,castStarSail,driftSail} from './park/uranus.mjs';
 import {boardingPass} from './park/boarding-pass.mjs';
 import {excursion,inside,focus,stepInside} from './park/excursions.mjs';
 import {passport,attachPassport,shipLabel,embark,nearKing,captain,homecoming,helm,walkShip,travelTime,crossing} from './park/king-route.mjs';
@@ -120,6 +120,10 @@ function recall(q){
       if(inside(q.rainbow))stepInside(state.rainbow.ship,player,q.rainbow.step);
       if(atHome(state.rainbow.ship))state.rainbow.ship.lamps=q.rainbow.lamps??0;
       if(q.rainbow.memory!=null)state.rainbow.ship.memory=q.rainbow.memory;
+      if(aloft(q.rainbow)){
+        const {arc,unfurled=false}=q.rainbow;
+        Object.assign(state.rainbow.ship,{arc,moored:true,unfurled,fold:Number(unfurled)});
+      }
       if(q.rainbow.seat)captain(state.rainbow.ship,player);
       if(q.rainbow.lit)state.rainbow.ship.effect=time-3;
     }else if(q.rainbow.rest)takeSeatBySea(state.rainbow,player);
@@ -519,14 +523,14 @@ function seaKey(code,tap){
     if(s.ship.land&&s.ship.course==='drift'&&code==='G'){boardKing(uranus.id);return;}
     const land=s.ship.land;
     const skip=!land&&code==='E'&&(reduced.matches||s.ship.elapsed!=null);
-    if(code==='Q'||land&&code==='R'||skip)dissolve();
+    if(code==='Q'||land&&code==='R'&&!aloft(s.ship)||skip)dissolve();
     const result=helm(s,player,code,time,reduced.matches,tap);
     if(result==='move'){
       if(code!=='Q'&&code!=='R')dissolve();
       $('#toast').hidden=true;
     }
     if(result==='stamp')toast(`✧ ${t('game.stamp_'+s.ship.course)}　${s.stamps.size} / 3　·　${t('game.passReady')}`,3300);
-    if(result==='approach'||result==='move'||!s.ship||land!==s.ship.land||code==='R'&&land||s.ship.elapsed!=null){resetStride();clearInput();}
+    if(result==='approach'||result==='move'||!s.ship||land!==s.ship.land||code==='R'&&land&&!aloft(s.ship)||s.ship.elapsed!=null){resetStride();clearInput();}
     wake();hud();return;
   }
   if(code==='E'&&!s.flight&&!s.rest&&nearKing(player)){boardKing();return;}
@@ -545,9 +549,9 @@ function rainbowHud(s){
   const label=(q,v)=>{if($(q).textContent!==v)$(q).textContent=v;};
   const ship=s.ship,landing=ship?.land,crossingNow=ship?.elapsed!=null;
   const port=ship&&t('game.port_'+ship.course);
-  const home=atHome(ship)&&homeActions(ship,player);
+  const home=atHome(ship)&&homeActions(ship,player,reduced.matches);
   label('#here span',t(ship?shipLabel(ship):'game.rainbow'));
-  label('#here b',inGlass(ship)?`✦  ${shineCount(ship.lamps)} / 3`:state.music?.()?'♫  '+t(ship?'game.kingTrack':'game.prismTrack'):'✦');
+  label('#here b',aloft(ship)?'✦  '+t('game.auroraRun'):inGlass(ship)?`✦  ${shineCount(ship.lamps)} / 3`:state.music?.()?'♫  '+t(ship?'game.kingTrack':'game.prismTrack'):'✦');
   trigger.hidden=!!s.flight;$('#armchair').hidden=!!s.flight||crossingNow;$('#calling-card').hidden=crossingNow;
   if(ship){
     $('#pilot').hidden=landing||crossingNow;
@@ -1051,7 +1055,7 @@ function hud() {
   if(!state.voyage)document.body.removeAttribute('data-sailing');
   document.body.toggleAttribute('data-studio',!!state.study||!!state.chapter||!!state.rainbow);
   document.body.toggleAttribute('data-rainbow',!!state.rainbow);
-  document.body.toggleAttribute('data-starsail',inGlass(voyageShip)||voyageShip?.memory===tableIndex);
+  document.body.toggleAttribute('data-starsail',aloft(voyageShip)||inGlass(voyageShip)||voyageShip?.memory===tableIndex);
   document.body.toggleAttribute('data-starglass',inGlass(voyageShip));
   state.music?.title(state.rainbow?.ship?'game.kingMusic':state.rainbow?'game.prismMusic':'common.music');
   document.body.toggleAttribute('data-chapter',!!state.chapter);
@@ -1318,9 +1322,10 @@ function rotate(dx,dy,multiplier) {
 }
 function inspectPrint(index){
   const s=state.rainbow?.ship;
-  if(mode!=='play'||!atHome(s)||s.arriving)return;
+  if(mode!=='play'||!atHome(s)||s.arriving||aloft(s))return;
   if(inGlass(s)){seaKey('E',index);return;}
-  if(index==='scope'){dissolve();lookGlass(s,player);}
+  if(index==='sail'){dissolve();castStarSail(s,player,reduced.matches);}
+  else if(index==='scope'){dissolve();lookGlass(s,player);}
   else if(openPrint(s,player,index,reduced.matches)==='move')dissolve();
   clearInput();resetStride();wake();hud();
 }
@@ -1331,7 +1336,7 @@ canvas.addEventListener('pointerdown',event=>{
     if(inGlass(state.rainbow.ship)){
       const d=Math.min(innerWidth,innerHeight),i=starAt(player,uv.x*innerWidth/d,uv.y*innerHeight/d);
       if(i>=0)photo=i;
-    }else photo=world.pickPrint(uv);
+    }else if(!aloft(state.rainbow.ship))photo=world.pickPrint(uv);
     if(photo!=null&&event.pointerType==='mouse'&&!preferences.drag){inspectPrint(photo);return;}
   }
   if(mode==='play'&&byMusic(state.seated)&&event.button===0){
@@ -1582,6 +1587,10 @@ function move(dt,elapsed) {
     if(s.ship?.elapsed!=null){
       if(travelTime(s,player,Math.min(.5,elapsed),reduced.matches)){dissolve();clearInput();resetStride();wake();hud();}return 0;
     }
+    if(aloft(s.ship)){
+      if(driftSail(s.ship,player,Math.min(.24,elapsed),reduced.matches,dx,dy))wake();
+      return 0;
+    }
     if(inGlass(s.ship)){
       steerGlass(s.ship,player,dx*dt,dy*dt);followStar(s.ship,player,Math.min(.16,elapsed),reduced.matches);return 0;
     }
@@ -1771,7 +1780,7 @@ try {
     if(onFilm(player.realm))return player.realm==='lens-harbor'?'summit':'water';
     if(state.ending)return 'opening';
     if(state.chapter)return ({copper:'workshop',delivery:'flight',archive:'keys',codex:'workshop',mist:'summit',stag:'winter',metro:'paper'})[player.realm]||'water';
-    if(state.rainbow?.ship){const {land,elapsed}=state.rainbow.ship;return elapsed!=null?'afterburn':atHome(state.rainbow.ship)?'snowfall':land?'outbound':'orbiting';}
+    if(state.rainbow?.ship){const {land,elapsed}=state.rainbow.ship;return elapsed!=null?'afterburn':aloft(state.rainbow.ship)?'austral':atHome(state.rainbow.ship)?'snowfall':land?'outbound':'orbiting';}
     if(state.rainbow)return seaMix(state.rainbow,time);
     if(state.voyage)return state.voyage.count===7?'summit':afloat(state.voyage)?'water':'flight';
     if(state.harbor)return aboard(state.harbor)?'paper':state.harbor.finish!=null?'summit':'water';
@@ -1821,11 +1830,12 @@ try {
     }else if(link==='rouge'){
       if(mode==='contest')matches.close();
       departHarbor(true,true);
-    }else if(link==='rainbow'||link==='king'||link===uranus.id||link==='starglass'){
+    }else if(['rainbow','king',uranus.id,'starglass','aurora'].includes(link)){
       if(mode==='contest')matches.close();throughGlass(true);
-      if(link===uranus.id||link==='starglass'){
+      if(link===uranus.id||link==='starglass'||link==='aurora'){
         embark(state.rainbow,player,uranus.id,true);
         if(link==='starglass')lookGlass(state.rainbow.ship,player);
+        if(link==='aurora')castStarSail(state.rainbow.ship,player,reduced.matches);
         hud();
       }
       else if(link==='king'){embark(state.rainbow,player);hud();}else toast(t('game.kingHint'),6000);
