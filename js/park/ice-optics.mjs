@@ -236,6 +236,15 @@ function buildSail(g,plates,desk){
     if(desk){g.rotation.z=Math.sin(t*.78)*.025;g.position.y=2.426+.036*Math.sin(t*1.16);}
   };
 }
+// The last fold is still there if the visitor looks back from the jetty.
+export function mooredSail(parent){
+  const boat=group(parent,0,1.06,19.43,Math.PI-.17);boat.scale.setScalar(4.06);
+  beacons.forEach((b,i)=>{
+    plate(boat,leaf(i),1.6,1.2,4+i);
+    plate(boat,jewel(b.color),.306,.306,9).position.set(b.x,b.y,.002);
+  });
+  return t=>{boat.position.y=1.06+.048*Math.sin(t*1.63);boat.rotation.z=.031*Math.cos(t*1.15);};
+}
 function optics(parent,plates){
   const lens=group(parent,0,0,-10);lens.scale.setScalar(10);
   const field=group(lens),hull=group(field),animate=buildSail(hull,plates,false);

@@ -20,7 +20,7 @@ function sparkle(c,x,y,r,color){
 }
 // The painted dust is fixed to the celestial sphere. The moving folds below
 // it use longitude, so the lights remain continuous when looking astern.
-function polarSky(stage){
+export function polarSky(stage){
   const sky=group(stage),rng=random(3793),time={value:0},pulse={value:0},night={value:0};
   const paper=skyPlate(3072,1536,(c,w,h)=>{
     const d=c.createLinearGradient(0,165,0,916);
@@ -87,7 +87,7 @@ function polarSky(stage){
 
 // Layered, torn ridges. Each peak has a dark face, a pale face and a
 // branching snow line, with the far ridges melting into the apricot horizon.
-function fjord(stage){
+export function fjord(stage){
   const rng=random(71590),g=group(stage),verts=[],rgb=[];
   const haze=new T.Color('#868dc3');
   const tri=(a,b,c,k)=>{
@@ -333,7 +333,7 @@ function mist(stage){
 
 // Draw a map of the three stars onto a translucent, fan-veined wing. UVs
 // deform with the cloth, so the painted veins are always sewn to the rim.
-function silkMap(){
+export function silkMap(){
   return paint(1024,512,(c,w,h)=>{
     const rng=random(706),blue=c.createLinearGradient(0,0,0,h);
     for(const [a,k] of [[0,'#ffd57e'],[.03,'#fffcdc'],[.071,'#6bffff'],[.27,'#248bb9'],[.56,'#18336f'],[.91,'#7757ab'],[.985,'#ffb894'],[1,'#fffac4']])blue.addColorStop(a,k);
@@ -362,7 +362,7 @@ function silkMap(){
     wash(c,w/2,h*.41,172,'#3ffbffc9');sparkle(c,w/2,h*.43,66,'#fff1a2');
   });
 }
-function ray(parent,ink,detail){
+export function ray(parent,ink,detail){
   const g=group(parent),nx=detail?64:24,ny=detail?13:6;
   const geo=new T.PlaneGeometry(1,1,nx,ny),wing=mesh(g,geo,ink),pos=geo.attributes.position;
   wing.frustumCulled=false;

@@ -2,6 +2,7 @@ import {byMusic,frequencies} from './paper-song.mjs';
 import {eighth} from '../tides.mjs';
 import {poolNote,performing,ringKeys} from './water-clock.mjs';
 import {crossing,ports} from './king-route.mjs';
+import {bells} from './wind-song.mjs';
 import {beacons,fullSail} from './star-sail.mjs';
 import {starNotes,starBeat} from './again.mjs';
 import {weatherAt,inBedroom} from './evening.mjs';
@@ -112,6 +113,8 @@ export function soundscape(){
   return (state,p,mode,stride,t)=>{
     if(failed)return;
     const audio=state.music?.(),organ=state.organ;
+    const wind=state.rainbow?.ship?.wind;
+    if(wind&&(mode!=='play'||!audio&&fx))wind.pending.length=0;
     if(organ&&(mode!=='play'||p.realm||state.drone||!audio&&fx))organ.pending.length=0;
     if(!audio){
       // Keep the first touch briefly while the browser unlocks audio, but
@@ -125,6 +128,13 @@ export function soundscape(){
       if(ctx!==audio){ctx=audio;fx=instruments(ctx);last=-1;}
       const now=ctx.currentTime;
       if(muted){fx.master.setTargetAtTime(.38,now,.12);muted=false;}
+      if(wind?.pending.length){
+        for(const {i,at} of wind.pending)if(wind.age-at<.45){
+          const hz=bells[i].note,pan=(i-2)*.24;
+          fx.bell(hz,pan);fx.bell(hz*.5,pan*.57,now+.024);
+        }
+        wind.pending.length=0;
+      }
       if(organ?.pending.length)ringKeys(organ,t,now,fx.bell);
       const seat=state.seated,cafe=seat?.phase==='rainCafe';
       if(byMusic(seat)&&seat.pending.length){
@@ -164,8 +174,8 @@ export function soundscape(){
       if(playing&&v?.whale&&whale!==v.whale){
         whale=v.whale;if(v.age-whale.start<.65)fx.song();
       }
-      const wind=state.drone||p.air||v?.count<4 ? .24 : p.realm==='gold' ? .22 : .09;
-      set(fx.wind.gain,outside?gust*wind*(state.study?.seat ? .18 : 1):0);
+      const draft=state.drone||p.air||v?.count<4 ? .24 : p.realm==='gold' ? .22 : .09;
+      set(fx.wind.gain,outside?gust*draft*(state.study?.seat ? .18 : 1):0);
       set(fx.wind.filter.frequency,300+gust*190);
       set(fx.wind.pan,.42*Math.sin(now*.42));
       const wet=['shower','squall','metro'].includes(p.realm)?.76:state.study?weatherAt(state.study,t).rain:park?state.sky.rain:0;

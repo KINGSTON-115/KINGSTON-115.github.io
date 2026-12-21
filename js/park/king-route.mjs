@@ -1,3 +1,4 @@
+import {walkIsle,windSong} from './wind-song.mjs';
 import {uranus,atHome,inGlass,aloft,nightTitle,homeKey,snowyBridge,walkHome,validMemory} from './uranus.mjs';
 import {excursions,excursion,inside,explore,walkInterior} from './excursions.mjs';
 import {starsOverhead} from './promise.mjs';
@@ -56,7 +57,7 @@ export const changeCourse=(course,dir)=>course===uranus.id?ports[dir>0?0:ports.l
 export function embark(sea,player,course=sea.lastPort??ports[0].id,land=false){
   sea.rest=sea.shower=sea.flight=null;
   sea.ship={course,land,elapsed:null,effect:null};
-  if(course===uranus.id)sea.ship.lamps=sea.sails?.mask??0;
+  if(course===uranus.id){sea.ship.lamps=sea.sails?.mask??0;sea.ship.wind=windSong(sea.songBook);}
   Object.assign(player,land?arrivalPose(course):bridgePose);
 }
 export function arrivalPose(course){
@@ -87,7 +88,7 @@ export function homecoming(sea,p,spot,time){
 export function helm(sea,p,key,time,reduced,tap){
   const s=sea.ship;
   if(atHome(s)){
-    if(key==='Q'&&s.memory==null){embark(sea,p,uranus.id);return;}
+    if(key==='Q'&&s.memory==null&&!s.isle){embark(sea,p,uranus.id);return;}
     const result=homeKey(s,p,key,time,reduced,tap);
     if(result==='chime')sea.sails?.add(s.chime.i);
     return result;
@@ -114,7 +115,7 @@ export const iceWalls=[[-8,9,11,1.1],[9,9,9,1.1],[1,4,14,1.1],[-6,.5,1.1,8],
   [-11,-3,10,1.1],[9,-3,11,1.1],[3.5,-6,1.1,7],[-8,-9,13,1.1],[12,1,1.1,7]];
 export const crystalPath=[[0,14],[0,7],[9.35,7],[9.35,0],[.6,0],[.6,-14]];
 export function walkShip(ship,x,z){
-  if(atHome(ship))return walkHome(x,z);
+  if(atHome(ship))return ship.isle?walkIsle(x,z):walkHome(x,z);
   if(inside(ship))return walkInterior(ship,x,z);
   const r=Math.hypot(x,z);
   if(!ship.land){
@@ -133,11 +134,12 @@ export function walkShip(ship,x,z){
     default:return false;
   }
 }
-export const shipLabel=s=>aloft(s)?'game.'+nightTitle(s):inGlass(s)?'game.skySail':!s.land?'game.kingBridge':(inside(s)?'game.walk_':'game.port_')+s.course;
+export const shipLabel=s=>s.isle?s.harp?'game.windHarp':'game.songIsle':aloft(s)?'game.'+nightTitle(s):inGlass(s)?'game.skySail':!s.land?'game.kingBridge':(inside(s)?'game.walk_':'game.port_')+s.course;
 export function seaPrint(sea){
   const s=sea.ship;
   if(!s)return {rest:!!sea.rest};
   const snap={rest:false,course:s.course,land:s.land,lit:s.effect!=null,seat:!!s.seat};
+  if(s.isle){snap.isle=true;if(s.harp)snap.harp=true;}
   if(s.memory!=null)snap.memory=s.memory;
   if(aloft(s)){snap.arc=s.arc;if(s.unfurled)snap.unfurled=true;}
   if(atHome(s))snap.lamps=s.lamps??0;

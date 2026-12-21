@@ -46,6 +46,8 @@ const score=[
   ['Bb9','Bb',.23,'T------- --------','--F--t-- ---c----'],
 ];
 const mixes={
+  tidal:     {felt:.48,bass:.29,bow:.79,pick:.16,glass:.21,lead:.08,drums:0},
+  listening: {felt:.13,bass:.12,bow:.28,pick:0,glass:0,lead:0,drums:0},
   austral:   {felt:.68,bass:.44,bow:.98,pick:.34,glass:.94,lead:.26,drums:0},
   snowfall:  {felt:.82,bass:.31,bow:.66,pick:.14,glass:.56,lead:.11,drums:0},
   outbound:  {felt:.89,bass:.74,bow:.64,pick:.74,glass:.41,lead:.46,drums:.36},

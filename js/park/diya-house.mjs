@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {mesh,group,basic,print,paint,workshop,lights,random,tau} from './art.mjs';
+import {bells} from './wind-song.mjs';
 import {nightInstrument} from './ice-optics.mjs';
 import {oval,hoop} from './king.mjs';
 import {auroraPassage} from './aurora-passage.mjs';
@@ -438,12 +439,36 @@ function orrery(g,b,rng){
   const dust=lights(g,Array.from({length:269},()=>[(rng()-.5)*9,.13+6*rng(),(rng()-.5)*9,.014+.084*rng(),rng()>.45?'#ffdd8d':'#a2ecff']));
   return (t,lit)=>{wheel.rotation.y=.062*t;wheel.position.y=4.23+.058*Math.sin(t*.56);dust.rotation.y=-.022*t;dust.position.y=.15*Math.cos(t*.74)+lit*.42;};
 }
+// A saved melody is a strand of glass above the window. Height and colour
+// encode pitch; on playback even repeated pitches light separate drops.
+function keepsake(g,notes){
+  const b=workshop(g),wire=u=>[1.29*(u-.5),2.72-.26*Math.sin(u*Math.PI),-6.078];
+  for(let j=-4;j<52;j++)b.rod('!#f9b464',.0036,wire(j/48),wire((j+1)/48));
+  const drops=notes.map(([i],j)=>{
+    const u=(j+.5)/notes.length,[x,y,z]=wire(u),end=y-.29+.038*i,col=bells[i].color;
+    b.rod(honey,.0027,[x,y,z],[x,end,z]);
+    b.add('orb',gold,x,y,z,.013,.024,.013);
+    b.add('orb','!'+col,x,end,z,.024,.049,.021);
+    b.add('orb',milk,x,end,z+.014,.008,.03,.01);
+    b.bulb(x,end-.056,z,.005,.072,col);
+    const spark=group(g,x,end,z+.022);
+    star(spark,0,0,0,.046,'#fffadb',4);lights(spark,[[0,0,0,.63,col]]);
+    return spark;
+  });
+  b.finish();
+  return (w,reduced)=>{
+    drops.forEach((spark,j)=>{
+      const energy=Math.max(0,1-(w.age-(w.glints[j]??-5))/.96);
+      spark.visible=energy>0;spark.scale.setScalar(reduced?1:.39+1.31*energy);
+    });
+  };
+}
 export function diyaHouse(scene,stage){
   const g=group(stage),instrument=nightInstrument(stage,g);
   const rng=random(304198),b=workshop(g);
   const homeFog=new T.FogExp2('#7c9ccf',.0176),air=new T.FogExp2('#777db1',.013);
   scene.fog=homeFog;
-  let voyage;
+  let voyage,pendants;
   g.add(new T.HemisphereLight('#d5e5ff','#ab819b',1.47));
   const key=new T.DirectionalLight('#b6dcff',1.41);key.position.set(-4,9,6);g.add(key);
   const warm=point(g,'#ffb165',0,3.64,0,39,10);
@@ -461,6 +486,9 @@ export function diyaHouse(scene,stage){
       if(!voyage){voyage=group(stage);voyage.draw=auroraPassage(voyage);}
       gate(-5,0);mobile(0,0);
       voyage.draw(ship,p,time,reduced,cam);return;
+    }
+    if(ship.wind?.book.notes){
+      pendants??=keepsake(g,ship.wind.book.notes);pendants(ship.wind,reduced);
     }
     const t=reduced?0:time,age=ship.effect==null?-1:reduced?3:time-ship.effect;
     const lit=age<0?0:T.MathUtils.smoothstep(age,0,1.4)*(1-T.MathUtils.smoothstep(age,6,11));

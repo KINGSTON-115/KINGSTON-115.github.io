@@ -577,6 +577,13 @@ body[data-mode="ending"]::after{content:"";pointer-events:none;position:fixed;in
   [data-starsail]:not([data-starglass]) #here small{display:none}
   [data-starsail] #hud #use{bottom:max(2vh,env(safe-area-inset-bottom))}
 }
+/* Keep all five chimes clear of touch controls, even in a short landscape tab. */
+@media(orientation:landscape) and (max-height:530px),(max-width:890px) and (min-aspect-ratio:1){
+  [data-bells] #hud #armchair{bottom:max(2vh,env(safe-area-inset-bottom));top:auto}
+  [data-bells] #hud #rise{top:max(12px,env(safe-area-inset-top));left:var(--safe);right:auto}
+  [data-bells] #here{visibility:hidden}
+  [data-bells] #hud #compass{top:auto;bottom:max(2vh,env(safe-area-inset-bottom))}
+}
 [data-rainbow] #here b{font:italic 13px var(--song);letter-spacing:.045em;color:#ffda9c}
 @media(max-width:480px){[data-rainbow] #here small{display:none}}
 [data-rainbow] #hud #use{background:#182044c9;border-color:#ffdfab;color:#fff2d9}

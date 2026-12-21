@@ -5,6 +5,8 @@ import {landing} from './strands.mjs';
 import {king} from './king.mjs';
 import {bridge} from './bridge.mjs';
 import {atHome,inGlass} from './uranus.mjs';
+import {chimeIsle} from './chime-isle.mjs';
+import {halfFrame,bench} from './wind-song.mjs';
 import {diyaHouse} from './diya-house.mjs';
 import {inside} from './excursions.mjs';
 import {interior} from './interiors.mjs';
@@ -79,13 +81,13 @@ export function haven(scene,release){
   // the landing sets (or the bridge) can own GPU resources at any given time.
   let wasFlying=false,stage,place,update;
   function change({ship,log,stamps}){
-    const next=inside(ship)?'walk-'+ship.course:ship?.land?ship.course:ship?'bridge':undefined;
+    const next=ship?.isle?'isle':inside(ship)?'walk-'+ship.course:ship?.land?ship.course:ship?'bridge':undefined;
     if(next===place)return;
     if(stage){update.dispose?.();scene.remove(stage);release(stage);stage=update=null;}
     place=next;shore.visible=!next;scene.fog=haze;
     if(next){
       stage=group(scene);scene.fog=null;
-      update=atHome(ship)?diyaHouse(scene,stage):inside(ship)?interior(scene,stage,ship):ship.land?landscapeAt(scene,stage,ship):bridge(stage,log,stamps);
+      update=ship.isle?chimeIsle(scene,stage):atHome(ship)?diyaHouse(scene,stage):inside(ship)?interior(scene,stage,ship):ship.land?landscapeAt(scene,stage,ship):bridge(stage,log,stamps);
     }
   }
   const draw=(renderer,cam,p,state,time,dt,bob,reduced)=>{
@@ -95,11 +97,11 @@ export function haven(scene,release){
     if(sea.ship){
       wasFlying=false;
       const glass=inGlass(sea.ship);
-      const zoom=Math.tan(cam.fov*Math.PI/360)*(glass?Math.min(1,cam.aspect):1/(.622+portrait*.59));
+      const zoom=Math.tan(cam.fov*Math.PI/360)*(sea.ship.harp?bench.z/halfFrame(cam.aspect):glass?Math.min(1,cam.aspect):1/(.622+portrait*.59));
       if(cam.zoom!==zoom){cam.zoom=zoom;cam.updateProjectionMatrix();}
       if(glass){cam.position.set(0,0,0);cam.rotation.set(0,0,0);}
       else{
-        cam.position.set(p.x,(sea.ship.memory!=null?1.424:sea.ship.seat?1.873:sea.ship.land?1.63:1.76)+state.stride.y+bob,p.z);
+        cam.position.set(p.x,(sea.ship.harp?1.75:sea.ship.memory!=null?1.424:sea.ship.seat?1.873:sea.ship.land?1.63:1.76)+state.stride.y+bob,p.z);
         cam.rotation.set(p.pitch,-p.angle,0,'YXZ');
       }
       update(sea.ship,time,reduced,renderer,cam,p);renderer.render(scene,cam);return true;

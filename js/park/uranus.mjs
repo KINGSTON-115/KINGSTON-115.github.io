@@ -1,3 +1,4 @@
+import {bench,listen,lookout,pier,record,replayLabel,tapBell} from './wind-song.mjs';
 import {aimFor,fullSail,readSky,validLights,withinSky} from './star-sail.mjs';
 
 // A house at the centre of the chart, not an eighth compulsory stop.
@@ -52,7 +53,38 @@ export function driftSail(s,p,dt,reduced,dx,dy){
   }
   return before<nightLength&&s.arc===nightLength;
 }
+export function stepAshore(s,p){
+  delete s.memory;delete s.arc;delete s.moored;delete s.signal;delete s.fold;delete s.unfurled;
+  delete s.effect;s.isle=true;Object.assign(p,pier);return 'move';
+}
+export const bySong=s=>!!s?.wind?.book.notes&&(s.memory===windowIndex||s.memory===tableIndex);
+function islandKey(s,p,key,time,tap){
+  const w=s.wind;
+  if(key==='G')return listen(w);
+  if(s.harp){
+    if(key==='note')return tapBell(w,tap);
+    if(key==='E')return record(w);
+    if(key==='Q'){
+      delete w.draft;delete s.harp;return 'move';
+    }
+    if(key==='R'&&!w.draft){
+      delete s.harp;delete s.isle;s.memory=windowIndex;s.returned=time;
+      Object.assign(p,viewing(windowIndex));
+      if(w.book.notes)listen(w,.74);else delete w.play;
+      return 'move';
+    }
+    return;
+  }
+  if(key==='E'){s.harp=true;Object.assign(p,bench);return 'move';}
+  if(key==='R'){Object.assign(p,p.z< -9?pier:lookout);return 'move';}
+  if(key==='Q'){
+    delete s.isle;delete w.play;
+    s.memory=sailIndex;s.arc=nightLength;s.moored=s.unfurled=true;s.fold=1;
+    Object.assign(p,berth);return 'move';
+  }
+}
 function nightKey(s,p,key,time,reduced){
+  if(key==='R'&&s.unfurled)return stepAshore(s,p);
   if(key==='R'){
     if(s.signal==null||time-s.signal>1.2){s.signal=time;return 'bell';}
     return;
@@ -82,6 +114,8 @@ function nightKey(s,p,key,time,reduced){
   }
 }
 export function validMemory(q,p){
+  if(q.harp!==undefined&&(q.harp!==true||!q.isle||Object.keys(bench).some(k=>p[k]!==bench[k])))return false;
+  if(q.isle!==undefined&&(q.isle!==true||!atHome(q)||q.memory!==undefined||q.lamps===undefined||q.lit))return false;
   if(q.unfurled!==undefined&&(q.unfurled!==true||q.arc!==nightLength))return false;
   if(aloft(q)){
     if(!Number.isFinite(q.arc)||q.arc<0||q.arc>nightLength||q.lamps===undefined||p.pitch< -1.28||p.pitch>1.31)return false;
@@ -94,10 +128,15 @@ export function validMemory(q,p){
   const v=viewing(q.memory);return v.x===p.x&&v.z===p.z;
 }
 export function homeActions(s,p,reduced=false){
+  if(s.isle){
+    const shortcut=replayLabel(s.wind);
+    return s.harp?{use:s.wind.draft?'saveSong':'recordSong',shortcut,reset:'songHome',back:'leaveBells'}:
+      {use:'playBells',shortcut,reset:p.z< -9?'songPier':'songPoint',back:'toSail'};
+  }
   if(aloft(s)){
     const back=s.lamps?'toDesk':'sitDiya',end=s.arc===nightLength;
     return {use:end?s.unfurled?'hideSail':'lightSail':reduced?'nextVista':s.moored?'nightResume':'nightPause',
-      shortcut:reduced?'priorVista':end?'nightAgain':'nextVista',reset:'sailBell',back};
+      shortcut:reduced?'priorVista':end?'nightAgain':'nextVista',reset:s.unfurled?'toIsle':'sailBell',back};
   }
   const launch=s.lamps===fullSail;
   if(inGlass(s)){
@@ -129,6 +168,8 @@ export function lookGlass(s,p){
   Object.assign(p,viewing(scopeIndex));return 'move';
 }
 export function homeKey(s,p,key,time,reduced,tap){
+  if(s.isle)return islandKey(s,p,key,time,tap);
+  if(key==='Space'&&bySong(s))return listen(s.wind);
   if(aloft(s))return nightKey(s,p,key,time,reduced);
   const labels=homeActions(s,p);
   if(s.memory==null&&(key==='Q'||key==='E'&&s.arriving))return;
