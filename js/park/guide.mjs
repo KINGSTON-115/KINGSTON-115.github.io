@@ -47,6 +47,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
         const [x,z]=orbit(i,28),current=s.ship.course===port.id;
         if(current){c.strokeStyle='#ffe098';line({x,z},{x:0,z:0});ring(x,z,7,null,'#ffefaa');}
         ring(x,z,large?5.4:3.6,s.log?.has(port.id)?port.ink:'#183249',port.ink,.86);
+        if(s.stamps?.has(port.id))ring(x,z,8.3,null,'#ffba57',1.1);
         if(large){c.fillStyle=s.log?.has(port.id)?'#11212c':'#ffecad';c.font='bold 5px sans-serif';c.fillText(i+1,x,z);}
       }
       ring(0,0,4,'#ffc654','#fff4be');return;
@@ -201,9 +202,11 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
       const s=sea();
       window.siteI18n.setText($('.map-copy h2'),s.ship?'game.kingChart':'game.rainbow');
       window.siteI18n.setText($('.map-copy p'),s.ship?'game.chartHelp':'game.isleHelp');canvas.style.cursor='pointer';
+      if(s.log?.size)$('.map-copy p').append('　✦ '+t('game.passReady'));
       if(s.ship)for(const [i,{id}] of ports.entries()){
         const btn=document.createElement('button'),lit=s.log?.has(id);
         btn.classList.toggle('found',!!lit);btn.textContent=`${i+1}　${t('game.port_'+id)} ${lit?'✦':'↗'}`;
+        if(s.stamps?.has(id)){const seal=document.createElement('b');seal.textContent=' ✧ '+t('game.stamp_'+id);btn.append(seal);}
         btn.onclick=()=>boardKing(id);list.append(btn);
       }
       const home=s.ship?[['kingHome',()=>moveAshore(strand)]]:

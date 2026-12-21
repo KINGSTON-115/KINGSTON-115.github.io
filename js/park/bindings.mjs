@@ -1,4 +1,4 @@
-import {seaPrint,validSeaPrint} from './king-route.mjs';
+import {seaPrint,validSeaPrint,shipLabel} from './king-route.mjs';
 import {chapterNames,startChapter,routes} from './routes.mjs';
 import {regions} from './regions.mjs';
 import {coastRoll} from '../exhibition.mjs';
@@ -129,7 +129,7 @@ export function writeBook(root,book,t,actions,album=false){
     }
   }
 }
-export const placeName=(q,t)=>q.id==='rainbow'&&q.rainbow?.course?t(q.rainbow.land?'game.port_'+q.rainbow.course:'game.kingBridge'):
+export const placeName=(q,t)=>q.id==='rainbow'&&q.rainbow?.course?t(shipLabel(q.rainbow)):
   q.id==='flight'?t('game.aerial'):q.id.startsWith('lens-')?t('photograph.'+coastRoll.find(r=>r.id===q.id).stem):t('game.'+(q.studio?.up?'loft':q.id==='studio'&&inBedroom(q.pose)?'bedroom':q.id==='park'?q.windowSeat?.phase??'name':q.id));
 export const caption=q=>new Date(q.date).toLocaleDateString()+'   /   № '+q.serial;
 export async function printBook(book,t){

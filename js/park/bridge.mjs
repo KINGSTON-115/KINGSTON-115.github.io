@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {mesh,group,workshop,paint,basic,random,tau,lights,sign,updateSign} from './art.mjs';
 import {hoop,oval} from './king.mjs';
+import {die} from './boarding-pass.mjs';
+import {excursions} from './excursions.mjs';
 import {ports,orbit,crossing,destination} from './king-route.mjs';
 
 const brass='#d78a2d',gold='#ffc856',light='#ffdb88',iron='#352239',red='#d84939',cyan='!#7ef9f3';
@@ -112,7 +114,7 @@ function cabin(g){
   }
   b.finish();
 }
-function instruments(g,log){
+function instruments(g,log,stamps){
   const b=workshop(g),wheel=group(g,0,1.34,-1.685),spokes=workshop(wheel);
   b.add('circle',iron,0,.432,-2.675,.83,.847,.83);
   for(const [h,r,col] of [[.809,1,iron],[.887,.98,light],[.96,.927,brass],[1.019,.83,iron],[1.045,.764,cyan]])
@@ -138,10 +140,21 @@ function instruments(g,log){
   }
   // Each remembered port leaves its own coloured lamp on the sill.
   for(const [i,port] of ports.entries()){
-    const x=(i-3)*.189,lit=log?.has(port.id);
-    b.add('post',iron,x,1.609,-4.079,.081,.092,.081);
-    b.add('leaf',lit?'!'+port.ink:'#785056',x,1.688,-4.079,.066,.072,.066);
-    if(lit)b.bulb(x,1.705,-4.025,.025,.54,port.ink);
+    const a=-.387+(i-3)*.054,x=3.89*Math.sin(a),z=-3.89*Math.cos(a),lit=log?.has(port.id);
+    b.add('post',iron,x,1.609,z,.081,.092,.081);
+    b.add('leaf',lit?'!'+port.ink:'#785056',x,1.688,z,.066,.072,.066);
+    if(lit)b.bulb(x,1.705,z+.054,.025,.54,port.ink);
+  }
+  // Three enamel pins, embossed beside the instruments, in travel order.
+  for(const [i,e] of excursions.entries()){
+    if(!stamps?.has(e.id))continue;
+    const a=.526+.075*(i-1),d=3.82;
+    b.add('post',brass,3.89*Math.sin(a),1.606,-3.89*Math.cos(a),.033,.172,.033);
+    const pin=mesh(g,new T.CircleGeometry(.127,48),basic(paint(192,192,c=>{
+      c.fillStyle='#28213b';c.fillRect(0,0,192,192);c.translate(96,96);
+      c.strokeStyle='#ffe59e';c.lineWidth=11;c.beginPath();c.arc(0,0,87,0,tau);c.stroke();
+      die(c,i,e.ink,'#28213b');
+    })),d*Math.sin(a),1.719,-d*Math.cos(a));pin.rotation.y=-a;
   }
   const needles=[];
   for(let i=-4;i<=4;i++){
@@ -191,8 +204,8 @@ function instruments(g,log){
     });
   };
 }
-export function bridge(g,log){
-  const outside=firmament(g);cabin(g);const deck=instruments(g,log);
+export function bridge(g,log,stamps){
+  const outside=firmament(g);cabin(g);const deck=instruments(g,log,stamps);
   return (s,time,reduced)=>{
     const u=(s.elapsed??0)/crossing,speed=Math.sin(Math.PI*u)**2,t=reduced?0:time;
     outside(s,t,u,speed);deck(s,t,u,speed);

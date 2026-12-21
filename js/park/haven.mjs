@@ -4,6 +4,8 @@ import {prismSea} from './prism-sea.mjs';
 import {landing} from './strands.mjs';
 import {king} from './king.mjs';
 import {bridge} from './bridge.mjs';
+import {inside} from './excursions.mjs';
+import {interior} from './interiors.mjs';
 import {landscapeAt} from './ports.mjs';
 import {kitePoint,flightLength,deckLevel,starsOverhead,swing} from './promise.mjs';
 
@@ -74,14 +76,14 @@ export function haven(scene,release){
   // Keep the same Scene for the postcard camera and the mirror. Only one of
   // the seven sets (or the bridge) can own GPU resources at any given time.
   let wasFlying=false,stage,place,update;
-  function change({ship,log}){
-    const next=ship?.land?ship.course:ship?'bridge':undefined;
+  function change({ship,log,stamps}){
+    const next=inside(ship)?'walk-'+ship.course:ship?.land?ship.course:ship?'bridge':undefined;
     if(next===place)return;
-    if(stage){scene.remove(stage);release(stage);stage=update=null;}
+    if(stage){update.dispose?.();scene.remove(stage);release(stage);stage=update=null;}
     place=next;shore.visible=!next;scene.fog=haze;
     if(next){
       stage=group(scene);scene.fog=null;
-      update=ship.land?landscapeAt(scene,stage,ship):bridge(stage,log);
+      update=inside(ship)?interior(scene,stage,ship):ship.land?landscapeAt(scene,stage,ship):bridge(stage,log,stamps);
     }
   }
   const draw=(renderer,cam,p,state,time,dt,bob,reduced)=>{
@@ -94,7 +96,7 @@ export function haven(scene,release){
       if(cam.zoom!==zoom){cam.zoom=zoom;cam.updateProjectionMatrix();}
       cam.position.set(p.x,(sea.ship.seat?1.873:sea.ship.land?1.63:1.76)+state.stride.y+bob,p.z);
       cam.rotation.set(p.pitch,-p.angle,0,'YXZ');
-      update(sea.ship,time,reduced);renderer.render(scene,cam);return true;
+      update(sea.ship,time,reduced,renderer,cam);renderer.render(scene,cam);return true;
     }
     if(wasFlying&&!flight)starsOverhead(sea,p,time);
     wasFlying=!!flight;
@@ -113,5 +115,5 @@ export function haven(scene,release){
     petals(t,arc);ship(t);kite(t,flight,cam);stars(sea.shower,time,reduced);
     water(renderer,cam,t,dusk,reduced);renderer.render(scene,cam);return ready;
   };
-  draw.dispose=water.dispose;return draw;
+  draw.dispose=()=>{update?.dispose?.();water.dispose();};return draw;
 }

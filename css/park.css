@@ -553,6 +553,10 @@ body[data-mode="ending"]::after{content:"";pointer-events:none;position:fixed;in
 @media(max-width:560px){[data-chapter] #hud #wayfinder{top:70px;left:46%}[data-chapter] #hud #studio-note{max-width:84vw;bottom:calc(12vh + 152px)}.photoleaves img{height:96px}#journal article{padding:16px}.itineraries,.photoleaves{gap:0 11px}#postcard:has(#bind-print:not([hidden])) img{max-height:calc(100% - 107px)}}
 @media(max-height:530px) and (orientation:landscape){[data-chapter] #hud #wayfinder{top:15px}#journal>div{max-height:89dvh}#journal nav button{min-height:36px}#journal article{padding:17px 28px}#journal p{margin-block:5px}#journal h2{margin-top:3px}.itineraries button{min-height:60px}}
 /* Nothing to collect at sea. Let the UI fade until the visitor moves again. */
+#detour{position:absolute;top:max(calc(env(safe-area-inset-top) + 60px),77px);left:50%;transform:translateX(-50%);color:#ffe6ae;font-size:13px;min-height:37px;gap:8px;background:#121b35b8;border-color:#ffc87970}
+#detour small{font:11px var(--mono);white-space:pre;color:#fff3dc}#detour i{display:flex;color:#ffb759}
+@media(max-height:530px){#detour{top:max(55px,calc(env(safe-area-inset-top) + 47px));padding:5px 11px;gap:6px;font-size:12px}}
+@media(max-width:540px){#detour{top:max(110px,calc(env(safe-area-inset-top) + 94px));font-size:12px;max-width:90vw}}
 #pilot{position:fixed;right:var(--safe);bottom:calc(6vh + 156px);min-height:42px;font-size:13px;color:#ffe5ac}
 @media(pointer:coarse),(hover:none){#pilot{bottom:max(10vh,env(safe-area-inset-bottom));padding:0 15px;font-size:12px}}
 [data-rainbow] #here small svg{display:none}
@@ -563,6 +567,8 @@ body[data-mode="ending"]::after{content:"";pointer-events:none;position:fixed;in
 [data-rainbow][data-mode=play] :is(header,#hud){transition:opacity .23s}
 [data-rainbow][data-mode=play][data-hushed] :is(header,#hud){opacity:0;transition-duration:1.24s}
 [data-rainbow][data-mode=play][data-hushed] :is(header,#hud) *{pointer-events:none!important}
+[data-rainbow]:has(#detour:not([hidden])) #toast{top:auto;bottom:calc(7vh + 66px);font-size:12px;padding:6px 13px}
+@media(max-height:530px){[data-rainbow]:has(#detour:not([hidden])) #toast{bottom:calc(4vh + 55px);max-width:52vw}}
 [data-rainbow] #toast{background:#101632df;max-width:min(540px,70vw);line-height:1.65;color:#fff4df}
 /* The water clock shares the view with the sculpture, not a separate menu. */
 #organ{position:fixed;right:var(--safe);bottom:max(7vh,env(safe-area-inset-bottom));min-height:44px;font-size:14px;color:#ffe1ae}

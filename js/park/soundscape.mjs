@@ -106,7 +106,7 @@ function instruments(ctx){
 }
 export function soundscape(){
   let ctx,fx,last=-1,phase,stepAt=0,bellAt=0,failed=false,muted=false;
-  let stars,starAt,soaring,arpeggio,recital,downbeat,course,landed,effect;
+  let stars,starAt,soaring,arpeggio,recital,downbeat,course,landed,effect,pulse;
   let foldAt,slideAt,signalAt,sparkAt=0,lensAt,chimeAt,petAt,lastCall,reply,birdAt=0,paw,kick,heard,whale,clicked,blossom,chord,rail;
   return (state,p,mode,stride,t)=>{
     if(failed)return;
@@ -265,12 +265,17 @@ export function soundscape(){
           const hz=starNotes[i];fx.bell(hz*.5,-.21);
           if(king.land)fx.bell(hz,.21,now+.185);
         }
+        if(king.pulse!=null&&king.pulse!==pulse){
+          const hz=starNotes[[0,1,3][king.step-1]];
+          fx.bell(hz,-.32);fx.bell(hz*1.5,.32,now+.21);
+          if(king.step===3)fx.bell(hz*2,0,now+.54);
+        }
         if(!king.land){
           const thrust=Math.sin(Math.PI*(king.elapsed??0)/crossing)**2;
           speed=thrust*6.2;hum=.009+.025*thrust;
         }
       }
-      course=king?.course;landed=king?.land;effect=king?.effect;
+      course=king?.course;landed=king?.land;effect=king?.effect;pulse=king?.pulse;
       set(fx.motor.pan,pan);
       set(fx.motor.gain,drive ? .059 : playing&&(state.drone||p.realm==='delivery'||state.chapter?.air) ? .021 : hum);
       set(fx.engine.frequency,drive?57+4*state.contest.speed:v?.count<4?144+speed*5:hum?85+speed*15:149);

@@ -28,7 +28,9 @@ import { scoreboard } from './park/scoreboard.mjs';
 import { setupSoundtrack } from './soundtrack.mjs';
 import { ensemble } from './ensemble.mjs';
 import {soaring} from './park/soaring.mjs';
-import {embark,nearKing,captain,homecoming,helm,walkShip,travelTime,crossing} from './park/king-route.mjs';
+import {boardingPass} from './park/boarding-pass.mjs';
+import {excursion,inside,focus,stepInside} from './park/excursions.mjs';
+import {passport,attachPassport,shipLabel,embark,nearKing,captain,homecoming,helm,walkShip,travelTime,crossing} from './park/king-route.mjs';
 import { again, seaMix } from './park/again.mjs';
 import { bindMouseSettings,mouseLook,requestMouseLock } from './park/mouse-look.mjs';
 import { buildWorld } from './park/motion.mjs';
@@ -48,6 +50,7 @@ const byLake=()=>state.seated?.phase==='lake';
 // An explicit turn of the dial takes ownership of the forecast. Simply
 // opening the dial to check the time must not interrupt the performance.
 const syncSky=bindAlmanac(state.sky,()=>{if(byLake()||byMusic(state.seated))state.seated.saved=null;}),foley=soundscape();
+const bookOfStars=passport();
 const key='charles-park-stamps-v1';
 let found=new Set();
 try{const list=JSON.parse(localStorage.getItem(key));if(Array.isArray(list))found=new Set(projects.filter(p=>list.includes(p.id)).map(p=>p.id));}catch{}
@@ -112,6 +115,7 @@ function recall(q){
     throughGlass(true);
     if(q.rainbow.course){
       embark(state.rainbow,player,q.rainbow.course,q.rainbow.land);
+      if(inside(q.rainbow))stepInside(state.rainbow.ship,player,q.rainbow.step);
       if(q.rainbow.seat)captain(state.rainbow.ship,player);
       if(q.rainbow.lit)state.rainbow.ship.effect=time-3;
     }else if(q.rainbow.rest)takeSeatBySea(state.rainbow,player);
@@ -479,7 +483,7 @@ function throughGlass(fromLink=false){
       fade.onfinish=()=>{sheet.hidden=true;sheet.width=sheet.height=1;};
     }else dissolve();
   }
-  placeInRegion('rainbow',strand);state.rainbow=rainbow(room,time);state.clockView=null;$('#toast').hidden=true;
+  placeInRegion('rainbow',strand);state.rainbow=rainbow(room,time);attachPassport(state.rainbow,bookOfStars);state.clockView=null;$('#toast').hidden=true;
   if(fromLink){parkPose=arrival(studio);show('play');}else resume();
   if(!fromLink)toast(t('game.kingHint'),6500);
 }
@@ -502,6 +506,8 @@ function pilotSeat(){
   dissolve();clearInput();captain(ship,player);wake();hud();
 }
 $('#pilot').onclick=pilotSeat;
+const beacon=$('#detour');
+beacon.onclick=()=>seaKey('G');
 function seaKey(code){
   const s=state.rainbow;if(mode!=='play'||!s)return;
   if(s.ship){
@@ -509,8 +515,13 @@ function seaKey(code){
     const land=s.ship.land;
     const skip=!land&&code==='E'&&(reduced.matches||s.ship.elapsed!=null);
     if(code==='Q'||land&&code==='R'||skip)dissolve();
-    helm(s,player,code,time,reduced.matches);
-    if(!s.ship||land!==s.ship.land||code==='R'&&land||s.ship.elapsed!=null){resetStride();clearInput();}
+    const result=helm(s,player,code,time,reduced.matches);
+    if(result==='move'){
+      if(code!=='Q'&&code!=='R')dissolve();
+      $('#toast').hidden=true;
+    }
+    if(result==='stamp')toast(`✧ ${t('game.stamp_'+s.ship.course)}　${s.stamps.size} / 3　·　${t('game.passReady')}`,3300);
+    if(result==='move'||!s.ship||land!==s.ship.land||code==='R'&&land||s.ship.elapsed!=null){resetStride();clearInput();}
     wake();hud();return;
   }
   if(code==='E'&&!s.flight&&!s.rest&&nearKing(player)){boardKing();return;}
@@ -529,7 +540,7 @@ function rainbowHud(s){
   const label=(q,v)=>{if($(q).textContent!==v)$(q).textContent=v;};
   const ship=s.ship,landing=ship?.land,crossingNow=ship?.elapsed!=null;
   const port=ship&&t('game.port_'+ship.course);
-  label('#here span',ship?landing?port:t('game.kingBridge'):t('game.rainbow'));
+  label('#here span',t(ship?shipLabel(ship):'game.rainbow'));
   label('#here b',state.music?.()?'♫  '+t(ship?'game.kingTrack':'game.prismTrack'):'✦');
   trigger.hidden=!!s.flight;$('#armchair').hidden=!!s.flight||crossingNow;$('#calling-card').hidden=crossingNow;
   if(ship){
@@ -537,10 +548,24 @@ function rainbowHud(s){
     const chair=$('#pilot span'),key=ship.seat?'game.kingStand':'game.kingSeat';
     if(chair.dataset.i18n!==key)window.siteI18n.setText(chair,key);
     jump.hidden=!landing;
-    label('#use span',landing?t('game.do_'+ship.course):crossingNow?
-      `${t('game.kingSkip')} · ${Math.floor(100*ship.elapsed/crossing)}%`:t('game.kingLaunch')+' · '+port);
+    let action=landing?t('game.do_'+ship.course):crossingNow?
+      `${t('game.kingSkip')} · ${Math.floor(100*ship.elapsed/crossing)}%`:t('game.kingLaunch')+' · '+port;
+    if(excursion(ship)){
+      const [,arrow,,distance]=beacon.children,f=focus(ship,player),done=ship.step===3;
+      beacon.hidden=false;arrow.hidden=done;
+      arrow.style.transform=`rotate(${f.angle-player.angle-Math.PI/2}rad)`;
+      const task=inside(ship)?done?t('game.walkView'):t('game.step_'+ship.course+ship.step):t('game.walk_'+ship.course);
+      label('#detour span',task);
+      const count=inside(ship)?`${ship.step}/3`:s.stamps.has(ship.course)?'✧':'';
+      const stats=done?count:`${count?count+' · ':''}${Math.round(f.d)} m`;
+      if(distance.textContent!==stats)distance.textContent=stats;
+      if(done)action=t('game.walkAgain');
+      else if(f.close)action=inside(ship)?task:t('game.walkIn')+' · '+task;
+      else if(inside(ship))action=t('game.walkNear')+' · '+task;
+    }
+    label('#use span',action);
   }else if(!s.flight)label('#use span',t(!s.rest&&nearKing(player)?'game.boardKing':'game.moonward'));
-  const choices=ship?landing?['kingReturn','kingView','kingChart']:[crossingNow?'kingAbort':'kingHome','kingPrev','kingNext']:
+  const choices=ship?landing?[inside(ship)?'walkBack':'kingReturn','kingView','kingChart']:[crossingNow?'kingAbort':'kingHome','kingPrev','kingNext']:
     ['returnPrint',s.rest?'stand':'swing',s.flight?'landKite':'liftKite'];
   for(const [i,q] of ['#rise','#armchair','#calling-card'].entries()){
     const el=$(q+' span'),k='game.'+choices[i];if(el.dataset.i18n!==k)window.siteI18n.setText(el,k);
@@ -989,6 +1014,7 @@ function playOrgan(){
 $('#organ').onclick=playOrgan;
 function hud() {
   if(!state.rainbow?.ship)$('#pilot').hidden=true;
+  if(!excursion(state.rainbow?.ship))beacon.hidden=true;
   const organ=$('#organ'),show=performing(state.organ,time);
   organ.hidden=!atOrgan();
   if(!organ.hidden){
@@ -1098,13 +1124,17 @@ function printView(showExtra){
   const card=currentPhoto.id==='studio-card',chart=currentPhoto.id==='studio-chart';
   $('#studio-links').hidden=!card;
   const dawn=currentPhoto.id==='dawn-bells';
-  const extra=card||chart||dawn?null:port||coastal||cat||bay?currentPhoto.strip:aerial?filmPrint:keepsake;
-  const label=t(port?'game.dawnAlbum':bay?'game.starChart':cat?'game.catAlbum':coastal?'game.afterlight':aerial?'game.triptych':'game.ticket');
+  const pass=currentPhoto.id==='rainbow'&&state.rainbow?.log?.size>0;
+  if(pass&&showExtra&&!currentPhoto.strip){
+    try{currentPhoto.strip=boardingPass(state.rainbow,t);}catch{toast(t('game.printError'));return;}
+  }
+  const extra=card||chart||dawn?null:pass||port||coastal||cat||bay?currentPhoto.strip:aerial?filmPrint:keepsake;
+  const label=t(pass?'game.kingTicket':port?'game.dawnAlbum':bay?'game.starChart':cat?'game.catAlbum':coastal?'game.afterlight':aerial?'game.triptych':'game.ticket');
   img.src=link.href=showExtra?extra:currentPhoto.src;
-  link.download=`Lumen-${showExtra?(port?'dawn-bells':bay?'voyage-chart':cat?'cat-album':coastal?'afterlight':aerial?'triptych':'ticket'):currentPhoto.id}-${Date.now()}.jpg`;
+  link.download=`Lumen-${showExtra?(pass?'king-pass':port?'dawn-bells':bay?'voyage-chart':cat?'cat-album':coastal?'afterlight':aerial?'triptych':'ticket'):currentPhoto.id}-${Date.now()}.jpg`;
   img.alt=showExtra?label:currentPhoto.alt;
-  window.siteI18n.setText(link.firstElementChild,dawn?'game.saveFilm':card?'game.saveBusiness':chart?'game.keepChart':showExtra?(bay?'game.keepChart':cat?'game.keepAlbum':port||coastal||aerial?'game.saveFilm':'game.saveTicket'):'game.saveCard');
-  swap.hidden=!extra;swap.textContent=showExtra?t('game.postcard'):label;
+  window.siteI18n.setText(link.firstElementChild,dawn?'game.saveFilm':card?'game.saveBusiness':chart?'game.keepChart':showExtra?(pass?'game.savePass':bay?'game.keepChart':cat?'game.keepAlbum':port||coastal||aerial?'game.saveFilm':'game.saveTicket'):'game.saveCard');
+  swap.hidden=!extra&&!pass;swap.textContent=showExtra?t('game.postcard'):label;
   swap.onclick=()=>printView(!showExtra);
 }
 function photograph(){
@@ -1114,7 +1144,7 @@ function photograph(){
   const film=onFilm(id);let strip;
   const label=drone?`${clockFace(state.sky.hour)}   /   ${drone.y.toFixed(1)} m`:'';
   const ship=state.rainbow?.ship;
-  const title=ship?t(ship.land?'game.port_'+ship.course:'game.kingBridge'):byMusic(state.seated)?t('game.'+state.seated.phase):state.study&&inBedroom(player)?t('game.bedroom'):state.study?.up?t('game.loft'):state.study?.seat?t('game.'+nights[state.study.weather]):byLake()?t('game.'+verse(state.sky))+'  ·  '+clockFace(state.sky.hour):film?t('photograph.'+film.stem):drone?t('game.aerial')+' · '+label:t('game.'+(player.realm||'name'))+(stride.index===summit?' · '+t('game.dawn'):'');
+  const title=ship?t(shipLabel(ship)):byMusic(state.seated)?t('game.'+state.seated.phase):state.study&&inBedroom(player)?t('game.bedroom'):state.study?.up?t('game.loft'):state.study?.seat?t('game.'+nights[state.study.weather]):byLake()?t('game.'+verse(state.sky))+'  ·  '+clockFace(state.sky.hour):film?t('photograph.'+film.stem):drone?t('game.aerial')+' · '+label:t('game.'+(player.realm||'name'))+(stride.index===summit?' · '+t('game.dawn'):'');
   try{
     const stable=state.rainbow?.ship?.elapsed==null&&!state.rainbow?.flight&&!player.trip&&ride===null&&!state.study?.climb&&!state.chapter?.ride&&!(state.harbor&&aboard(state.harbor))&&!state.cat?.shot&&stride.tour==null;
     const negative=stable?bookmark(id,player,state):null;
@@ -1410,6 +1440,7 @@ window.addEventListener('keydown',e=>{
   if(mode==='ending'){if(e.code==='Escape')goHome();return;}
   if(mode==='journal'){if(['Escape','KeyB','KeyM'].includes(e.code)&&!e.repeat)closeBook();return;}
   if(e.code==='KeyB'&&!e.repeat&&['play','intro','pause','map','journeys'].includes(mode)){journal();return;}
+  if(e.code==='KeyG'&&!e.repeat&&excursion(state.rainbow?.ship)){seaKey('G');return;}
   if(state.rainbow&&mode==='play'&&!e.repeat&&['KeyR','KeyC','KeyQ'].includes(e.code)){seaKey(e.code[3]);return;}
   if(state.chapter&&mode==='play'&&!e.repeat){
     if(e.code==='KeyR'){routeAction(true);return;}

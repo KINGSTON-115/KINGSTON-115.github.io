@@ -76,6 +76,7 @@ export function parkPage(){return `<!DOCTYPE html>
       <button class="glass" id="reframe"><kbd>R</kbd>${text('reframe')}${icon('aerial')}</button>
       <small class="desktop">${text('flightKeys')}<span id="piloting"></span></small>
     </div>
+    <button id="detour" class="glass" hidden><kbd>G</kbd><i>${icon('right')}</i><span></span><small></small></button>
     <div id="wayfinder" hidden><i>${icon('right')}</i><span></span><small></small></div>
     <div id="pad" class="touch" role="group" aria-label="" data-i18n-aria-label="game.stick"><i></i></div>
     <button id="jump" type="button" class="round touch" aria-label="" data-i18n-aria-label="game.jump" hidden>${icon('jump')}</button>

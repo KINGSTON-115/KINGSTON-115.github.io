@@ -1,12 +1,19 @@
 // Names on the map, brass signs, and the field guide share one key.
+import {excursions} from './excursions.mjs';
 import {ports} from './king-route.mjs';
 import {routeWords} from './routes.mjs';
 export const parkWords = {
   ...routeWords,
   ...Object.fromEntries(ports.flatMap(p=>[['game.port_'+p.id,p.name],['game.do_'+p.id,p.action]])),
+  ...Object.fromEntries(excursions.flatMap(e=>[['game.walk_'+e.id,e.name],['game.stamp_'+e.id,e.stamp],
+    ...e.steps.map((label,i)=>['game.step_'+e.id+i,label])])),
+  'game.walkIn':['进入','Enter'],'game.walkBack':['回到外面','Go outside'],'game.walkNear':['走近','Approach'],
+  'game.walkAgain':['再看一次','Replay'],'game.walkView':['全景','Panorama'],'game.walkSeal':['航印','Stamp'],
+  'game.kingTicket':['国王号船票','King boarding pass'],'game.savePass':['保存船票','Save pass'],
+  'game.passReady':['相机里有一张船票','Open the camera for your pass'],
   'game.kingBridge':['国王号 · 驾驶舱','King · Bridge'],'game.boardKing':['登上国王号','Board the King'],
   'game.kingHint':['沿右边的金色航标登上国王号，也可以在地图里直接登船。','Follow the gold lights on the right or board the King from the map.'],
-  'game.chartHelp':['在星图上选一站，回到舵前启航。亮起的星星记录这次旅程。','Plot a course, then launch from the wheel. Lit stars mark this voyage.'],
+  'game.chartHelp':['选一站，回到舵前启航。前三站落地后跟着路标走，沿途可收集三枚航印。','Choose a stop and launch. Follow the beacons at stops 1–3 to collect three stamps.'],
   'game.kingSeat':['坐上驾驶位','Take the helm'],'game.kingStand':['离开驾驶位','Leave the helm'],
   'game.kingPrev':['上一站','Previous'],'game.kingNext':['下一站','Next stop'],
   'game.kingLaunch':['启航','Launch'],'game.kingSkip':['直接降落','Land now'],'game.kingAbort':['停止航行','Abort flight'],

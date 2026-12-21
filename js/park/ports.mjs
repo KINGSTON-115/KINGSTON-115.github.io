@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {group,mesh,basic,lights,paint,tau,random,workshop,sign} from './art.mjs';
+import {excursion} from './excursions.mjs';
 import {destination,iceWalls,crystalPath} from './king-route.mjs';
 import {hoop,oval} from './king.mjs';
 
@@ -371,6 +372,27 @@ export function landscapeAt(scene,g,ship){
   g.add(new T.HemisphereLight(warm?'#ffe1ad':'#ceddff',warm?'#df665c':'#9088bf',night?1.28:1.68));
   const sun=new T.DirectionalLight(night?'#bfe5ff':'#ffe0b4',night?1.36:2.29);sun.position.set(-8,10,-3);g.add(sun);
   horizon(g,b,rng,port);floor(g,rng,grounds[id],id);
-  const animate=scenes[id](g,b,rng);b.finish();
-  return (s,time,reduced)=>animate(reduced?0:time,s.effect==null?-1:reduced?3.4:time-s.effect);
+  const animate=scenes[id](g,b,rng),e=excursion(ship);
+  const compass=e&&trailhead(g,b,e);
+  b.finish();
+  return (s,time,reduced)=>{
+    const t=reduced?0:time;
+    if(compass){compass.position.y=1.39+.11*Math.sin(t*1.87);compass.rotation.y=.53*Math.sin(t*.92);}
+    animate(t,s.effect==null?-1:reduced?3.4:time-s.effect);
+  };
+}
+// A suspended diamond is also the language of the three indoor trails.
+function trailhead(g,b,{gate:[x,z],ink}){
+  const mark=group(g,x,1.39,z),m=workshop(mark);
+  for(const sign of [-1,1]){
+    m.rod('!'+ink,.024,[0,.59,0],[sign*.39,0,0]);
+    m.rod('!#fff6c3',.024,[0,-.59,0],[sign*.39,0,0]);
+    b.add('circle','!'+ink,x+sign*.93,.038,z,.047,.05,.047);
+  }
+  m.bulb(0,0,0,.094,2.2,ink);m.add('orb','!#fff1ae',0,-.72,0,.047,.087,.047);m.finish();
+  for(let i=0;i<32;i++){
+    const a=tau*i/32,r=i%4?.78:.86;
+    b.add('box',i%4?'!'+ink:glint,x+r*Math.sin(a),.056,z+r*Math.cos(a),.104,.028,i%4?.06:.28,a);
+  }
+  return mark;
 }

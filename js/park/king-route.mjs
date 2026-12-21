@@ -1,3 +1,4 @@
+import {excursions,excursion,inside,explore,walkInterior} from './excursions.mjs';
 import {starsOverhead} from './promise.mjs';
 
 // The course is a collection of memories, not a claim about orbital geography.
@@ -11,6 +12,32 @@ export const ports=[
   {id:'drift',name:['雪原 · 冰墙迷宫','Snow · Ice maze'],action:['追随冰晶','Follow the crystals'],sky:['#102853','#537fb0','#d1f7ff'],ink:'#a8fffe'},
   {id:'ring',name:['牛族 · 竞技场','Arena · The stands'],action:['点燃圣火','Light the braziers'],sky:['#6c3653','#ee8265','#ffe298'],ink:'#ffd260'},
 ];
+// Only a genuine landing or a completed side walk writes to this booklet.
+// Album poses and partial interactions are deliberately kept out of it.
+const passKey='charles-king-passport-v1';
+export function passport(storage){
+  const log=new Set(),stamps=new Set();
+  function merge(){
+    try{
+      const raw=JSON.parse((storage??localStorage).getItem(passKey));
+      if(Array.isArray(raw?.log))for(const {id} of ports)if(raw.log.includes(id))log.add(id);
+      if(Array.isArray(raw?.stamps))for(const {id} of excursions)if(raw.stamps.includes(id))stamps.add(id);
+      if(raw?.welcomed===true&&log.size===ports.length)book.welcomed=true;
+    }catch{} // A private window still gets a page-long voyage.
+  }
+  const book={log,stamps,welcomed:false,save(){
+    merge();
+    try{
+      (storage??localStorage).setItem(passKey,JSON.stringify({log:[...log],stamps:[...stamps],welcomed:book.welcomed}));
+      return true;
+    }catch{return false;}
+  }};
+  merge();return book;
+}
+export function attachPassport(sea,book){
+  sea.log=book.log;sea.stamps=book.stamps;sea.welcomed=book.welcomed;
+  sea.save=()=>{if(sea.welcomed)book.welcomed=true;const saved=book.save();sea.welcomed=book.welcomed;return saved;};
+}
 export const mooring={x:7.25,z:-15};
 export const gangway={x:3.7,z:-6.38,angle:.39,pitch:.294};
 export const bridgePose={x:-2.11,z:1.84,angle:.417,pitch:-.089};
@@ -36,7 +63,7 @@ export function arrivalPose(course){
 }
 function landAt(sea,p){
   const s=sea.ship;s.elapsed=s.seat=null;s.land=true;sea.lastPort=s.course;
-  (sea.log??=new Set()).add(s.course);
+  (sea.log??=new Set()).add(s.course);sea.save?.();
   Object.assign(p,arrivalPose(s.course));
 }
 export function travelTime(sea,p,dt,reduced){
@@ -51,12 +78,15 @@ export function travelTime(sea,p,dt,reduced){
 export function homecoming(sea,p,spot,time){
   sea.ship=sea.rest=sea.flight=null;Object.assign(p,spot);
   if(sea.log?.size===ports.length&&!sea.welcomed){
-    sea.welcomed=true;starsOverhead(sea,p,time);
+    sea.welcomed=true;sea.save?.();starsOverhead(sea,p,time);
   }
 }
 export function helm(sea,p,key,time,reduced){
   const s=sea.ship;
   if(s.land){
+    const result=explore(sea,p,key,time);
+    if(result==='stamp')sea.save?.();
+    if(result)return result;
     if(key==='Q')embark(sea,p,changeCourse(s.course,1));
     if(key==='R')Object.assign(p,arrivalPose(s.course));
     if(key==='E')s.effect=time;
@@ -68,13 +98,14 @@ export function helm(sea,p,key,time,reduced){
   }else if(key==='E'){
     if(reduced||s.elapsed!=null)landAt(sea,p);
     else s.elapsed=0;
-  }else if(s.elapsed==null)s.course=changeCourse(s.course,key==='C'?1:-1);
+  }else if(s.elapsed==null&&(key==='C'||key==='R'))s.course=changeCourse(s.course,key==='C'?1:-1);
 }
 // Wall centre, width and depth shared by the ice mason and collision test.
 export const iceWalls=[[-8,9,11,1.1],[9,9,9,1.1],[1,4,14,1.1],[-6,.5,1.1,8],
   [-11,-3,10,1.1],[9,-3,11,1.1],[3.5,-6,1.1,7],[-8,-9,13,1.1],[12,1,1.1,7]];
 export const crystalPath=[[0,14],[0,7],[9.35,7],[9.35,0],[.6,0],[.6,-14]];
 export function walkShip(ship,x,z){
+  if(inside(ship))return walkInterior(ship,x,z);
   const r=Math.hypot(x,z);
   if(!ship.land){
     if(ship.seat)return x===atWheel.x&&z===atWheel.z;
@@ -92,12 +123,14 @@ export function walkShip(ship,x,z){
     default:return false;
   }
 }
+export const shipLabel=s=>!s.land?'game.kingBridge':(inside(s)?'game.walk_':'game.port_')+s.course;
 export function seaPrint(sea){
   const s=sea.ship;
-  return s?{rest:false,course:s.course,land:s.land,lit:s.effect!=null,seat:!!s.seat}:{rest:!!sea.rest};
+  return s?{rest:false,course:s.course,land:s.land,lit:s.effect!=null,seat:!!s.seat,...(inside(s)?{step:s.step}:{})}:{rest:!!sea.rest};
 }
 export function validSeaPrint(q,p){
   if(typeof q?.rest!=='boolean'||Math.hypot(p.x,p.z)>37)return false;
+  if(inside(q)&&(!excursion(q)||!Number.isInteger(q.step)||q.step<0||q.step>3))return false;
   if(q.course===undefined)return q.land===undefined&&q.lit===undefined&&q.seat===undefined;
   return !q.rest&&typeof q.land==='boolean'&&typeof q.lit==='boolean'&&typeof q.seat==='boolean'&&
     !(q.land?q.seat:q.lit)&&!!destination(q)&&walkShip(q,p.x,p.z);
