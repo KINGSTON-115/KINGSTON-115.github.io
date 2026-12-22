@@ -1,0 +1,92 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {messages} from '../js/locales.mjs';
+import {ensemble} from '../js/ensemble.mjs';
+import {arrival,audibleIsland,polar,projects,turn,entrance,plaza,gallery} from '../js/park/plan.mjs';
+import {islandCue,islandScores} from '../js/park/island-scores.mjs';
+
+test('every project has a bilingual score and an independent melodic and rhythmic identity',()=>{
+  assert.deepEqual(islandScores.map(s=>s.id),projects.map(p=>p.id));
+  const contours=new Set(),rhythms=new Set(),parts=new Set();
+  for(const s of islandScores){
+    for(const key of ['track_'+s.id,'liner_'+s.id,...['Play','Pause','Label'].map(k=>'track_'+s.id+k)]){
+      assert.ok(messages['game.'+key]?.every(Boolean),key);
+    }
+    assert.ok(s.length>=32&&s.length*s.phrase>70);
+    assert.equal(s.changes.length,s.length);
+    const head=s.rows.slice(0,8).flat();
+    const pitches=head.filter(Number.isFinite);
+    contours.add(pitches.map(p=>p-pitches[0]).join(','));
+    rhythms.add(head.map(p=>Number.isFinite(p)?'x':p).join(''));
+    const heard=new Set();let varied=false;
+    for(let i=0;i<s.length;i++){
+      assert.equal(s.rows[i].length,s.steps,`${s.id} bar ${i+1}`);
+      assert.equal(s.changes[i].length,5);
+      const events=s.notes(i),second=s.notes(i+s.length);
+      assert.deepEqual(s.notes(i+2*s.length),events);
+      if(JSON.stringify(events)!==JSON.stringify(second))varied=true;
+      for(const e of [...events,...second,...s.accent?.(i)??[]]){
+        const {part,at,hz,duration,level,pan}=e;
+        assert.ok(at>=0&&at<s.phrase&&hz>30&&hz<5000&&Math.abs(pan)<=1,`${s.id} ${i} ${part}`);
+        assert.ok(duration>0&&duration<10&&level>0&&level<2);
+        if(part==='bow')assert.ok(duration>1.14);
+        for(const mix of Object.values(s.mixes))assert.ok(mix[part]>=0&&mix[part]<1.5,part);
+        heard.add(part);parts.add(part);
+      }
+    }
+    assert.ok(varied&&heard.size>=5,s.id);
+  }
+  assert.equal(contours.size,10);assert.equal(rhythms.size,10);assert.ok(parts.size>=24);
+});
+
+test('turning away and walking the ring keep the music, with no plaza blip at a shared boundary',()=>{
+  for(const site of projects){
+    const pose=arrival(site);
+    assert.equal(audibleIsland(pose),site);
+    assert.equal(audibleIsland({...pose,angle:pose.angle+Math.PI},site),site);
+    assert.equal(audibleIsland({...pose,realm:'garden'},site),null);
+    assert.equal(audibleIsland(polar(site.angle,19.4),site),null);
+    for(const p of [entrance,plaza,gallery])assert.equal(audibleIsland(arrival(p),site),null);
+  }
+  for(const r of [21.53,24.2,26.67])for(const a of projects){
+    const b=projects.find(p=>Math.abs(p.angle-a.angle-turn)<1e-6);if(!b)continue;
+    let island=a,changes=0;
+    for(let k=0;k<=100;k++){
+      const next=audibleIsland(polar(a.angle+turn*k/100,r),island);
+      assert.ok(next);if(next!==island)changes++;island=next;
+    }
+    assert.equal(changes,1);assert.equal(island,b);
+    for(const side of [-.001,.001]){
+      const p=polar(a.angle+turn/2+side,r);
+      assert.equal(audibleIsland(p,a),a);assert.equal(audibleIsland(p,b),b);
+    }
+  }
+});
+
+test('each control changes its own arrangement, and the keyboard gives the solo back',()=>{
+  const actions={signal:[{kd:1.5},{kd:4}],pcb:[{spread:true}],knowledge:[{entry:'test'},{entry:''}],
+    clock:[{sky:{hour:12}}],drone:[{fly:true}],laser:[{fast:true}],culture:[{dye:1},{dye:2},{dye:3}],piano:[{soloUntil:2000}]};
+  for(const {id,mixes,accent} of islandScores){
+    assert.equal(islandCue(id,{sky:{hour:23}},0),id);
+    const variants=actions[id]??[];
+    assert.ok(variants.length||accent,id);
+    const cues=variants.map(s=>islandCue(id,s,1000));
+    assert.deepEqual(new Set([id,...cues]),new Set(Object.keys(mixes)));
+    for(const cue of cues)assert.notDeepEqual(mixes[cue],mixes[id]);
+  }
+  assert.equal(islandCue('piano',{soloUntil:2000},2001),'piano');
+  const ping=islandScores.find(s=>s.id==='ship').accent(0);
+  assert.equal(ping.length,3);assert.ok(ping[1].pan<0&&ping[2].pan>0&&ping[1].level>ping[2].level);
+});
+
+test('a live accent follows the sounding chord, not the queued one; a fader change keeps the bar',()=>{
+  const node=()=>({gain:{setTargetAtTime(){}},frequency:{},delayTime:{},Q:{},pan:{},connect(dest){return dest;}});
+  const ctx={sampleRate:2000,currentTime:0,createBuffer:(_,n)=>({getChannelData:()=>new Float32Array(n)}),createPeriodicWave(){},
+    createGain:node,createAnalyser:node,createBiquadFilter:node,createDelay:node,createConvolver:node,createStereoPanner:node};
+  const heard=[],note=i=>[{part:'solo',pan:0,at:0,i}];
+  const band=ensemble(ctx,{id:'test',mixes:{test:{solo:1},open:{solo:.6}},notes:note,accent:i=>note('answer '+i),voices:()=>n=>heard.push(n.i)});
+  band.arrange('test');band.playPhrase(0,0);assert.equal(band.arrange('open'),false);band.playPhrase(1,3);
+  ctx.currentTime=2.6;band.accent('test');band.accent('test');band.accent('other');
+  ctx.currentTime=3.4;band.accent('test');band.arrange('opening');band.accent('test');
+  assert.deepEqual(heard,[0,1,'answer 0','answer 1']);
+});

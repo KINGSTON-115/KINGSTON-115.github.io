@@ -14,9 +14,9 @@
   <meta property="og:description" content="在莫比乌斯环上竞速，走进九幅画境，漫游 Charles 的十座作品岛、水上摄影馆与灯塔工作室。" data-i18n-content="game.description">
   <meta property="og:image" content="https://kingston-115.github.io/assets/overture-valley.webp">
   <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/park.css?v=fdbddaf9bb4c">
-  <script src="js/i18n.min.js?v=e49d65e3015f"></script>
-  <script defer src="js/park.min.js?v=893224fb1dd3"></script>
+  <link rel="stylesheet" href="css/park.css?v=9417905855e4">
+  <script src="js/i18n.min.js?v=67858e9c6ede"></script>
+  <script defer src="js/park.min.js?v=18330894649d"></script>
 </head>
 <body data-mode="intro">
   <canvas id="world" aria-label="第一人称三维主题乐园" data-i18n-aria-label="game.canvas"></canvas>
@@ -26,7 +26,7 @@
   <path pathLength="1" d="M48 28C64 12 57 4 43 9C19 17 -3 47 6 58C15 69 46 49 63 30C76 15 81 4 76 5C70 6 59 24 45 57C56 41 70 32 70 38C70 42 60 55 67 54C75 53 84 39 93 37C103 34 99 44 87 51C73 59 80 38 99 37L104 34C99 40 91 54 99 51C106 49 114 38 117 33L110 49C118 38 124 29 128 32C132 34 123 40 133 37C145 34 164 5 158 5C150 6 125 56 143 46C152 41 158 28 166 30C171 32 161 40 152 40C150 50 167 46 184 28C187 25 190 25 189 27C186 30 179 30 184 37C192 50 168 49 172 44C176 40 199 47 225 29"/>
   <path pathLength="1" d="M36 71Q104 50 237 53"/>
 </svg></a>
-    <div id="here" hidden><span></span><small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H7L9 4H15L17 7H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z"/></svg><b></b></small></div>
+    <div id="here" hidden><span></span><em></em><small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q13 11 22 12Q13 13 12 23Q11 13 2 12Q11 11 12 1Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7H7L9 4H15L17 7H22V20H2ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13Z"/></svg><b></b></small></div>
     <nav><div class="language-picker " data-language-picker role="group" aria-label="选择语言" data-i18n-aria-label="language.label" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" lang="en" aria-pressed="false">EN</button></div>
       <details id="mouse-settings">
         <summary class="round" title="鼠标设置" aria-label="鼠标设置" data-i18n-title="game.mouseSettings" data-i18n-aria-label="game.mouseSettings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0ZM12 6v4"/></svg></summary>
@@ -137,7 +137,12 @@
     </div>
   </section>
   <div id="passage" aria-hidden="true"></div>
-  <section id="card" hidden><button id="card-close" class="round" type="button" aria-label="关闭" data-i18n-aria-label="game.close" title="关闭" data-i18n-title="game.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button><small></small><h2></h2><p></p><div id="toy"></div></section>
+  <section id="card" hidden><button id="card-close" class="round" type="button" aria-label="关闭" data-i18n-aria-label="game.close" title="关闭" data-i18n-title="game.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button><small></small><h2></h2><p></p>
+    <div id="liner" hidden><button type="button" class="music-toggle" data-music hidden aria-pressed="false" aria-label="背景音乐《纸上潮汐》" data-i18n-aria-label="common.musicLabel" title="播放原创配乐《纸上潮汐》" data-i18n-title="common.musicPlay">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 18V5L21 2V15M7 8L21 5M7 18a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0M21 15a3 2.5 0 1 1-6 0a3 2.5 0 1 1 6 0"/></svg>
+  <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+</button><div><strong></strong><span></span></div><button id="next-island" type="button" data-i18n-title="game.nextTrack" data-i18n-aria-label="game.nextTrack" title="前往下一座项目岛试听" aria-label="前往下一座项目岛试听"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L16 12L5 19ZM19 5V19"/></svg></button></div>
+    <div id="toy"></div></section>
   <section id="journal" class="overlay" hidden role="dialog" aria-modal="true" data-i18n-aria-label="game.folio"><div></div></section>
   <button class="glass" id="land-paper" hidden><span data-i18n="game.returnFlight">跳过飞行 · 回到签名</span></button>
   <section id="postcard" class="overlay" hidden>

@@ -162,6 +162,7 @@ export function setupSoundtrack(getScene, createBand=ensemble) {
   restore();
   // Interactive cues may borrow the unlocked clock, but never bypass mute.
   const audio=()=>timer ? context : null;
+  audio.accent=id=>{if(timer)band.accent?.(id);};
   audio.title=key=>{if(key!==title){title=key;sync();}};
   // The tempo of the sea and the park share the same eighth-note grid.
   audio.nextPulse=()=>next-Math.floor((next-context.currentTime-.04)/eighth)*eighth;

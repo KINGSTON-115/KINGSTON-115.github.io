@@ -3,7 +3,27 @@ import {excursions} from './excursions.mjs';
 import {uranus} from './uranus.mjs';
 import {ports} from './king-route.mjs';
 import {routeWords} from './routes.mjs';
+// Liner notes double as invitations to play a particular part of the score.
+const tracks={
+  signal:['过零之后','After Zero','调高 Kd，听颤音琴的回响逐渐收住。','Raise Kd to quiet the vibraphone echoes.'],
+  pcb:['铜箔间的萤火','Fireflies in Copper','展开电路，听马林巴与拇指琴之间的中提琴。','Separate the layers to hear a viola between marimba and kalimba.'],
+  knowledge:['云端借阅证','A Library in the Clouds','写入一条知识，给单簧管的提问添一句回音。','Save an entry to answer the clarinet.'],
+  clock:['第十三扇窗','The Thirteenth Window','拨动光阴盘，白昼的手风琴与夜里的钢片琴交班。','Turn the dial from daylight accordion to midnight celesta.'],
+  drone:['借一段上升气流','Borrowed Lift','让无人机起飞，听长笛越过圆号。','Launch the drone and let the flute soar above the horn.'],
+  laser:['田垄上的切分音','Row by Row','加速扫描，木鱼沿着吉他的切分节奏来回走。','Speed up the scan to trace the guitar rhythm in woodblocks.'],
+  ship:['水下第七盏星','The Seventh Light Below','向湖心发出声波，听手碟之间一远一近的两声回应。','Send a pulse. Listen for two echoes between handpan strokes.'],
+  culture:['经纬之间','Warp and Weft','换一色织锦，听筝、箫和拨弦轮流浮出。','Change dyes to bring out the zheng, xiao or lute.'],
+  piano:['空着的第八键','The Eighth Key','弹几个音，方波与电钢琴会把主旋律让给你。','Play a few notes. The square wave and electric piano will step back.'],
+  web:['信的背面是天空','Sky on the Reverse','放飞纸飞机，竖琴从左边飞向右边。','Launch a paper plane to send a harp run across the sky.'],
+};
 export const parkWords = {
+  'game.nextTrack':['前往下一座项目岛试听','Listen on the next project island'],
+  ...Object.fromEntries(Object.entries(tracks).flatMap(([id,[zh,en,note,hint]])=>[
+    ['game.track_'+id,[zh,en]],['game.liner_'+id,[note,hint]],
+    ['game.track_'+id+'Label',['背景音乐《'+zh+'》','Background music: '+en]],
+    ['game.track_'+id+'Play',['播放《'+zh+'》','Play '+en]],
+    ['game.track_'+id+'Pause',['暂停《'+zh+'》','Pause '+en]],
+  ])),
   ...routeWords,
   ...Object.fromEntries(ports.flatMap(p=>[['game.port_'+p.id,p.name],['game.do_'+p.id,p.action]])),
   ...Object.fromEntries(excursions.flatMap(e=>[['game.walk_'+e.id,e.name],['game.stamp_'+e.id,e.stamp],

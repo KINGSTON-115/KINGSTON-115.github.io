@@ -17,6 +17,22 @@ export const projects = plates.map((plate,i)=>{
   return {...plate,...polar(angle,30),angle,number:String(i+1).padStart(2,'0'),summary:`home.${summary}Summary`};
 });
 export const exhibits = [plaza,...projects];
+
+// A listener can turn away from a print, or step back onto the ring to look
+// at it. Keep the orchestra there until the next island is distinctly nearer.
+export function audibleIsland(p,previous){
+  if(p.realm||p.trip||Math.hypot(p.x,p.z)<20.6)return null;
+  const d=previous?distance(p,previous):Infinity;
+  // On the inner edge of the ring the midpoint is 10.77 m from both
+  // stages. Overlap the two fields so the plaza never cuts in for a beat.
+  let island=d<11.55?previous:null;
+  let radius=island?d-.9:8.55;
+  for(const candidate of projects){
+    const d=distance(p,candidate);
+    if(d<radius){island=candidate;radius=d;}
+  }
+  return island;
+}
 // Cut a bay between the two eastern stages for the observation wheel.
 export const pierAngle = 1.5*turn;
 export const wheel = {id:'wheel',...polar(pierAngle,40),angle:pierAngle};

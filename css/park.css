@@ -623,3 +623,16 @@ body[data-mode="ending"]::after{content:"";pointer-events:none;position:fixed;in
   [data-song] #here small{font-size:10px}[data-song] #here svg{display:none}
 }
 @media(max-height:530px) and (orientation:landscape){[data-song] #toast{top:13.5%;padding:6px 12px;font-size:12px}}
+
+/* Sleeve notes share the transport and mute state with the brass header. */
+#here em{color:var(--gold);font:14px var(--song);white-space:nowrap}
+#here em:empty{display:none}
+#liner{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 0;border-block:1px solid #ffda9836;background:linear-gradient(90deg,transparent,#f5cd7910,transparent)}
+#liner .music-toggle{width:44px;flex:none}
+#liner .sound-bars{display:none}
+#liner strong{font:600 16px/1.45 var(--song);color:var(--gold)}
+#liner div span{display:block;font-size:12px;line-height:1.6;color:#e4e8dc;margin-top:2px}
+#next-island{min-width:40px;height:44px;margin-left:auto;color:var(--gold)}
+#next-island svg{width:17px;height:17px;stroke-linejoin:round;stroke-linecap:round}
+@media(max-width:740px){#here em{display:none}}
+@media(max-height:560px),(max-width:720px){#liner{gap:8px;padding:8px 0;margin-top:10px}#liner strong{font-size:14px}#liner div span{font-size:11px}#liner .music-toggle{width:39px;height:39px}#next-island{min-width:35px}}

@@ -40,7 +40,7 @@ export function parkPage(){return `<!DOCTYPE html>
   <div class="shade"></div><div id="mist" aria-hidden="true" hidden></div><canvas id="transfer" aria-hidden="true" hidden></canvas>
   <header>
     <a href="index.html" class="wordmark" aria-label="" data-i18n-aria-label="common.home">${signature}</a>
-    <div id="here" hidden><span></span><small>${icon('star')}${icon('shutter')}<b></b></small></div>
+    <div id="here" hidden><span></span><em></em><small>${icon('star')}${icon('shutter')}<b></b></small></div>
     <nav>${languagePicker()}
       <details id="mouse-settings">
         <summary class="round" title="" aria-label="" data-i18n-title="game.mouseSettings" data-i18n-aria-label="game.mouseSettings">${icon('mouse')}</summary>
@@ -145,7 +145,9 @@ export function parkPage(){return `<!DOCTYPE html>
     </div>
   </section>
   <div id="passage" aria-hidden="true"></div>
-  <section id="card" hidden>${button('close','card-close','close')}<small></small><h2></h2><p></p><div id="toy"></div></section>
+  <section id="card" hidden>${button('close','card-close','close')}<small></small><h2></h2><p></p>
+    <div id="liner" hidden>${musicButton}<div><strong></strong><span></span></div><button id="next-island" type="button" data-i18n-title="game.nextTrack" data-i18n-aria-label="game.nextTrack" title="" aria-label=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L16 12L5 19ZM19 5V19"/></svg></button></div>
+    <div id="toy"></div></section>
   <section id="journal" class="overlay" hidden role="dialog" aria-modal="true" data-i18n-aria-label="game.folio"><div></div></section>
   <button class="glass" id="land-paper" hidden>${text('returnFlight')}</button>
   <section id="postcard" class="overlay" hidden>

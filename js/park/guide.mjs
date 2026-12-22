@@ -306,7 +306,7 @@ export function mapGuide(player,found,travel,visited,enter,eye,{toWall,negatives
   return {refresh,paint:()=>show(mini,false)};
 }
 
-let audio,release;
+let release;
 export function chime(i,context){
   const osc=context.createOscillator(),gain=context.createGain(),now=context.currentTime;
   osc.type='triangle';osc.frequency.value=261.626*2**([0,2,4,5,7,9,11][i]/12);
@@ -314,11 +314,9 @@ export function chime(i,context){
   osc.connect(gain).connect(context.destination);osc.start();osc.stop(now+1.14);
 }
 function play(i,state){
-  const Audio=window.AudioContext||window.webkitAudioContext;
-  if(Audio){
-    audio??=new Audio();audio.resume().catch(()=>{});chime(i,audio);
-  }
-  clearTimeout(release);state.key=i;
+  const audio=state.music?.();
+  if(audio)chime(i,audio);
+  clearTimeout(release);state.key=i;state.soloUntil=performance.now()+1400;
   const buttons=[...document.querySelectorAll('#toy button')];
   buttons.forEach((b,j)=>b.classList.toggle('on',j===i));
   release=setTimeout(()=>{state.key=null;buttons[i]?.classList.remove('on');},260);
@@ -331,9 +329,15 @@ export function guideCard(site,state,now,enter,{challenge,adjustSky,launch,rest,
   const add=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;toy.append(el);return el;};
   const button=(title,action,cls='primary')=>{const el=add('button',title);el.className=cls;el.onclick=action;return el;};
   const id=site.id;
+  $('#liner').hidden=!site.number;
+  if(site.number){
+    $('#liner strong').textContent=t('game.track_'+id);
+    $('#liner div span').textContent=t('game.liner_'+id);
+    $('#next-island').onclick=()=>travel(projects[Number(site.number)%projects.length]);
+  }
   if(toggles[id]) {
     const [key,a,b]=toggles[id],label=()=>t('game.'+(state[key]?b:a));
-    const btn=button(label(),()=>{state[key]=!state[key];btn.textContent=label();});
+    const btn=button(label(),()=>{state[key]=!state[key];btn.textContent=label();if(id==='drone'&&state.fly)state.music?.accent(id);});
   } else if(id==='signal') {
     const out=add('label'),plot=add('canvas'),input=add('input');
     plot.width=500;plot.height=122;plot.style.width='100%';
@@ -350,11 +354,11 @@ export function guideCard(site,state,now,enter,{challenge,adjustSky,launch,rest,
     const label=add('label',t('game.memo')),field=add('input'),out=add('output',state.entry??t('game.sample'));
     field.maxLength=80;field.value=state.draft??'';field.placeholder=t('game.sample');field.id='entry';label.htmlFor='entry';
     field.oninput=()=>{state.draft=field.value;};
-    button(t('game.save'),()=>{if(field.value.trim())out.textContent=state.entry=field.value.trim();});
+    button(t('game.save'),()=>{if(field.value.trim()){out.textContent=state.entry=field.value.trim();state.music?.accent(id);}});
     button(t('game.remove'),()=>{out.textContent=state.entry=state.draft=field.value='';},'glass');
-  } else if(id==='ship') button(t('game.sonar'),()=>{state.pulse=now();});
+  } else if(id==='ship') button(t('game.sonar'),()=>{state.pulse=now();state.music?.accent(id);});
   else if(id==='culture')button(t('game.dye'),()=>{state.dye=(state.dye+1)%4;});
-  else if(id==='web')button(t('game.finale'),()=>{state.flight=now();});
+  else if(id==='web')button(t('game.finale'),()=>{state.flight=now();state.music?.accent(id);});
   else if(id==='piano'){
     add('label',t('game.pianoPlay'));
     Array.from('CDEFGAB',(letter,i)=>button(letter,()=>play(i,state),'ivory'));

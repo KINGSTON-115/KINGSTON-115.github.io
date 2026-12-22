@@ -28,6 +28,7 @@ import { scoreboard } from './park/scoreboard.mjs';
 import { setupSoundtrack } from './soundtrack.mjs';
 import { ensemble } from './ensemble.mjs';
 import {soaring} from './park/soaring.mjs';
+import {islandScores,islandCue} from './park/island-scores.mjs';
 import {skyLedger,beacons,starAt,shineCount,steerGlass,followStar} from './park/star-sail.mjs';
 import {advanceSong,bellAt,limit,replayLabel,songBook} from './park/wind-song.mjs';
 import {bySong,stepAshore,atHome,uranus,homeActions,glideHome,interruptHome,openPrint,windowIndex,tableIndex,prints,inGlass,lookGlass,aloft,castStarSail,driftSail} from './park/uranus.mjs';
@@ -37,7 +38,7 @@ import {passport,attachPassport,shipLabel,embark,nearKing,captain,homecoming,hel
 import { again, seaMix } from './park/again.mjs';
 import { bindMouseSettings,mouseLook,requestMouseLock } from './park/mouse-look.mjs';
 import { buildWorld } from './park/motion.mjs';
-import { advance,arrival,entrance,plaza,gallery,wheel,studio,lakeside,projects,photos,nearby,inGallery } from './park/plan.mjs';
+import { advance,arrival,entrance,plaza,gallery,wheel,studio,lakeside,projects,photos,nearby,inGallery,audibleIsland } from './park/plan.mjs';
 import { sit,seatAction,pull,advanceSeat } from './park/interludes.mjs';
 import {musicRoom,rainCafe,houseAt,byMusic,porch,benchAt,windowSky,capacity,readRoll,beginStrip,punch,closeStrip,turnDisc,followDisc} from './park/paper-song.mjs';
 import { mapGuide,guideCard,name } from './park/guide.mjs';
@@ -1072,7 +1073,10 @@ function hud() {
   document.body.toggleAttribute('data-bells',!!voyageShip?.harp);
   document.body.toggleAttribute('data-starsail',voyageShip?.isle||bySong(voyageShip)||aloft(voyageShip)||inGlass(voyageShip)||voyageShip?.memory===tableIndex);
   document.body.toggleAttribute('data-starglass',inGlass(voyageShip));
-  state.music?.title(state.rainbow?.ship?'game.kingMusic':state.rainbow?'game.prismMusic':'common.music');
+  musicScene();
+  const tune=listener&&state.music?.()?'♪  '+t('game.track_'+listener.id):'';
+  const label=$('#here em');
+  if(label.textContent!==tune)label.textContent=tune;
   document.body.toggleAttribute('data-chapter',!!state.chapter);
   $('#calling-card').hidden=!state.chapter&&!state.study&&!state.rainbow;
   const reading=!!state.study?.seat;
@@ -1799,9 +1803,8 @@ function frame(ts) {
 function error(){$('#challenge').hidden=true;show('error');}
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();error();});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
-try {
-  world=buildWorld(canvas,state,t);
-  state.music=setupSoundtrack(()=>{
+let listener;
+function specialCue(){
     if(state.contest?.id==='garden')return 'duet';
     if(['orbit','lab'].includes(state.contest?.id))return 'workshop';
     if(onFilm(player.realm))return player.realm==='lens-harbor'?'summit':'water';
@@ -1828,15 +1831,25 @@ try {
     if(byLake())return state.sky.hour<18.4?'water':'paper';
     if(state.drone||ride!==null)return 'flight';if(inGallery(player))return 'water';
     if(performing(state.organ,time))return 'water';
-    const site=active||target;
-    if(site?.id==='piano')return 'keys';if(site?.id==='web')return 'paper';
-    return site?.number?'workshop':'opening';
-  },ctx=>ensemble(ctx,again,soaring));
+}
+function musicScene(){
+  const cue=specialCue();
+  listener=cue?null:audibleIsland(player,listener);
+  state.music?.title(listener?'game.track_'+listener.id:state.rainbow?.ship?'game.kingMusic':state.rainbow?'game.prismMusic':'common.music');
+  return cue??(listener?islandCue(listener.id,state,performance.now()):'opening');
+}
+try {
+  world=buildWorld(canvas,state,t);
+  state.music=setupSoundtrack(musicScene,ctx=>ensemble(ctx,again,soaring,...islandScores));
   world.draw(player,mode,0,0,null,0);
   show('intro');$('#enter').disabled=false;
   function followLink(){
     const link=location.hash.slice(1);
-    if(chapterNames.includes(link)){
+    const island=projects.find(p=>link==='island-'+p.number);
+    if(island){
+      if(mode==='contest')matches.close();state.clockView=null;placeInRegion(null);
+      Object.assign(player,arrival(island));show('play');
+    }else if(chapterNames.includes(link)){
       if(mode==='contest')matches.close();visitChapter(link,true);
     }else if(['pianola','raincafe','piano-house','cafe-pier'].includes(link)){
       if(mode==='contest')matches.close();state.clockView=null;placeInRegion(null);

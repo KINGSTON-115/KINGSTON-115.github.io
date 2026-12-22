@@ -40,6 +40,27 @@
 
 [![浮光乐园：星夜下，栈桥通往花树环抱的莫比乌斯广场，右侧升起一座金色摩天轮。](docs/readme/park.webp)](https://kingston-115.github.io/game.html?lang=zh)
 
+<p align="center">
+  <a href="https://kingston-115.github.io/game.html?lang=zh#island-01"><img src="docs/readme/ten-islands.webp" width="276" alt="《十岛来信》封套 · 十颗金星环绕广场，两侧的五线谱穿过夜色"></a>
+</p>
+
+**十岛来信　/　Letters from Ten Islands**　十座项目岛，十首[原创器乐曲](js/park/island-scores.mjs)。第一首开头，电钢琴往上跳了一个八度；第十首快结束时，钢琴沿同一段路走回来。
+
+点曲名就能到岛上。按 `E` 或轻触「互动」，试一试下面的动作。曲名右侧的 `▷│` 带你去下一座岛。浏览器如果还在等你，点一下音符就好。
+
+| 岛上的唱片 | 戴上耳机，试着听一听 |
+| :--- | :--- |
+| [01　过零之后](https://kingston-115.github.io/game.html?lang=zh#island-01) | 调高 Kd，颤音琴的回声逐渐收住。 |
+| [02　铜箔间的萤火](https://kingston-115.github.io/game.html?lang=zh#island-02) | 五拍分成三加二，揭开铜箔，中提琴从两排琴齿之间浮出。 |
+| [03　云端借阅证](https://kingston-115.github.io/game.html?lang=zh#island-03) | 保存一条知识，给单簧管添一句回答。 |
+| [04　第十三扇窗](https://kingston-115.github.io/game.html?lang=zh#island-04) | 把夜拨成白昼，手风琴接过钢片琴的圆舞曲。 |
+| [05　借一段上升气流](https://kingston-115.github.io/game.html?lang=zh#island-05) | 竖琴掠过楼顶，长笛越过圆号。 |
+| [06　田垄上的切分音](https://kingston-115.github.io/game.html?lang=zh#island-06) | 加快扫描，木鱼在吉他的空拍里穿行。 |
+| [07　水下第七盏星](https://kingston-115.github.io/game.html?lang=zh#island-07) | 发一次声呐，等湖两岸各回一声。 |
+| [08　经纬之间](https://kingston-115.github.io/game.html?lang=zh#island-08) | 换个颜色，织锦里的筝和箫换一回主次。 |
+| [09　空着的第八键](https://kingston-115.github.io/game.html?lang=zh#island-09) | 按下白键，方波让出独奏的位置。 |
+| [10　信的背面是天空](https://kingston-115.github.io/game.html?lang=zh#island-10) | 放飞纸飞机，听竖琴从左耳飞到右耳。 |
+
 **[六座桥](https://kingston-115.github.io/game.html?lang=zh#promenade)　→　[十岛水琴](https://kingston-115.github.io/game.html?lang=zh#waterclock)**　朝莫比乌斯环走，脚下的铜星会一颗一颗响起来。试试原路折返，六个音就倒过来唱。每座桥的曲子都不一样，每收集一枚项目星印，水池里也会多亮一盏花灯。
 
 站在池边按 `R`，或轻触「奏响十岛水琴」。听过十二小节的[回音](js/park/water-clock.mjs)，你会认出首页上那颗一笔画的心。想把这一刻寄走，按 `P`。想让莫比乌斯环展开成赛道，按 `E`。

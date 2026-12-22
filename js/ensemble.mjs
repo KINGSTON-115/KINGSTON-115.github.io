@@ -127,7 +127,7 @@ export function ensemble(context, ...guests) {
     }
   }
 
-  let bar=0;
+  let bar=0,downbeat=0,lastAccent=-Infinity;
   return {
     output: output.gain,
     get phrase(){ return visiting?.phrase; },
@@ -141,20 +141,32 @@ export function ensemble(context, ...guests) {
       // Retire the previous bank, including notes queued ahead of the playhead.
       // A fast round trip through the frame must not wake them up again.
       if(changed||!parts){
-        if(parts)for(const node of Object.values(parts))node.gain.setTargetAtTime(0,time,.095);
+        const fade=visiting?.fade??score?.fade??.095;
+        if(parts)for(const node of Object.values(parts))node.gain.setTargetAtTime(0,time,fade);
+        lastAccent=-Infinity;
         parts={};bar=0;visiting=score;soloist=undefined;
       }
       for (const [part,value] of Object.entries(mix ?? scenes[name])) {
         parts[part] ??= gain(0,dry);
-        parts[part].gain.setTargetAtTime(value,time,scene&&!changed ? .44 : .01);
+        parts[part].gain.setTargetAtTime(value,time,scene&&!changed ? (score?.response??.44) : (score?.fade ? .034 : .01));
       }
       if(name==='cafe')bar=0;
       scene = name;
       return changed;
     },
     playPhrase(index, time) {
+      downbeat=time;
       const line=visiting?visiting.notes(bar++):scene==='cafe'?cafeNotes(bar++):notes(index);
       for (const note of line) play(note,time);
+    },
+    // The scheduler can be one bar ahead. Answer a gesture in the harmony
+    // that is actually sounding, not in the one already waiting in the queue.
+    accent(id) {
+      const now=context.currentTime;
+      if(!visiting?.accent||visiting.id!==id||now-lastAccent<.32)return;
+      lastAccent=now;
+      const current=Math.max(0,bar-(now<downbeat?2:1));
+      for(const note of visiting.accent(current))play(note,now+.018);
     },
     lift(index,time) {
       for (const note of takeoff(index)) play(note,time);
