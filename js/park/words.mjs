@@ -5,6 +5,17 @@ import {ports} from './king-route.mjs';
 import {routeWords} from './routes.mjs';
 // Liner notes double as invitations to play a particular part of the score.
 const tracks={
+  night:['星旋未眠','Spirals after Dark','飞过钟楼，听玻璃琴在高处接住单簧管。','Take flight. Glass answers the clarinet above the belfry.'],
+  jade:['山有回音','The Mountains Answer','乘舟离岸，远处的筝与笙渐渐盖过近处的琴。','Board the skiff. Listen for zheng and sheng beyond the qin.'],
+  bian:['一灯过虹桥','A Lantern Crosses','放一盏天灯，五声筝音托起一句竹笛。','Release a lantern. Five rising plucks lift a bamboo flute.'],
+  fuji:['浪尖的朱印','Vermilion on the Wave','落脚敲响漆鼓，登顶听长笛迎日出。','Land on a drum to strike it. Climb to meet a flute at sunrise.'],
+  garden:['水面以下的花','Flowers Under Glass','走到桥心，听单簧管倒映双簧管的旋律。','Cross the bridge to hear a clarinet mirror the oboe.'],
+  gold:['风把麦浪折了七次','Seven Folds of Wheat','数七拍，放飞纸飞机，听小提琴接过口琴的旋律。','Count seven. Launch a plane to bring out the fiddle.'],
+  snow:['雪落无声处','Where Snow Falls Silent','抛竿，二胡渐远。提起金鱼，玻璃琴亮起来。','Cast to hush the erhu. Land a fish to bring out the glass.'],
+  arles:['转角有一张空桌','An Empty Table','沿街听曼陀林，走进东广场听单簧管。坐下，还有一首小夜曲。','Mandolin in the street, clarinet to the east. Sit for a serenade.'],
+  rouge:['雾港醒来之前','Before the Harbour Wakes','依次敲钟，让圆号、竖琴和玻璃琴加入短号。','Ring three bells to add horn, harp and glass to the cornet.'],
+  gallery:['底片上的星河','Stars on the Negative','走进照片，听星夜的四个音在钢琴与单簧管之间重逢。','Step into a print. Four notes from the night sky return on piano and clarinet.'],
+  cafe:['街灯小夜曲','A Table for One','起身回到街角。','Stand to return to the street.'],
   signal:['过零之后','After Zero','调高 Kd，听颤音琴的回响逐渐收住。','Raise Kd to quiet the vibraphone echoes.'],
   pcb:['铜箔间的萤火','Fireflies in Copper','展开电路，听马林巴与拇指琴之间的中提琴。','Separate the layers to hear a viola between marimba and kalimba.'],
   knowledge:['云端借阅证','A Library in the Clouds','写入一条知识，给单簧管的提问添一句回音。','Save an entry to answer the clarinet.'],
@@ -17,6 +28,8 @@ const tracks={
   web:['信的背面是天空','Sky on the Reverse','放飞纸飞机，竖琴从左边飞向右边。','Launch a paper plane to send a harp run across the sky.'],
 };
 export const parkWords = {
+  'game.paintedWind':['画外来风','Painted Wind'],
+  'game.listenGuide':['切换画境简介与听曲指南','Switch between sightseeing and listening notes'],
   'game.nextTrack':['前往下一座项目岛试听','Listen on the next project island'],
   ...Object.fromEntries(Object.entries(tracks).flatMap(([id,[zh,en,note,hint]])=>[
     ['game.track_'+id,[zh,en]],['game.liner_'+id,[note,hint]],

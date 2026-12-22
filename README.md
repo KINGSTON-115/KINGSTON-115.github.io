@@ -179,6 +179,27 @@
 
 [![从画里寄回的三张明信片：星夜之上、千山行舟、汴河灯市。](docs/readme/park-atlas.webp)](https://kingston-115.github.io/game.html?lang=zh)
 
+<p align="center">
+  <a href="https://kingston-115.github.io/game.html?lang=zh#painting-night"><img src="docs/readme/painted-wind.webp" width="276" alt="《画外来风》封套 · 九扇拱窗从星夜排到晨光，倒影落在五线谱上"></a>
+</p>
+
+**画外来风　/　Painted Wind**　从星夜村出发，记住单簧管的头四个音。等你穿过九幅画，走进摄影馆，钢琴还记得它们。
+
+点曲名直接入画，或在「入画漫游」点 **♪ 画外来风**，把地图切换成听曲指南。整套[分谱](js/park/paint-scores.mjs)由浏览器现场演奏。你不必赶上节拍，放灯的时候，筝会自己找到这一刻的和弦。
+
+| 画中九曲与摄影馆尾声 | 可以试试的动作 |
+| :--- | :--- |
+| [01　星旋未眠](https://kingston-115.github.io/game.html?lang=zh#painting-night) | 起飞。玻璃琴在高处接住单簧管的旋律。 |
+| [02　山有回音](https://kingston-115.github.io/game.html?lang=zh#painting-jade) | 乘舟离岸，筝和笙从对岸传过来。 |
+| [03　一灯过虹桥](https://kingston-115.github.io/game.html?lang=zh#painting-bian) | 放一盏天灯，听五个音从左向右升起，最后一声交给竹笛。 |
+| [04　浪尖的朱印](https://kingston-115.github.io/game.html?lang=zh#painting-fuji) | 朝下一面漆鼓跳。每次落脚都给尺八与日本筝添一记太鼓。 |
+| [05　水面以下的花](https://kingston-115.github.io/game.html?lang=zh#painting-garden) | 在桥心停一会儿。中段双簧管向上走时，单簧管向下走。 |
+| [06　风把麦浪折了七次](https://kingston-115.github.io/game.html?lang=zh#painting-gold) | 放飞纸飞机。数一数，麦浪把七拍从二、二、三翻成三、二、二。 |
+| [07　雪落无声处](https://kingston-115.github.io/game.html?lang=zh#painting-snow) | 抛竿。二胡的声音轻下来，留出听见鱼讯的空隙。 |
+| [08　转角有一张空桌](https://kingston-115.github.io/game.html?lang=zh#painting-arles) | 在街上听曼陀林，向东走到广场，听单簧管。 |
+| [09　雾港醒来之前](https://kingston-115.github.io/game.html?lang=zh#painting-rouge) | 敲三口钟，给短号依次添上圆号、竖琴和玻璃琴。 |
+| [10　底片上的星河](https://kingston-115.github.io/game.html?lang=zh#painting-gallery) | 走进暮色三联中的一张照片，开场的星旋已从九拍换成了四拍。 |
+
 **[江雪](https://kingston-115.github.io/game.html?lang=zh#snow)　→　[阿尔勒之夜](https://kingston-115.github.io/game.html?lang=zh#arles)**　01 号岛还有一种信号，藏在浮漂里。登舟后等它沉下去，按 `E` 提竿。跟着那尾金鱼，就会来到 03 号岛通往的街角。坐到黄篷底下，杯里的咖啡还冒着热气。抬头看，有十二盏小灯在替《街灯小夜曲》数拍子。
 
 <a href="https://kingston-115.github.io/game.html?lang=zh#snow"><img src="assets/journey-snow.webp" width="49%" alt="江雪：一枝红梅探过雪岸，渔舟停在朱砂色的太阳下。"></a> <a href="https://kingston-115.github.io/game.html?lang=zh#arles"><img src="assets/journey-arles.webp" width="49%" alt="阿尔勒之夜：沿露天咖啡座向前，灯光一直铺到远处的钟楼。"></a>

@@ -133,9 +133,11 @@ export function parkPage(){return `<!DOCTYPE html>
     </div>
   </section>
   <section id="journeys" class="overlay" hidden>
-    <div class="book"><div class="book-head"><small>CHARLES　/　ATLAS　✦　01 — 09</small><h2 data-i18n="game.journeys"></h2>
+    <div class="book"><div class="book-head"><small>CHARLES　/　ATLAS　✦　01 — 09</small><div class="book-title"><h2 data-i18n="game.journeys"></h2>
+      <button id="listen-guide" aria-pressed="false" data-i18n-title="game.listenGuide" title="" data-i18n-aria-label="game.listenGuide" aria-label="">♪ ${text('paintedWind')}</button></div>
       ${button('close','journeys-close','close')}</div>
-      <div class="leaves">${regions.map((id,i)=>`<button data-painting="${id}"><small>0${i+1}　/　${['STARRY NIGHT','SHAN SHUI','BIAN RIVER','FUJI','WATER LILIES','WHEATFIELD','RIVER SNOW','ARLES','SUNRISE'][i]}</small><strong data-i18n="game.${id}"></strong>${text(id+'Info')}${icon('right')}</button>`).join('')}</div>
+      <div class="leaves">${regions.map((id,i)=>`<button data-painting="${id}"><small>0${i+1}　/　${['STARRY NIGHT','SHAN SHUI','BIAN RIVER','FUJI','WATER LILIES','WHEATFIELD','RIVER SNOW','ARLES','SUNRISE'][i]}</small><strong data-i18n="game.${id}"></strong>${text(id+'Info')}<span class="listening-note" data-i18n="game.liner_${id}"></span><em data-i18n="game.track_${id}"></em>${icon('right')}</button>`).join('')}</div>
+      <button id="coda"><small>10　/　CODA</small><strong data-i18n="game.gallery"></strong><span class="listening-note" data-i18n="game.liner_gallery"></span><em data-i18n="game.track_gallery"></em>${icon('right')}</button>
       <button id="more-routes" class="glass">Ⅱ　/　${text('folio')}　↗</button>
       <button id="open-film"><i aria-hidden="true"></i><span><strong>${text('afterlight')}　·　${text('through')}</strong><small data-i18n="game.filmHelp"></small></span>${icon('right')}</button>
       <div class="book-foot">

@@ -172,7 +172,7 @@ h2{font:400 32px/1.25 var(--song);margin-top:5px}
 .leaves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .leaves button{border-radius:9px;white-space:normal;align-items:flex-start;justify-content:flex-end;text-align:left;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;padding:23px;min-height:clamp(212px,31vh,356px);border:1px solid #efc78780}
 .leaves button:before,.leaves button:after{content:'';position:absolute;inset:0;z-index:-1;background:center/cover var(--painting);transition:transform .85s ease-out}
-.leaves button:after{background:linear-gradient(#0912228c,transparent 36%,#0c1e28d9 71%,#0c1824 98%)}
+.leaves button:after{background:linear-gradient(#09122294,transparent 26%,#0c1e28b0 54%,#0c1824fa 98%)}
 .leaves small{position:absolute;top:18px;font-size:11px;text-shadow:0 1px 4px #091222;color:#ffffdf}
 .leaves strong{font:400 clamp(20px,2vw,31px)/1.2 var(--song)}.leaves span{min-height:3.2em;font-size:14px;line-height:1.6;color:#efe6d3}
 .leaves svg{color:var(--acid)}.leaves button:hover:before{transform:scale(1.09)}
@@ -636,3 +636,36 @@ body[data-mode="ending"]::after{content:"";pointer-events:none;position:fixed;in
 #next-island svg{width:17px;height:17px;stroke-linejoin:round;stroke-linecap:round}
 @media(max-width:740px){#here em{display:none}}
 @media(max-height:560px),(max-width:720px){#liner{gap:8px;padding:8px 0;margin-top:10px}#liner strong{font-size:14px}#liner div span{font-size:11px}#liner .music-toggle{width:39px;height:39px}#next-island{min-width:35px}}
+/* The atlas doubles as a listening guide. Keep the same destinations and
+   scroll position when swapping sightseeing notes for orchestration. */
+.book-title{display:flex;align-items:center;gap:18px;margin:4px 40px 19px 0}
+.book .book-title h2{margin:0}
+#listen-guide{font:15px var(--song);border-radius:30px;color:var(--gold);border:1px solid #ffda9859;padding:9px 14px;gap:8px}
+#listen-guide[aria-pressed=true]{background:var(--gold);color:#10232a}
+.book:not(:has(#listen-guide[aria-pressed=true])) .listening-note,.book:has(#listen-guide[aria-pressed=true]) .leaves span:not(.listening-note){display:none}
+.leaves em,#coda em{font:14px/1.35 var(--song);color:var(--gold);text-shadow:0 1px 4px #091222}
+.leaves em:before,#coda em:before{content:'♪';padding-right:7px}
+.leaves button{padding-top:52px}
+.leaves strong,.leaves span{text-shadow:0 1px 5px #071319}
+@media(max-width:760px),(max-height:600px){
+  .leaves button:after{background:linear-gradient(105deg,#0818269e,transparent 78%),linear-gradient(#09122252,transparent 26%,#0c1e28ad 57%,#0c1824fa 98%)}
+}
+#coda{display:flex;width:100%;margin-top:12px;padding:16px;gap:19px;color:#fff9eb;border-radius:9px;border:1px solid #efc78766;background:linear-gradient(102deg,#13232e,#203d458c,#13232e);text-align:left}
+#coda strong{font:20px var(--song)}#coda small{font:11px var(--mono);color:#ffdfa6}
+#coda em{margin-left:auto}#coda span{white-space:normal;color:#efe6d3;font-size:13px}#coda svg{color:var(--acid)}
+@media(max-width:1040px){
+  #coda{flex-wrap:wrap;gap:5px 12px;justify-content:flex-start}#coda span{width:100%;order:2}
+  #coda strong{font-size:17px}
+}
+@media(max-width:760px) and (orientation:portrait){
+  .leaves button{padding-top:13px}.book-title{gap:11px;margin-block:4px 12px}
+  #coda{display:grid;grid-template-columns:1fr auto;gap:5px;padding:14px 17px}#coda svg{grid-column:2;grid-row:1/4}#coda em{margin:0}
+  #coda span{grid-column:1/-1}#coda small{font-size:10px}
+}
+@media(max-width:760px),(max-height:600px){
+  #listen-guide{font-size:13px;padding:8px 10px;gap:5px}.leaves em,#coda em{font-size:12px}
+}
+@media(max-width:375px){.book-title{gap:8px;margin-right:12px}.book .book-title h2{font-size:20px}.book-head>small{font-size:10px}}
+@media(max-height:600px) and (orientation:landscape){.book-title{margin:0 50px 8px 0}.leaves button{padding-top:35px}}
+@media(max-width:1160px){body:has(#wayfinder:not([hidden])) #here em{display:none}}
+#here em{overflow:hidden;text-overflow:ellipsis}
