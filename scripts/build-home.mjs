@@ -62,7 +62,7 @@ const html = `<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Charles — Engineering ideas into reality.</title>
-  <meta name="description" content="Charles 的个人作品集：在嵌入式、机器人与生成式 AI 之间，将想法变成真实作品。探索开源项目、摄影与技术笔记。">
+  <meta name="description" content="Charles 的个人作品集：在嵌入式、机器人与生成式 AI 之间，将想法变成真实作品。探索开源项目、摄影与好文收藏。">
   <meta name="theme-color" content="#10110f">
   <link rel="canonical" href="https://kingston-115.github.io/">
   <meta property="og:title" content="Charles — Ideas into reality.">
@@ -94,9 +94,9 @@ const html = `<!DOCTYPE html>
     <a class="wordmark" href="#about" aria-label="Charles 首页">
       ${signature}
     </a>
-    <nav class="desktop-nav" aria-label="主导航"><a href="#projects">作品 <span aria-hidden="true">01</span></a><a href="#awards"><l10n-text data-i18n="home.navAwards">荣誉</l10n-text> <span aria-hidden="true">02</span></a><a href="#gallery">影像 <span aria-hidden="true">03</span></a><a href="articles.html">文字 <span aria-hidden="true">04</span></a><a class="nav-park" href="game.html"><l10n-text data-i18n="home.navPark"></l10n-text> <span aria-hidden="true">05</span></a></nav>
+    <nav class="desktop-nav" aria-label="主导航"><a href="#projects">作品 <span aria-hidden="true">01</span></a><a href="#awards"><l10n-text data-i18n="home.navAwards">荣誉</l10n-text> <span aria-hidden="true">02</span></a><a href="#gallery">影像 <span aria-hidden="true">03</span></a><a href="articles.html">选读 <span aria-hidden="true">04</span></a><a class="nav-park" href="game.html"><l10n-text data-i18n="home.navPark"></l10n-text> <span aria-hidden="true">05</span></a></nav>
     <div class="nav-actions">${musicButton}${languagePicker()}<button class="motion-toggle" type="button" aria-pressed="false" aria-label="暂停装饰动效" title="暂停装饰动效"><span aria-hidden="true">Ⅱ</span></button><a class="nav-contact" href="#contact">LET’S TALK ${arrow}</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开导航菜单"><span></span><span></span></button></div>
-    <nav id="mobile-menu" class="mobile-menu" data-lenis-prevent aria-label="手机导航" hidden><a href="#projects">01 / 项目作品 ${arrow}</a><a href="#awards">02 / 荣誉记录 ${arrow}</a><a href="#gallery">03 / 摄影作品 ${arrow}</a><a href="articles.html">04 / 思考记录 ${arrow}</a><a class="nav-park" href="game.html"><l10n-text data-i18n="home.mobilePark"></l10n-text>${arrow}</a><a href="#contact">06 / 联系我 ${arrow}</a></nav>
+    <nav id="mobile-menu" class="mobile-menu" data-lenis-prevent aria-label="手机导航" hidden><a href="#projects">01 / 项目作品 ${arrow}</a><a href="#awards">02 / 荣誉记录 ${arrow}</a><a href="#gallery">03 / 摄影作品 ${arrow}</a><a href="articles.html">04 / 好文收藏 ${arrow}</a><a class="nav-park" href="game.html"><l10n-text data-i18n="home.mobilePark"></l10n-text>${arrow}</a><a href="#contact">06 / 联系我 ${arrow}</a></nav>
   </header>
   <main id="main">
     <section class="hero page-gutter" id="about" aria-labelledby="hero-title">
@@ -214,9 +214,9 @@ const html = `<!DOCTYPE html>
     </section>
     <section id="resources" class="resources-section page-gutter" aria-labelledby="resources-title">
       <div class="notebook">
-        <div class="atlas-copy"><span class="eyebrow section-label">04 / OPEN NOTEBOOK</span>
-          <h2 id="resources-title">一边动手，<br><span>一边记录。</span></h2>
-          <a class="text-link" href="articles.html">读我的笔记 ${arrow}</a>
+        <div class="atlas-copy"><span class="eyebrow section-label">04 / READING LIST</span>
+          <h2 id="resources-title">一篇好文，<br><span>值得重读。</span></h2>
+          <a class="text-link" href="articles.html">浏览文章收藏 ${arrow}</a>
         </div>
         ${illustration('book')}
       </div>

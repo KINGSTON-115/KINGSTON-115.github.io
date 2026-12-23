@@ -1,86 +1,83 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFile, access } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { parse } from 'parse5';
 import { entries } from '../scripts/notebook-data.mjs';
 import { notebookPage } from '../scripts/notebook.mjs';
 import { localizeMarkup } from '../scripts/i18n-markup.mjs';
-import { assess } from '../js/retrieval-lab.mjs';
-import { simulateResponse } from '../js/pid-response.mjs';
 
-const html = await readFile(new URL('../articles.html',import.meta.url),'utf8');
+const read = path => readFile(new URL(path,import.meta.url),'utf8');
+const html = await read('../articles.html');
 const dom = parse(html);
 const all = (node,tag) => [ ...(node.tagName===tag ? [node] : []), ...(node.childNodes||[]).flatMap(n=>all(n,tag)) ];
-const attr = (node,key)=>node.attrs.find(a=>a.name===key)?.value;
+const attr = (node,key) => node.attrs.find(a=>a.name===key)?.value;
 const text = node => node.value ?? node.childNodes.map(text).join('');
+const rows = all(dom,'li');
 
-test('notebook builds reproducibly, with stable targets, the two older notes and no remote runtime', async()=>{
+test('the built reading list exposes every entry in editorial order even without JS',()=>{
   assert.equal(html.replaceAll('\r\n','\n'),localizeMarkup(notebookPage(),'archive').replaceAll('\r\n','\n'));
-  assert.doesNotMatch(html, /tailwind|<script[^>]+src="http/i);
   const ids = entries.map(e=>e.id);
   assert.equal(new Set(ids).size,ids.length);
-  assert.deepEqual(all(dom,'article').map(el=>attr(el,'id')),ids);
-  assert.deepEqual(all(dom,'li').map(el=>attr(el,'data-id')),ids);
-  assert.equal(entries.find(e=>e.id==='lora').original,'2024.12.05');
-  assert.equal(entries.find(e=>e.id==='pid').original,'2024.08.12');
-  for(const {cover} of entries) {
-    for (const prefix of ['','notes-']) await access(new URL(`../assets/${prefix}${cover}.webp`,import.meta.url));
+  assert.deepEqual(rows.map(el=>attr(el,'data-id')),ids);
+  assert.equal(new Set(entries.map(e=>e.url)).size,entries.length);
+  assert.equal(all(all(dom,'main')[0],'a').length,entries.length);
+});
+
+test('each original title links directly to one external publisher and credits the byline and date',()=>{
+  for (const [i,e] of entries.entries()) {
+    const links = all(rows[i],'a');
+    assert.equal(links.length,1,e.id);
+    const [link] = links;
+    const [title] = all(link,'h2');
+    assert.equal(attr(link,'href'),e.url);
+    const url = new URL(e.url);
+    assert.equal(url.protocol,'https:');
+    assert.notEqual(url.hostname,'kingston-115.github.io');
+    assert.equal(attr(link,'target'),'_blank');
+    assert.match(attr(link,'rel'),/\bnoopener\b/);
+    assert.match(attr(link,'rel'),/\bnoreferrer\b/);
+    assert.equal(text(title).trim(),e.title);
+    assert.equal(attr(title,'lang'),e.language==='zh'?'zh-CN':'en');
+    assert.equal(attr(title,'data-i18n'),undefined);
+    assert.ok(e.author && text(link).includes(e.author),e.id);
+    assert.ok(e.publisher);
+    assert.equal(text(all(link,'cite')[0]),e.publisher);
+    assert.match(e.date,/^\d{4}-(0[1-9]|1[0-2])$/);
+    assert.equal(attr(all(link,'time')[0],'datetime'),e.date);
+    assert.equal(text(all(link,'time')[0]),e.date.replace('-','.'));
   }
 });
 
-test('links between articles form one cycle, not isolated recommendation pairs',()=>{
-  const links = new Map(entries.map(e=>[e.id,e.next]));
-  let id=entries[0].id;
-  for (let i=0;i<entries.length;i++) {
-    assert.ok(links.has(id),id);
-    const next=links.get(id);
-    links.delete(id);
-    id=next;
-  }
-  assert.equal(id,entries[0].id);
+test('English AI essays represent distinct voices and are separate from technical posts',()=>{
+  const essays = entries.filter(e=>e.group==='ideas' && e.language==='en');
+  assert.ok(new Set(essays.map(e=>e.author)).size>=5);
+  assert.ok(new Set(essays.map(e=>new URL(e.url).hostname)).size>=5);
+  const filters = all(dom,'button').map(el=>attr(el,'data-filter')).filter(Boolean);
+  assert.deepEqual(filters,['all','ideas','ai','software','embedded']);
+  assert.deepEqual(new Set(entries.map(e=>e.group)),new Set(filters.slice(1)));
+  assert.deepEqual(new Set(entries.map(e=>e.language)),new Set(['en','zh']));
+  assert.deepEqual(all(dom,'option').map(el=>attr(el,'value')),['any','en','zh']);
 });
 
-test('each note and guide has bilingual copy, credits and direct HTTPS references in static markup',()=>{
-  const articles=all(dom,'article');
-  for(const [i,e] of entries.entries()) {
-    assert.match(e.id,/^[a-z0-9-]+$/);
-    assert.ok(['ai','software','embedded'].includes(e.topic));
-    const pairs=[e.title,e.lead,...e.body.map(b=>b.heading||b).filter(Array.isArray)];
-    for (const [zh,en] of pairs) {
-      assert.match(zh,/[一-龥]/);
-      assert.doesNotMatch(en,/[一-龥]/);
-      assert.ok(en.length && text(articles[i]).includes(en), e.id);
-      assert.ok(text(articles[i]).includes(zh), e.id);
-    }
-    assert.ok(e.refs.length);
-    const links=all(articles[i],'a').filter(el=>attr(el,'target')==='_blank');
-    assert.equal(links.length,e.refs.length);
-    if (e.guide) assert.equal(e.refs.length,1);
-    for (const [j,ref] of e.refs.entries()) {
-      const a=links[j];
-      assert.equal(attr(a,'href'),ref.url);
-      assert.equal(new URL(ref.url).protocol,'https:');
-      assert.match(attr(a,'rel'),/noopener/);
-      for (const field of ['by','publication','title']) assert.ok(ref[field] && text(a).includes(ref[field]));
-    }
+test('filters, bilingual subjects and bookmarks identify their corresponding originals',()=>{
+  for (const [i,e] of entries.entries()) {
+    const row = rows[i];
+    assert.equal(attr(row,'data-group'),e.group);
+    assert.equal(attr(row,'data-language-of-work'),e.language);
+    assert.match(e.topic[0],/\p{Script=Han}/u);
+    assert.match(e.topic[1],/[A-Za-z]/);
+    for (const term of e.topic) assert.ok(text(row).includes(term),e.id);
+    const [save] = all(row,'button');
+    assert.equal(attr(save,'data-save'),e.id);
+    assert.equal(attr(save,'aria-describedby'),attr(all(row,'h2')[0],'id'));
+    assert.equal(attr(save,'aria-pressed'),'false');
   }
 });
 
-test('the RAG demo separates hitting evidence from disclosing a disallowed passage',()=>{
-  assert.deepEqual([1,2,3].map(k=>assess(k,false).hits),[1,2,3]);
-  assert.deepEqual([1,2,3].map(k=>assess(k,false).risks),[2,4,5]);
-  for (const k of [1,2,3]) {
-    const result=assess(k,true);
-    assert.equal(result.risks,0);
-    assert.equal(result.hits,k===1?2:3);
-    assert.ok(result.rows.every(s=>s.length<=k));
-  }
-});
-
-test('PID article numbers and the static C and SQL examples stay in sync',()=>{
-  const trials=[.2,3.2,7].map(simulateResponse);
-  assert.deepEqual(trials.map(t=>t.overshoot.toFixed(1)),['54.0','6.2','4.3']);
-  assert.deepEqual(trials.map(t=>Math.round(t.settlingTime*100)),[1040,183,777]);
-  const examples=entries.flatMap(e=>e.body.filter(b=>b.code).map(b=>b.code));
-  assert.deepEqual(all(dom,'pre').flatMap(pre=>all(pre,'code').map(text)),examples);
+test('the homepage leads to a text-only collection, not illustrated notes or project demos',async()=>{
+  const home = parse(await read('../index.html'));
+  const links = all(home,'a').filter(el=>attr(el,'href')==='articles.html');
+  assert.ok(links.some(el=>text(el).includes('浏览文章收藏')));
+  assert.doesNotMatch(html,/<(?:article|img|picture|video|canvas|iframe)\b|data-lab|data-project|og:image|<script[^>]+src="http/i);
+  assert.doesNotMatch(await read('../css/notebook.css'),/url\s*\(/i);
 });

@@ -26,7 +26,7 @@
 
 展厅里有 33 张照片。横向拖动画框时，[远山](scripts/build-landscape.mjs)走得比近岸慢。回到首页继续往下，长凳上的票根会变成书签，书页再折成一架纸飞机。
 
-翻开[浮光手记](https://kingston-115.github.io/articles.html?lang=zh)，书页还有另一种折法。乘着这艘小船，去试试[五道题的知识库验收](https://kingston-115.github.io/articles.html?lang=zh#rag-evals)，或是回到[时钟的消息队列](https://kingston-115.github.io/articles.html?lang=zh#freertos-mailbox)。沿着文末的“接着读”，可以绕完一圈再回到起点。
+[好文收藏](https://kingston-115.github.io/articles.html?lang=zh)收录中英文博客和长文，点标题就能读到原作。也可以只看[英文 AI 观点](https://kingston-115.github.io/articles.html?lang=zh#ideas)。
 
 ### 03　纸上潮汐
 
@@ -250,4 +250,4 @@ python -m http.server 4173 --bind 127.0.0.1
 
 **源码**　[首页](scripts/build-home.mjs) · [模型](js/spatial-models.js) · [转场](js/print-engraving.mjs) · [配乐](js/ensemble.mjs)
 
-**站内**　[笔记](https://kingston-115.github.io/articles.html) · [摄影](https://kingston-115.github.io/gallery.html) · [浮光乐园](https://kingston-115.github.io/game.html) · [联系](https://kingston-115.github.io/?lang=zh#contact)
+**站内**　[好文收藏](https://kingston-115.github.io/articles.html) · [摄影](https://kingston-115.github.io/gallery.html) · [浮光乐园](https://kingston-115.github.io/game.html) · [联系](https://kingston-115.github.io/?lang=zh#contact)

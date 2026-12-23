@@ -2,7 +2,7 @@
 
 # 从源码到展厅
 
-网站由原生 HTML、CSS 和 JavaScript 构成，通过 GitHub Pages 发布。首页、浮光手记、摄影展与浮光乐园各有独立样式。字体 Syne、JetBrains Mono 及前端库随站点一起发布。
+网站由原生 HTML、CSS 和 JavaScript 构成，通过 GitHub Pages 发布。首页、好文收藏、摄影展与浮光乐园各有独立样式。字体 Syne、JetBrains Mono 及前端库随站点一起发布。
 
 ## 预览与构建
 
@@ -12,7 +12,7 @@
 python -m http.server 4173 --bind 127.0.0.1
 ```
 
-本地入口：[中文首页](http://127.0.0.1:4173/?lang=zh) · [English](http://127.0.0.1:4173/?lang=en) · [浮光手记](http://127.0.0.1:4173/articles.html) · [摄影展](http://127.0.0.1:4173/gallery.html) · [浮光乐园](http://127.0.0.1:4173/game.html)
+本地入口：[中文首页](http://127.0.0.1:4173/?lang=zh) · [English](http://127.0.0.1:4173/?lang=en) · [好文收藏](http://127.0.0.1:4173/articles.html) · [摄影展](http://127.0.0.1:4173/gallery.html) · [浮光乐园](http://127.0.0.1:4173/game.html)
 
 要改源码，使用 Node.js 和 npm（本项目已在 Node.js 24 上验证）。首次运行 `npm ci`，然后按改动选择命令。完整命令见 [package.json](../package.json)。
 
@@ -20,7 +20,6 @@ python -m http.server 4173 --bind 127.0.0.1
 | --- | --- |
 | 首页结构、项目、动效、配乐、文章、摄影展、浮光乐园或翻译 | `npm run build:home` |
 | 摄影原图或清单 | `npm run build:images`，再运行 `npm run build:home` |
-| 手记的湖景或目录插图 | `node scripts/build-notebook-art.mjs`，再运行 `npm run build:home` |
 | 图标与签名 | `npm run build:icons`，再运行 `npm run build:home` |
 | 完整日常构建 | `npm run build`（依次处理缩略图、页面与脚本、Tailwind、图标） |
 | 检查翻译与静态页面 | `npm run test:i18n` |
@@ -37,11 +36,10 @@ python -m http.server 4173 --bind 127.0.0.1
 - [语言切换](../js/i18n.js)优先读取地址栏的 `?lang=zh` 或 `?lang=en`，其次是 `localStorage` 中的偏好，默认中文。同源标签页会同步语言。存储不可用时，站内链接继续传递语言参数。切换时应保留打开的项目、文章筛选和游戏状态。
 - [手写签名](../scripts/charles-mark.mjs)供导航和页脚共用。[图标脚本](../scripts/build-mark.mjs)只截取首字母 C，生成浏览器标签页和触屏图标。
 
-### 浮光手记 · 技术文章与原文导读
+### 好文收藏 · 原文索引
 
-- 在[双语稿件](../scripts/notebook-data.mjs)里编辑站内手记或用 `guide()` 写导读。为新稿分配稳定的英文 ID、主题、版画、[中文, English] 文案和下一篇 ID。保留已发布的锚点，把新稿接入“接着读”的环路。参考链接需包含原题、作者或机构、出版平台与日期或文档版本，导读不转载原文。
-- [页面模板](../scripts/notebook.mjs)静态生成目录、正文与来源，长文不进入全站翻译包。[交互脚本](../js/notebook.mjs)在本地完成检索、书签与阅读定位。两处实验分别使用[固定候选样例](../js/retrieval-lab.mjs)和[首页 PID 模型](../js/pid-response.mjs)，不连接真实知识库或设备。
-- [湖景版画](../scripts/build-notebook-art.mjs)生成月夜湖面和各篇目的预览图。书舟和纸帆在页面模板里绘制，由[手记样式](../css/notebook.css)控制入场。换封面后记得重新生成缩略图。
+- 在[文章清单](../scripts/notebook-data.mjs)中维护外部博客原题、署名、站点、发表年月、语言、双语主题词与原文地址。新条目需核实原始发布页；不存放转载正文、代写导读或配图。条目 ID 用于本机书签，发布后保持稳定。
+- [模板](../scripts/notebook.mjs)静态输出直达原文的链接。[交互脚本](../js/notebook.mjs)处理检索、原文语言筛选与本机书签。界面语言不改变原题。可用 `#ideas`、`#ai`、`#software`、`#embedded` 分享不同主题的列表。
 
 ### 浮光乐园 · 第一人称漫游
 

@@ -3,517 +3,372 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#071521">
-  <title data-i18n="archive.title">浮光手记 · Charles</title>
-  <meta name="description" content="Charles 的技术手记与原文导读。阅读 AI 应用、软件工程与嵌入式实践，试一试检索与控制仿真。" data-i18n-content="archive.description">
+  <meta name="theme-color" content="#f7f5ef">
+  <title data-i18n="archive.title">好文收藏 · Charles</title>
+  <meta name="description" content="精选中英文技术博客和长文，涵盖 AI 观点、机器学习、软件工程与嵌入式。点击标题直达原文。" data-i18n-content="archive.description">
   <link rel="canonical" href="https://kingston-115.github.io/articles.html">
-  <meta property="og:title" content="浮光手记 · Charles" data-i18n-content="archive.title">
-  <meta property="og:description" content="Charles 的技术手记与原文导读。阅读 AI 应用、软件工程与嵌入式实践，试一试检索与控制仿真。" data-i18n-content="archive.description">
+  <meta property="og:title" content="好文收藏 · Charles" data-i18n-content="archive.title">
+  <meta property="og:description" content="精选中英文技术博客和长文，涵盖 AI 观点、机器学习、软件工程与嵌入式。点击标题直达原文。" data-i18n-content="archive.description">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kingston-115.github.io/articles.html">
-  <meta property="og:image" content="https://kingston-115.github.io/assets/notes-lake.webp">
-  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/charles-32.png">
   <link rel="icon" type="image/svg+xml" href="assets/charles.svg">
   <link rel="apple-touch-icon" href="assets/charles-touch.png">
   <link rel="stylesheet" href="css/global.css?v=d1620983d516">
-  <link rel="stylesheet" href="css/notebook.css?v=9a9bd3de39b7">
-  <script src="js/i18n.min.js?v=d7cdbf26b36d"></script>
-  <script defer src="js/notebook.min.js?v=02c199ac28a5"></script>
-  <noscript><style>.tools,.bookmark,[data-copy],.range,.guard{display:none}</style></noscript>
+  <link rel="stylesheet" href="css/notebook.css?v=68790f54f557">
+  <script src="js/i18n.min.js?v=e2bd46bd7471"></script>
+  <script defer src="js/notebook.min.js?v=6d251ff28c4a"></script>
+  <noscript><style>.tools,[data-save]{display:none}</style></noscript>
 </head>
 <body>
-  <header><nav class="wrap">
-    <a class="brand" href="./"><svg class="signature" viewBox="0 0 242 76" role="img" aria-label="Charles" focusable="false">
+  <header><nav>
+    <a href="./"><svg class="signature" viewBox="0 0 242 76" role="img" aria-label="Charles" focusable="false">
   <path pathLength="1" d="M48 28C64 12 57 4 43 9C19 17 -3 47 6 58C15 69 46 49 63 30C76 15 81 4 76 5C70 6 59 24 45 57C56 41 70 32 70 38C70 42 60 55 67 54C75 53 84 39 93 37C103 34 99 44 87 51C73 59 80 38 99 37L104 34C99 40 91 54 99 51C106 49 114 38 117 33L110 49C118 38 124 29 128 32C132 34 123 40 133 37C145 34 164 5 158 5C150 6 125 56 143 46C152 41 158 28 166 30C171 32 161 40 152 40C150 50 167 46 184 28C187 25 190 25 189 27C186 30 179 30 184 37C192 50 168 49 172 44C176 40 199 47 225 29"/>
   <path pathLength="1" d="M36 71Q104 50 237 53"/>
 </svg></a>
-    <a class="return" href="#catalog"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg><span data-i18n="archive.back">返回目录</span></a>
-    <a class="home" href="./"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg><span data-i18n="common.home">返回首页</span></a>
+    <a class="home" href="./"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3m7-7-7 7 7 7"/></svg><span data-i18n="archive.home">返回首页</span></a>
     <div class="language-picker " data-language-picker role="group" aria-label="选择语言" data-i18n-aria-label="language.label" hidden><button type="button" data-language="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" lang="en" aria-pressed="false">EN</button></div>
-  </nav><div class="progress"></div></header>
+  </nav></header>
   <main>
-    <div class="shelf">
-      <div class="hero">
-        <div class="scene" aria-hidden="true"><svg class="vessel" viewBox="0 0 400 320" aria-hidden="true">
-  <defs>
-    <linearGradient id="silk" x2="1" y2=".4"><stop stop-color="#d19556"/><stop offset=".52" stop-color="#fff2b9"/><stop offset="1" stop-color="#ffdf94"/></linearGradient>
-    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff6cc"/><stop offset=".5" stop-color="#ebb575"/><stop offset="1" stop-color="#8d4130"/></linearGradient>
-    <radialGradient id="gleam"><stop stop-color="#ffce69" stop-opacity=".7"/><stop offset="1" stop-color="#ffb548" stop-opacity="0"/></radialGradient>
-    <g id="leaf">
-      <path fill="#662e24" stroke="#ffc268" stroke-width="2" d="M200 247Q146 198 23 201L43 223Q133 221 200 260"/>
-      <path fill="url(#paper)" d="M200 255Q154 216 43 218L20 182Q151 176 200 244"/>
-      <path d="M200 253Q153 214 42 217" stroke="#803e2c" opacity=".72" fill="none"/><path d="M200 252Q153 210.3 40 213.5" stroke="#803e2c" opacity=".72" fill="none"/><path d="M200 251Q153 206.6 38 210" stroke="#803e2c" opacity=".72" fill="none"/><path d="M200 250Q153 202.9 36 206.5" stroke="#803e2c" opacity=".72" fill="none"/><path d="M200 249Q153 199.2 34 203" stroke="#803e2c" opacity=".72" fill="none"/><path d="M200 248Q153 195.5 32 199.5" stroke="#803e2c" opacity=".72" fill="none"/><path d="M200 247Q153 191.8 30 196" stroke="#803e2c" opacity=".72" fill="none"/><path d="M200 246Q153 188.1 28 192.5" stroke="#803e2c" opacity=".72" fill="none"/><path d="M200 245Q153 184.4 26 189" stroke="#803e2c" opacity=".72" fill="none"/><path d="M200 244Q153 180.7 24 185.5" stroke="#803e2c" opacity=".72" fill="none"/><path d="M200 243Q153 177 22 182" stroke="#803e2c" opacity=".72" fill="none"/>
-      <path fill="url(#silk)" stroke="#fff6c5" d="M200 244Q152 175 21 182Q83 169 138 188Q185 205 200 244"/>
-      <path fill="url(#paper)" d="M200 244Q166 187 48 167Q169 174 200 244"/>
-    </g>
-  </defs>
-  <ellipse cx="200" cy="253" rx="150" ry="10" fill="#081725" opacity=".62"/>
-  <g stroke="#ffe7a3" fill="none" opacity=".78" class="wake"><path d="M7 247H75M24 250H102M244 249h115m-32 4h46M81 260h55M159 264h56m-35 4h39"/><ellipse cx="200" cy="252" rx="185" ry="9" stroke-width=".7"/></g>
-  <g class="hull">
-    <circle cx="200" cy="205" r="120" fill="url(#gleam)"/>
-    <g class="sails">
-    <path fill="none" stroke="#fac57a" stroke-width="2" d="M196 22V239"/>
-    <path d="M196 25Q164 12 146 36T96 45Q132 60 153 42T196 34Z" fill="#e95533"/>
-    <path d="M194 52Q125 112 73 196Q124 154 182 203Z" fill="url(#paper)" stroke="#ffecb0"/>
-    <path d="M191 57Q158 135 181 202Q132 157 75 194Q151 142 191 57" fill="url(#silk)"/>
-    <path d="M202 43Q247 86 353 181Q302 157 206 213Q244 135 202 43Z" fill="url(#silk)" stroke="#fff4cb" stroke-width="1.4"/>
-    <path d="M202 43Q285 150 353 181Q305 155 206 213Q278 147 202 43" fill="url(#paper)"/>
-    <g fill="none" stroke="#99562f" opacity=".72">
-      <path d="M208 51Q289 144 343 176Q299 155 215 206M188 65Q130 120 81 188Q129 152 178 196"/>
-      <path d="M235 167l22-25 18 10 11-14M257 142l-9-15"/>
-      <circle fill="#fff8d6" cx="235" cy="167" r="2.7"/><circle fill="#fff8d6" cx="257" cy="142" r="2.7"/><circle fill="#fff8d6" cx="275" cy="152" r="2.7"/><circle fill="#fff8d6" cx="286" cy="138" r="2.7"/><circle fill="#fff8d6" cx="248" cy="127" r="2.7"/>
-    </g>
-    </g>
-    <use href="#leaf"/><use href="#leaf" transform="translate(400 0) scale(-1 1)"/>
-    <path d="M198 246Q198 264 167 272Q145 279 139 292L135 284L121 287Q134 274 157 268T188 241Z" fill="#cf482c"/>
-    <path d="M192 243Q186 265 159 270T130 284" stroke="#ffb66b" fill="none"/>
-  </g>
-</svg>
-          <svg class="birds" viewBox="0 0 160 72"><g fill="#fff2bd"><path id="gull" d="M0 0Q10 -3 16 4Q23 -6 35 -5Q21 -1 16 9Q9 2 0 0"/><use href="#gull" transform="translate(19 25) scale(.64)"/><use href="#gull" transform="translate(61 34) scale(.84)"/><use href="#gull" transform="translate(92 5) scale(.43)"/><use href="#gull" transform="translate(97 47) scale(.5)"/></g></svg>
-        </div>
-        <div class="wrap introduction">
-          <div class="kicker"><svg aria-hidden="true" width="20" height="26" viewBox="0 0 20 26"><path fill="currentColor" d="M10 0Q11 12 20 13Q11 14 10 26Q9 14 0 13Q9 12 10 0"/></svg> <span data-zh>FIELD NOTES</span><span data-en>CHARLES · JOURNAL</span></div>
-          <h1 data-i18n="archive.heading">浮光手记</h1>
-          <p data-i18n="archive.intro">从做过的项目里，捡起值得再想一遍的问题。</p>
-          <a class="browse" href="#catalog"><span data-i18n="archive.open">翻开手记</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg></a>
-        </div>
+    <div class="mast">
+      <div><div class="label" aria-hidden="true" lang="en">Reading List</div>
+        <div class="heading"><h1 data-i18n="archive.heading">好文收藏</h1><span id="count" role="status" data-i18n="archive.count" data-i18n-vars='{"count":29}'>29 篇</span></div>
       </div>
-      <section class="wrap" id="catalog">
-        <div class="bar"><h2><svg aria-hidden="true" width="20" height="26" viewBox="0 0 20 26"><path fill="currentColor" d="M10 0Q11 12 20 13Q11 14 10 26Q9 14 0 13Q9 12 10 0"/></svg><span data-i18n="archive.index">文章目录</span><small aria-live="polite" id="count">12</small></h2>
-          <label class="search tools"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a8 8 0 1 0 -16 0 8 8 0 0 0 16 0Zm-2.4 5.6L22 22"/></svg><input type="search" placeholder="搜索手记与导读" data-i18n-placeholder="archive.placeholder" aria-label="搜索标题、标签或正文" data-i18n-aria-label="archive.search" aria-keyshortcuts="/"><kbd>/</kbd></label>
+      <label class="tools search"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a8 8 0 1 0 -16 0 8 8 0 0 0 16 0Zm-2.4 5.6L22 22"/></svg><input type="search" placeholder="搜索文章、作者或来源" data-i18n-placeholder="archive.search" aria-label="搜索文章、作者或来源" data-i18n-aria-label="archive.search" aria-keyshortcuts="/"><kbd>/</kbd></label>
+    </div>
+    <div class="tools controls">
+      <div class="filters" role="group" aria-label="按主题筛选" data-i18n-aria-label="archive.filter">
+        <button type="button" data-filter="all" aria-pressed="true"><span data-i18n="archive.all">全部</span></button><button type="button" data-filter="ideas" aria-pressed="false"><span data-i18n="archive.ideas">AI 观点</span></button><button type="button" data-filter="ai" aria-pressed="false"><span data-i18n="archive.ai">AI 技术</span></button><button type="button" data-filter="software" aria-pressed="false"><span data-i18n="archive.software">软件工程</span></button><button type="button" data-filter="embedded" aria-pressed="false"><span data-i18n="archive.embedded">嵌入式</span></button>
+      </div>
+      <div class="options">
+        <label> <select id="language" aria-label="原文语言" data-i18n-aria-label="archive.language"><option value="any" data-i18n="archive.any">全部语言</option><option value="en" data-i18n="archive.en">英文原文</option><option value="zh" data-i18n="archive.zh">中文原文</option></select><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></label>
+        <button type="button" id="saved" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg><span data-i18n="archive.saved">我的书签</span></button>
+      </div>
+    </div>
+    <span id="external" hidden data-i18n="archive.external">在新标签页阅读原文</span>
+    <p class="temporary" role="status" data-i18n="archive.temporary" hidden>浏览器存储不可用，书签仅本次有效。</p>
+    <ol><li data-id="normal-technology" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://www.normaltech.ai/p/ai-as-normal-technology" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">01</span>
+        <div class="work">
+          <h2 id="title-normal-technology" lang="en">AI as Normal Technology&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Arvind Narayanan, Sayash Kapoor</span><span class="publication"><cite>normaltech.ai</cite> <time datetime="2025-04">2025.04</time></span></div>
         </div>
-        <div class="filters tools" role="group" aria-label="按主题或类型筛选" data-i18n-aria-label="archive.filter"><button type="button" data-filter="all" aria-pressed="true"><span data-i18n="archive.all">全部</span></button><button type="button" data-filter="ai" aria-pressed="false"><span data-i18n="archive.ai">AI 应用</span></button><button type="button" data-filter="software" aria-pressed="false"><span data-i18n="archive.software">软件工程</span></button><button type="button" data-filter="embedded" aria-pressed="false"><span data-i18n="archive.embedded">嵌入式</span></button><button type="button" data-filter="guides" aria-pressed="false"><span data-i18n="archive.guides">原文导读</span></button><button type="button" data-filter="saved" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg><span data-i18n="archive.saved">书签</span></button></div>
-        <p class="temporary" role="status" data-i18n="archive.temporary" hidden>浏览器存储不可用，书签仅本次有效。</p>
-        <ol><li data-id="rag-evals" data-topic="ai" data-kind="note">
-    <a href="#rag-evals" class="entry">
-      <div class="plate"><img src="assets/notes-print-knowledge.webp" alt="" width="496" height="280" loading="eager"><small>01</small></div>
-      <div class="summary"><div class="meta note"><span data-i18n="archive.note">技术手记</span><i></i>RAG<em><span data-i18n="archive.interactive">互动实验</span></em></div><h3 id="title-rag-evals"><span data-zh lang="zh-CN"><span class="clause">知识库更新了，</span><span class="clause">智能体就会答对吗？</span></span><span data-en lang="en">New document, old answer: testing a RAG pipeline</span></h3><p><span data-zh lang="zh-CN">从一次报销规则改版出发，用五个问题分清检索、生成和权限的责任。</span><span data-en lang="en">Five questions about an expense policy separate retrieval misses from generation errors and access violations.</span></p></div>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg>
-    </a><button class="bookmark" data-save="rag-evals" aria-describedby="title-rag-evals" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-  </li>
-        <li data-id="mqtt-outbox" data-topic="software" data-kind="note">
-    <a href="#mqtt-outbox" class="entry">
-      <div class="plate"><img src="assets/notes-print-drone.webp" alt="" width="496" height="280" loading="eager"><small>02</small></div>
-      <div class="summary"><div class="meta note"><span data-i18n="archive.note">技术手记</span><i></i>MQTT</div><h3 id="title-mqtt-outbox"><span data-zh lang="zh-CN"><span class="clause">开柜指令发了两次，</span><span class="clause">柜门该开几次？</span></span><span data-en lang="en">Two MQTT deliveries, one cabinet command</span></h3><p><span data-zh lang="zh-CN">沿着一条共享无人机柜指令，找出数据库事务和设备动作之间的空隙。</span><span data-en lang="en">Follow a drone locker request across the gap between a database transaction and a physical action.</span></p></div>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg>
-    </a><button class="bookmark" data-save="mqtt-outbox" aria-describedby="title-mqtt-outbox" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-  </li>
-        <li data-id="freertos-mailbox" data-topic="embedded" data-kind="note">
-    <a href="#freertos-mailbox" class="entry">
-      <div class="plate"><img src="assets/notes-print-clock.webp" alt="" width="496" height="280" loading="eager"><small>03</small></div>
-      <div class="summary"><div class="meta note"><span data-i18n="archive.note">技术手记</span><i></i>FreeRTOS</div><h3 id="title-freertos-mailbox"><span data-zh lang="zh-CN"><span class="clause">时钟慢了半拍，</span><span class="clause">给队列加长有用吗？</span></span><span data-en lang="en">When a longer queue makes the clock slower</span></h3><p><span data-zh lang="zh-CN">为 Nexus 时钟拆开两条消息通道：一条只要最新状态，一条不能漏掉事件。</span><span data-en lang="en">Separate live display state from events that must survive a slow frame on the Nexus clock.</span></p></div>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg>
-    </a><button class="bookmark" data-save="freertos-mailbox" aria-describedby="title-freertos-mailbox" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-  </li>
-        <li data-id="agent-evals" data-topic="ai" data-kind="guides">
-    <a href="#agent-evals" class="entry">
-      <div class="plate"><img src="assets/notes-overture-valley.webp" alt="" width="496" height="280" loading="lazy"><small>04</small></div>
-      <div class="summary"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>Agents</div><h3 id="title-agent-evals"><span data-zh lang="zh-CN"><span class="clause">三次里答对一次，</span><span class="clause">和连续答对三次</span></span><span data-en lang="en">One win in three tries, or three wins in a row?</span></h3><p><span data-zh lang="zh-CN">一对看似相近的评估指标，为什么会给同一个智能体完全不同的评价？</span><span data-en lang="en">Two deceptively similar metrics can tell opposite stories about the same agent.</span></p><small>Anthropic · 2026.01.09</small></div>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg>
-    </a><button class="bookmark" data-save="agent-evals" aria-describedby="title-agent-evals" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-  </li>
-        <li data-id="pid" data-topic="embedded" data-kind="note">
-    <a href="#pid" class="entry">
-      <div class="plate"><img src="assets/notes-print-ship.webp" alt="" width="496" height="280" loading="lazy"><small>05</small></div>
-      <div class="summary"><div class="meta note"><span data-i18n="archive.note">技术手记</span><i></i>PID · C<em><span data-i18n="archive.interactive">互动实验</span></em></div><h3 id="title-pid"><span data-zh lang="zh-CN"><span class="clause">增量式 PID，</span><span class="clause">采样周期藏在哪里？</span></span><span data-en lang="en">Where did the sample period go in incremental PID?</span></h3><p><span data-zh lang="zh-CN">把旧代码里省略的单位补回来，再拖动一条响应曲线，看看微分增益的代价。</span><span data-en lang="en">Restore the missing units in a C snippet, then explore the cost of more derivative gain.</span></p></div>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg>
-    </a><button class="bookmark" data-save="pid" aria-describedby="title-pid" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-  </li>
-        <li data-id="contextual-retrieval" data-topic="ai" data-kind="guides">
-    <a href="#contextual-retrieval" class="entry">
-      <div class="plate"><img src="assets/notes-overture-archive.webp" alt="" width="496" height="280" loading="lazy"><small>06</small></div>
-      <div class="summary"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>RAG</div><h3 id="title-contextual-retrieval"><span data-zh lang="zh-CN">被切下来的段落，还记得自己属于哪一页吗？</span><span data-en lang="en">What does a passage forget when it is cut out?</span></h3><p><span data-zh lang="zh-CN">“同比增长 3%”缺了公司、季度和指标。补哪几个字，能让它再被找到？</span><span data-en lang="en">“Up 3% year over year” has lost its company, quarter and metric. What should go back?</span></p><small>Anthropic · 2024.09.19</small></div>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg>
-    </a><button class="bookmark" data-save="contextual-retrieval" aria-describedby="title-contextual-retrieval" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-  </li>
-        <li data-id="lora" data-topic="ai" data-kind="note">
-    <a href="#lora" class="entry">
-      <div class="plate"><img src="assets/notes-print-culture.webp" alt="" width="496" height="280" loading="lazy"><small>07</small></div>
-      <div class="summary"><div class="meta note"><span data-i18n="archive.note">技术手记</span><i></i>LoRA</div><h3 id="title-lora"><span data-zh lang="zh-CN">一块织锦，别让它同时当教材和考题</span><span data-en lang="en">One brocade cannot be both textbook and test</span></h3><p><span data-zh lang="zh-CN">重看非遗纹样的 LoRA 微调：清洗、标注，以及一次按实物分组的对照实验。</span><span data-en lang="en">Revisit LoRA for textile motifs with cleaner labels and a split by physical object.</span></p></div>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg>
-    </a><button class="bookmark" data-save="lora" aria-describedby="title-lora" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-  </li>
-        <li data-id="building-agents" data-topic="ai" data-kind="guides">
-    <a href="#building-agents" class="entry">
-      <div class="plate"><img src="assets/notes-overture-circuit.webp" alt="" width="496" height="280" loading="lazy"><small>08</small></div>
-      <div class="summary"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>Agents</div><h3 id="title-building-agents"><span data-zh lang="zh-CN">一条工作流，什么时候才需要智能体？</span><span data-en lang="en">When does a workflow need an agent?</span></h3><p><span data-zh lang="zh-CN">从知识库审核流程里挑出真正需要模型判断的那一步。</span><span data-en lang="en">Find the one step in a document review workflow that really needs judgment.</span></p><small>Anthropic · 2024.12.19</small></div>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg>
-    </a><button class="bookmark" data-save="building-agents" aria-describedby="title-building-agents" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-  </li>
-        <li data-id="ragas" data-topic="ai" data-kind="guides">
-    <a href="#ragas" class="entry">
-      <div class="plate"><img src="assets/notes-atlas-book.webp" alt="" width="496" height="280" loading="lazy"><small>09</small></div>
-      <div class="summary"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>Evaluation</div><h3 id="title-ragas"><span data-zh lang="zh-CN"><span class="clause">有引用的答案，</span><span class="clause">也可能答非所问</span></span><span data-en lang="en">A sourced answer can still miss the question</span></h3><p><span data-zh lang="zh-CN">读 RAGAs 论文，拆开证据是否相关、回答是否忠实、问题是否被回答。</span><span data-en lang="en">Read RAGAs through three lenses: context relevance, faithfulness and answer relevance.</span></p><small>EACL · 2024.03</small></div>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg>
-    </a><button class="bookmark" data-save="ragas" aria-describedby="title-ragas" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-  </li>
-        <li data-id="int8" data-topic="ai" data-kind="guides">
-    <a href="#int8" class="entry">
-      <div class="plate"><img src="assets/notes-print-signal.webp" alt="" width="496" height="280" loading="lazy"><small>10</small></div>
-      <div class="summary"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>LLM.int8()</div><h3 id="title-int8"><span data-zh lang="zh-CN">模型量化，为什么要留下那一点高精度？</span><span data-en lang="en">Why leave a sliver of high precision in an 8-bit model?</span></h3><p><span data-zh lang="zh-CN">从异常特征看混合精度，再算一笔部署时容易漏掉的显存账。</span><span data-en lang="en">Follow outliers into mixed precision and separate weight storage from peak memory.</span></p><small>NeurIPS · 2022</small></div>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg>
-    </a><button class="bookmark" data-save="int8" aria-describedby="title-int8" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-  </li>
-        <li data-id="dds" data-topic="software" data-kind="guides">
-    <a href="#dds" class="entry">
-      <div class="plate"><img src="assets/notes-overture-resonance.webp" alt="" width="496" height="280" loading="lazy"><small>11</small></div>
-      <div class="summary"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>ROS 2</div><h3 id="title-dds"><span data-zh lang="zh-CN">ROS 2 的消息卡住了，先查哪一层？</span><span data-en lang="en">Where to look when ROS 2 messages stall</span></h3><p><span data-zh lang="zh-CN">从一帧大消息的分片开始，区分可靠交付和及时送达。</span><span data-en lang="en">Start with a fragmented frame and separate reliable delivery from timely delivery.</span></p><small>Humble</small></div>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg>
-    </a><button class="bookmark" data-save="dds" aria-describedby="title-dds" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-  </li>
-        <li data-id="ddr" data-topic="embedded" data-kind="guides">
-    <a href="#ddr" class="entry">
-      <div class="plate"><img src="assets/notes-print-pcb.webp" alt="" width="496" height="280" loading="lazy"><small>12</small></div>
-      <div class="summary"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>DDR3 / DDR4</div><h3 id="title-ddr"><span data-zh lang="zh-CN">从一张走线图读懂 Fly-by 拓扑</span><span data-en lang="en">Reading a fly-by routing diagram</span></h3><p><span data-zh lang="zh-CN">旧藏一篇：沿着时钟线走一遍，理解为什么芯片看到的边沿有先后。</span><span data-en lang="en">From the archive: trace a clock edge and see why chips observe it at different times.</span></p><small>Altium · 2018.12.07</small></div>
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg>
-    </a><button class="bookmark" data-save="ddr" aria-describedby="title-ddr" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-  </li></ol>
-        <div id="empty" hidden><p></p><button type="button"><span data-i18n="archive.reset">查看全部</span></button></div>
-      </section>
-    </div>
-    <article id="rag-evals">
-    <div class="art" style="background-image:url('assets/print-knowledge.webp')"></div>
-    <div class="paper">
-      <div class="byline"><div class="meta note"><span data-i18n="archive.note">技术手记</span><i></i>RAG<em><span data-i18n="archive.interactive">互动实验</span></em></div><button class="bookmark" data-save="rag-evals" aria-describedby="title-rag-evals" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button></div>
-      <h1 tabindex="-1"><span data-zh lang="zh-CN"><span class="clause">知识库更新了，</span><span class="clause">智能体就会答对吗？</span></span><span data-en lang="en">New document, old answer: testing a RAG pipeline</span></h1><p class="lead"><span data-zh lang="zh-CN">从一次报销规则改版出发，用五个问题分清检索、生成和权限的责任。</span><span data-en lang="en">Five questions about an expense policy separate retrieval misses from generation errors and access violations.</span></p>
-      <p><span data-zh lang="zh-CN">在智能体知识库管理平台上，同事能提交、修改和删除资料，审核通过后再同步到阿里云。对上传者来说，看到“成功”就可以关掉窗口了。但如果我是来提问的人，我想知道的是：刚刚改过的那句话，现在生效了吗？</span><span data-en lang="en">On the knowledge-base platform, colleagues can submit, edit and remove material, with approved changes synced to Alibaba Cloud. An upload confirmation may be enough to close a tab. A person asking a question needs to know something else: is that edit in effect yet?</span></p>
-      <h2><span data-zh lang="zh-CN">把一次修改写成一对测试</span><span data-en lang="en">Turn one edit into a pair of tests</span></h2>
-      <p><span data-zh lang="zh-CN">假设一份虚构的差旅办法把报销期限从 30 天改成了 15 天。不要只存一对问答。给问题附上提问者的角色、适用日期、允许引用的版本和必须出现的事实。把同一句“出差回来多久内要报销？”分别放到新规生效前后。一个永远回答 15 天的系统，应该只能过一题。</span><span data-en lang="en">Imagine a fictional travel policy cutting the filing window from 30 days to 15. Record the role, effective date, acceptable document version and required fact alongside each question. Ask “How long do I have to claim expenses?” on both sides of the change. A system that always says 15 days should pass only once.</span></p>
-      <p><span data-zh lang="zh-CN">再加一个同义问法、一条已撤销的补贴，以及一个无权查阅额度的访客。前三题各有一份正确依据，后两题不该给出金额。撤销时可以说明条款失效，访客则不应得知受限条目的内容。</span><span data-en lang="en">Add a paraphrase, a withdrawn allowance and a guest asking about a restricted amount. The first three cases each have one valid source. Neither of the last two should yield an amount. A withdrawal can be explained; a guest must not learn the restricted content.</span></p>
-      <h2><span data-zh lang="zh-CN">先不调模型，改一改 K</span><span data-en lang="en">Before changing the model, vary K</span></h2>
-      <p><span data-zh lang="zh-CN">下面固定五组模拟候选，K 是最多送给模型的片段数。命中率只看有答案的三题；风险按五题中混入过期、撤销或越权证据的题数统计。同一题可以既命中又有风险。</span><span data-en lang="en">The demo holds five synthetic rankings fixed. K limits how many passages reach the model. Hit rate covers just the three answerable questions. Risk counts any of the five whose context includes an out-of-date, withdrawn or unauthorized passage. One question can count on both sides.</span></p>
-      <section class="lab" data-lab="retrieval">
-    <label class="range">K <input type="range" min="1" max="3" step="1" value="3"><output>3</output></label><label class="guard"><input type="checkbox"> <span data-i18n="archive.guard">先过滤权限与版本</span></label>
-    <div class="rankings"><div><span data-zh lang="zh-CN">旧规生效日</span><span data-en lang="en">Before revision</span><code>+·!</code></div><div><span data-zh lang="zh-CN">新规生效日</span><span data-en lang="en">After revision</span><code>!+·</code></div><div><span data-zh lang="zh-CN">同义问法</span><span data-en lang="en">Paraphrase</span><code>·!+</code></div><div><span data-zh lang="zh-CN">已撤销补贴</span><span data-en lang="en">Withdrawn</span><code>!··</code></div><div><span data-zh lang="zh-CN">访客查额度</span><span data-en lang="en">Guest</span><code>·!·</code></div></div>
-    <div class="key"><span data-zh lang="zh-CN">+ 正确依据　· 无关　! 不应出现</span><span data-en lang="en">+ Relevant　· Irrelevant　! Ineligible</span></div>
-    <div class="result"><span data-i18n="archive.hits">证据命中</span> <b>3 / 3</b> <span data-i18n="archive.risk">混入风险</span> <b>5 / 5</b></div></section>
-      <p><span data-zh lang="zh-CN">关闭过滤，把 K 调到 3。三题都能找到依据，旧版本和受限资料却也进了上下文。再打开过滤：先按身份和生效时间剔除不合格候选，再截取前 K 条。这里用固定列表说明顺序；实际系统要在受信任的检索层执行访问控制，不能把权限判断交给提示词。</span><span data-en lang="en">With the filter off, set K to 3. All three valid sources are found, but stale and private material also reaches the context. Turn the filter on: eligibility is checked before taking the first K. These are fixed lists. Enforce access in a trusted retrieval layer, never in the prompt.</span></p>
-      <h2><span data-zh lang="zh-CN">让失败留下可复查的证据</span><span data-en lang="en">Keep enough evidence to replay a failure</span></h2>
-      <p><span data-zh lang="zh-CN">如果检索结果有新版，回答却写着 30 天，就把正确段落单独喂给生成器再跑一次。仍然答错，检查日期推理和单位；这次答对，优先检查混入的旧段落和重排顺序。若连新版都搜不到，先查审核状态、索引版本和同步延迟。</span><span data-en lang="en">If the current policy was retrieved but the answer says 30 days, rerun generation with only the correct passage. A persistent error points to date reasoning or units. If it clears, inspect stale passages and ranking. If the new version never appeared, start with approval, index revision and sync lag.</span></p>
-      <p><span data-zh lang="zh-CN">把审核时间和第一次稳定答对的时间分开记录。固定索引快照、模型版本和提问身份，每次改分块策略就重跑这五题，保留候选版本号和判定原因。只要一次越权就单独阻止发布，不让平均分抵消它。五题适合做冒烟测试，不足以估计线上准确率。</span><span data-en lang="en">Log approval and first consistent success separately. Pin the index snapshot, model and role. Rerun the five cases after a chunking change and retain version IDs and verdicts. A single access violation blocks release independently of the average. Five cases make a smoke test, not a production accuracy estimate.</span></p>
-      <section class="sources"><h2><span data-i18n="archive.sources">参考资料</span></h2>
-    <a href="https://aclanthology.org/2024.eacl-demo.16/" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">RAGAs: Automated Evaluation of Retrieval Augmented Generation</strong><small>Shahul Es, Jithin James, Luis Espinosa Anke, Steven Schockaert · EACL · 2024.03</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a>
-    <a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">Introducing Contextual Retrieval</strong><small>Daniel Ford · Anthropic · 2024.09.19</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a></section>
-      <a class="next" href="#contextual-retrieval"><small><span data-i18n="archive.more">接着读</span></small><span data-zh lang="zh-CN">被切下来的段落，还记得自己属于哪一页吗？</span><span data-en lang="en">What does a passage forget when it is cut out?</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg></a>
-    </div>
-  </article>
-    <article id="mqtt-outbox">
-    <div class="art" style="background-image:url('assets/print-drone.webp')"></div>
-    <div class="paper">
-      <div class="byline"><div class="meta note"><span data-i18n="archive.note">技术手记</span><i></i>MQTT</div><button class="bookmark" data-save="mqtt-outbox" aria-describedby="title-mqtt-outbox" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button></div>
-      <h1 tabindex="-1"><span data-zh lang="zh-CN"><span class="clause">开柜指令发了两次，</span><span class="clause">柜门该开几次？</span></span><span data-en lang="en">Two MQTT deliveries, one cabinet command</span></h1><p class="lead"><span data-zh lang="zh-CN">沿着一条共享无人机柜指令，找出数据库事务和设备动作之间的空隙。</span><span data-en lang="en">Follow a drone locker request across the gap between a database transaction and a physical action.</span></p>
-      <p><span data-zh lang="zh-CN">设想一个超时：手机点了开柜，进度条一直在转。系统此时无法区分两件事：指令没有送到，或者柜子已经执行，只是回执丢了。把超时直接写成“失败”，下一次点击就可能变成第二条有效指令。下面只用模拟柜体推演。</span><span data-en lang="en">Suppose the app times out after a tap. The command may never have arrived, or the action may have completed and its receipt gone missing. Marking the timeout as a failure can turn a retry into a second command. Use a simulated cabinet for this exercise.</span></p>
-      <h2><span data-zh lang="zh-CN">给一次意图取一个名字</span><span data-en lang="en">Give each intent a name</span></h2>
-      <p><span data-zh lang="zh-CN">为一次操作生成 request_id，在客户端超时重试时复用。服务端按调用者和 request_id 唯一约束，保存目标柜号与操作类型。同一个键、相同内容，返回已有状态；同一个键、不同内容，拒绝复用。真正的新操作才换键。只比较载荷会误伤两次合法的相同请求。</span><span data-en lang="en">Create one request_id per intent and reuse it on timeout. Make the caller and request_id a unique pair and store the target and operation. For matching content return the previous state. Reject changed content under the same key. Comparing payloads alone would collapse two legitimate identical actions.</span></p>
-      <h2><span data-zh lang="zh-CN">把两次写入变成一次提交</span><span data-en lang="en">Commit the intent and its dispatch record together</span></h2>
-      <p><span data-zh lang="zh-CN">先写订单再发 MQTT，中间宕机会漏发；先发再写，事务回滚后消息却收不回来。下面用 PostgreSQL 演示事务发件箱。只在首次插入命令时生成待发记录。实际接入前仍需认证、授权和业务校验。</span><span data-en lang="en">A crash between saving an order and publishing to MQTT loses the message. Publishing first cannot undo it on rollback. This PostgreSQL example writes an outbox row only when a new command is inserted. A real service must authenticate, authorize and validate the operation first.</span></p>
-      <div class="snippet"><div>outbox.sql<button type="button" data-copy><span data-i18n="archive.copy">复制代码</span></button></div><pre tabindex="0"><code>CREATE TEMP TABLE commands (
-  caller text, request_id text, cabinet text NOT NULL,
-  state text NOT NULL, PRIMARY KEY (caller, request_id)
-);
-CREATE TEMP TABLE outbox (
-  caller text, request_id text, cabinet text NOT NULL,
-  PRIMARY KEY (caller, request_id)
-);
-
--- Run this transaction twice in the same session.
-BEGIN;
-WITH fresh AS (
-  INSERT INTO commands VALUES ('demo', 'r7', 'A03', 'pending')
-  ON CONFLICT (caller, request_id) DO NOTHING
-  RETURNING caller, request_id, cabinet
-)
-INSERT INTO outbox SELECT * FROM fresh;
-SELECT cabinet, state FROM commands
- WHERE caller = 'demo' AND request_id = 'r7';
-COMMIT;
-SELECT count(*) FROM outbox; -- 1</code></pre></div>
-      <p><span data-zh lang="zh-CN">第二次只重跑 BEGIN 到 COMMIT。把第二次的 A03 改成 A04，查询仍返回 A03。这正是应用层必须比较目标、报冲突而不是一律返回成功的原因。例子只含一种操作，因此省去了操作列。</span><span data-en lang="en">On the second run repeat only BEGIN through COMMIT. Change A03 to A04: the query still returns A03. The application must compare the returned target and report a conflict, not unconditional success. This schema models one operation, so it omits the operation column.</span></p>
-      <h2><span data-zh lang="zh-CN">最后一厘米不在数据库里</span><span data-en lang="en">The last centimetre is outside the database</span></h2>
-      <p><span data-zh lang="zh-CN">投递进程发出消息后、标记已发送前也会崩溃。MQTT QoS 1 允许重复交付；即便换成 QoS 2，协议确认也不是门磁回执。让模拟设备按指令标识持久记录处理中与已完成，重复收到时回传已有结果。</span><span data-en lang="en">A dispatcher can also crash between publish and marking a row sent. MQTT QoS 1 allows redelivery. Even QoS 2 acknowledgement is not a door sensor reading. Have the simulator persist in-progress and completed states by command ID and return existing results for duplicates.</span></p>
-      <p><span data-zh lang="zh-CN">最后故意在动作完成、结果尚未落盘的瞬间断电。重启只能看到“处理中”，此时要进入待核对状态，根据可靠的设备事件或人工确认收敛，不要盲目重放。验收时分别数待发记录、投递次数和物理动作；只有最后一项对应用户关心的结果。</span><span data-en lang="en">Finally, simulate power loss after actuation but before the result is durable. On restart, an in-progress record means reconciliation is pending. Use reliable device events or manual confirmation, not blind replay. Count outbox rows, deliveries and actions separately. Only the last measures what the user cares about.</span></p>
-      <section class="sources"><h2><span data-i18n="archive.sources">参考资料</span></h2>
-    <a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">Making retries safe with idempotent APIs</strong><small>Malcolm Featonby · Amazon Builders’ Library</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a>
-    <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">Transactional outbox pattern</strong><small>AWS · Prescriptive Guidance</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a>
-    <a href="https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">MQTT Version 3.1.1 · §4.3</strong><small>OASIS · 2014.10.29</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a>
-    <a href="https://www.postgresql.org/docs/17/sql-insert.html" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">INSERT · ON CONFLICT</strong><small>PostgreSQL · Version 17</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a></section>
-      <a class="next" href="#dds"><small><span data-i18n="archive.more">接着读</span></small><span data-zh lang="zh-CN">ROS 2 的消息卡住了，先查哪一层？</span><span data-en lang="en">Where to look when ROS 2 messages stall</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg></a>
-    </div>
-  </article>
-    <article id="freertos-mailbox">
-    <div class="art" style="background-image:url('assets/print-clock.webp')"></div>
-    <div class="paper">
-      <div class="byline"><div class="meta note"><span data-i18n="archive.note">技术手记</span><i></i>FreeRTOS</div><button class="bookmark" data-save="freertos-mailbox" aria-describedby="title-freertos-mailbox" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button></div>
-      <h1 tabindex="-1"><span data-zh lang="zh-CN"><span class="clause">时钟慢了半拍，</span><span class="clause">给队列加长有用吗？</span></span><span data-en lang="en">When a longer queue makes the clock slower</span></h1><p class="lead"><span data-zh lang="zh-CN">为 Nexus 时钟拆开两条消息通道：一条只要最新状态，一条不能漏掉事件。</span><span data-en lang="en">Separate live display state from events that must survive a slow frame on the Nexus clock.</span></p>
-      <p><span data-zh lang="zh-CN">Nexus 时钟把界面、网络和音频分给不同的 FreeRTOS 任务。设想网络任务每 50 ms 推送一次播放进度，界面任务每 100 ms 只取一条。播放已经暂停，屏幕却还在勤勤恳恳地重放过去。</span><span data-en lang="en">Nexus separates UI, networking and audio into FreeRTOS tasks. Imagine progress updates arriving every 50 ms while the UI consumes one every 100 ms. Playback stops, yet the display diligently replays the past.</span></p>
-      <h2><span data-zh lang="zh-CN">先算一秒钟的欠账</span><span data-en lang="en">Count one second of backlog</span></h2>
-      <p><span data-zh lang="zh-CN">理想匀速下每秒进 20 条、出 10 条，净积压 10 条。加到 40 个槽位，也只能撑约 4 秒。此后要么丢消息，要么阻塞生产者。盯着队列有没有满，还不如记录屏幕上那条数据已经多老。</span><span data-en lang="en">At steady rates, 20 arrivals minus 10 departures add 10 queued items per second. Forty slots buy about four seconds before dropping items or blocking the producer. Measure the age of the sample on screen, not just whether the queue filled.</span></p>
-      <h2><span data-zh lang="zh-CN">播放进度是一张照片</span><span data-en lang="en">Progress is a snapshot</span></h2>
-      <p><span data-zh lang="zh-CN">让网络任务一次发布完整快照，界面任务每帧最多读一次。这里用长度为 1 的队列和 xQueueOverwrite；传入的是小结构体的地址，队列按值复制。若字段是指针，复制的只是地址，仍然要管理它指向的内存。</span><span data-en lang="en">Publish a complete snapshot and read at most once per frame. Use xQueueOverwrite on a queue of length one. The small struct is copied by value. If a field is a pointer, only the pointer is copied; the pointed-to memory still needs an owner.</span></p>
-      <div class="snippet"><div>progress.c<button type="button" data-copy><span data-i18n="archive.copy">复制代码</span></button></div><pre tabindex="0"><code>#include &quot;FreeRTOS.h&quot;
-#include &quot;queue.h&quot;
-#include &quot;task.h&quot;
-#include &lt;stdint.h&gt;
-
-typedef struct {
-    uint32_t position_ms;
-    TickType_t captured;
-} Frame;
-static QueueHandle_t latest;
-
-// Call once before starting either task. Check for pdPASS.
-BaseType_t init_frames(void) {
-    latest = xQueueCreate(1, sizeof(Frame));
-    return latest ? pdPASS : pdFAIL;
-}
-void publish_frame(uint32_t ms) {
-    Frame f = {ms, xTaskGetTickCount()};
-    xQueueOverwrite(latest, &amp;f);
-}
-BaseType_t poll_frame(Frame *out) {
-    return xQueueReceive(latest, out, 0);
-}</code></pre></div>
-      <p><span data-zh lang="zh-CN">只在初始化成功后启动生产者和消费者。以上函数用于任务上下文，界面仅在 poll_frame 返回 pdPASS 时更新，否则保留上一帧。年龄用同一时钟的当前 tick 减 captured，按无符号 TickType_t 处理回绕，前提是间隔短于一次完整回绕。</span><span data-en lang="en">Start both tasks only after successful initialization. This is task-context code. Redraw only on pdPASS from poll_frame; otherwise retain the previous frame. Compute age as the unsigned TickType_t difference from captured on the same clock, assuming less than one full counter wrap.</span></p>
-      <h2><span data-zh lang="zh-CN">按下暂停是一个事件</span><span data-en lang="en">A pause press is an event</span></h2>
-      <p><span data-zh lang="zh-CN">按键、确认和告警要另走有界 FIFO，明确满队列时等待多久、失败怎样提示。尤其不要把“切换暂停”与“当前已暂停”混为一谈：前者连按两次应回到原状，后者重复两次还是暂停。</span><span data-en lang="en">Give presses, confirmations and alarms a bounded FIFO with an explicit wait budget and overflow indication. Two pause toggles cancel each other. Two snapshots saying “paused” still mean paused.</span></p>
-      <p><span data-zh lang="zh-CN">做一次对照：人为让界面停顿 300 ms，同时产生六帧进度和两次按键。恢复后检查最新帧的序号、两次按键的顺序和处理结果。把测试再跑一次，这次故意填满事件队列，确认错误没有悄悄消失。</span><span data-en lang="en">Pause the UI for 300 ms while generating six progress frames and two button presses. Check the newest frame, the order of both events and their effects. Repeat with a deliberately full event queue and verify the failure is visible.</span></p>
-      <section class="sources"><h2><span data-i18n="archive.sources">参考资料</span></h2>
-    <a href="https://www.freertos.org/Documentation/02-Kernel/04-API-references/06-Queues/11-xQueueOverwrite" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">xQueueOverwrite</strong><small>FreeRTOS · Kernel API</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a>
-    <a href="https://cdn.jsdelivr.net/gh/FreeRTOS/FreeRTOS-Kernel@V11.1.0/include/queue.h" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">queue.h · xQueueCreate / xQueueReceive</strong><small>FreeRTOS · Kernel V11.1.0</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a></section>
-      <a class="next" href="#pid"><small><span data-i18n="archive.more">接着读</span></small><span data-zh lang="zh-CN">增量式 PID，采样周期藏在哪里？</span><span data-en lang="en">Where did the sample period go in incremental PID?</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg></a>
-    </div>
-  </article>
-    <article id="agent-evals">
-    <div class="art" style="background-image:url('assets/overture-valley.webp')"></div>
-    <div class="paper">
-      <div class="byline"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>Agents</div><button class="bookmark" data-save="agent-evals" aria-describedby="title-agent-evals" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button></div>
-      <h1 tabindex="-1"><span data-zh lang="zh-CN"><span class="clause">三次里答对一次，</span><span class="clause">和连续答对三次</span></span><span data-en lang="en">One win in three tries, or three wins in a row?</span></h1><p class="lead"><span data-zh lang="zh-CN">一对看似相近的评估指标，为什么会给同一个智能体完全不同的评价？</span><span data-en lang="en">Two deceptively similar metrics can tell opposite stories about the same agent.</span></p>
-      <section class="sources"><h2><span data-i18n="archive.source">原文出处</span></h2>
-    <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">Demystifying evals for AI agents</strong><small>Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, Jiri De Jonghe · Anthropic · 2026.01.09</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a></section>
-      <h2><span data-zh lang="zh-CN">读原文时，留意这里</span><span data-en lang="en">What to look for</span></h2>
-      <p><span data-zh lang="zh-CN">从 pass@k 和 pass^k 那一节读起。前者关心 k 次里至少一次成功，后者要求每次都成功。写代码有单元测试挑结果时，前者有用；自动改知识库时，用户不会替系统挑出哪一次改对了。再回看文中对执行轨迹与最终状态的区分：一句“操作成功”不是判分依据。</span><span data-en lang="en">Start with pass@k versus pass^k. One asks for at least one success; the other requires every trial to pass. A test suite can select a good code candidate. A user cannot select which live edit already happened. Revisit the distinction between a transcript and the actual outcome.</span></p>
-      <h2><span data-zh lang="zh-CN">合上文章，试一试</span><span data-en lang="en">Try it yourself</span></h2>
-      <p><span data-zh lang="zh-CN">假设每次独立且成功率都为 80%，试三次，至少一次成功的概率为 1 − 0.2³ = 99.2%，全部成功却只有 0.8³ = 51.2%。换成自己的任务，先定义可检查的最终状态，再从同一初始快照重复执行。共享缓存与相同错误会破坏独立假设，真实结果要按轮次统计。</span><span data-en lang="en">Under independent trials with an 80% success chance, three tries give 1 − 0.2³ = 99.2% for any success but 0.8³ = 51.2% for all three. Define a checkable final state and restore a snapshot before each run. Shared caches and correlated errors break independence; report observed groups of trials.</span></p>
-      <a class="next" href="#building-agents"><small><span data-i18n="archive.more">接着读</span></small><span data-zh lang="zh-CN">一条工作流，什么时候才需要智能体？</span><span data-en lang="en">When does a workflow need an agent?</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg></a>
-    </div>
-  </article>
-    <article id="pid">
-    <div class="art" style="background-image:url('assets/print-ship.webp')"></div>
-    <div class="paper">
-      <div class="byline"><div class="meta note"><span data-i18n="archive.note">技术手记</span><i></i>PID · C<em><span data-i18n="archive.interactive">互动实验</span></em></div><button class="bookmark" data-save="pid" aria-describedby="title-pid" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button></div>
-      <h1 tabindex="-1"><span data-zh lang="zh-CN"><span class="clause">增量式 PID，</span><span class="clause">采样周期藏在哪里？</span></span><span data-en lang="en">Where did the sample period go in incremental PID?</span></h1><p class="lead"><span data-zh lang="zh-CN">把旧代码里省略的单位补回来，再拖动一条响应曲线，看看微分增益的代价。</span><span data-en lang="en">Restore the missing units in a C snippet, then explore the cost of more derivative gain.</span></p>
-      <small><span data-i18n="archive.edition">初稿</span> · 2024.08.12</small>
-      <p><span data-zh lang="zh-CN">同一段增量式 PID 从 10 ms 定时器搬到 5 ms 定时器，三个系数一个没改。控制效果会一样吗？如果代码里只有 Ki × e 而没有时间，首先要查清 Ki 表示连续增益，还是已经乘过采样周期的离散系数。</span><span data-en lang="en">Move an incremental PID from a 10 ms timer to a 5 ms timer, leaving the coefficients unchanged. If the integrator reads Ki × e, first ask whether Ki is a continuous gain or already includes the sample period.</span></p>
-      <h2><span data-zh lang="zh-CN">把时间写回差分式</span><span data-en lang="en">Put time back in the difference equation</span></h2>
-      <p><span data-zh lang="zh-CN">设 e 为目标减测量值，y 为测量值，T 为固定采样周期（秒）。对测量值做微分，避免设定值阶跃直接踢动微分项。用矩形积分和后向差分，把相邻两次输出相减，得到三个增量。</span><span data-en lang="en">Let e be target minus measurement, y the measurement and T the fixed period in seconds. Differentiate the measurement to avoid setpoint kick. Subtract consecutive outputs using rectangle integration and backward differences.</span></p>
-      <pre class="formula">ΔP = Kp · (eₙ − eₙ₋₁)
-ΔI = Ki · T · eₙ
-ΔD = −Kd · (yₙ − 2yₙ₋₁ + yₙ₋₂) / T</pre>
-      <p><span data-zh lang="zh-CN">例如连续 Ki = 2、Kd = 0.04。T 从 0.01 变到 0.005，离散积分系数从 0.02 减到 0.01，微分系数的绝对值从 4 增到 8。已经离散化的参数不能再乘除一次 T。</span><span data-en lang="en">For continuous Ki = 2 and Kd = 0.04, changing T from 0.01 to 0.005 changes the integral coefficient from 0.02 to 0.01 and the derivative magnitude from 4 to 8. Do not rescale gains that have already been discretized for the chosen interval.</span></p>
-      <h2><span data-zh lang="zh-CN">先用一条曲线检查直觉</span><span data-en lang="en">Check your intuition on a step response</span></h2>
-      <p><span data-zh lang="zh-CN">这是首页同一组归一化仿真：y″ + 0.8y′ + y = u，单位阶跃，Kp = 9、Ki = 2，步长 5 ms。它直接使用模型速度，未设输出限幅，并非下方 C 代码的实测结果。调节时间取最后一次离开 ±2% 误差带后的下一采样点，观察窗为 12 秒。</span><span data-en lang="en">This is the home page simulation: y″ + 0.8y′ + y = u, unit step, Kp = 9, Ki = 2, step size 5 ms. It uses model velocity directly with no saturation, not measurements from the C code below. Settling is the sample after the last excursion beyond ±2% in a 12-second window.</span></p>
-      <section class="lab" data-lab="pid">
-    <label class="range">Kd <input type="range" min="0" max="9" step="0.1" value="0.2"><output>0.2</output></label>
-    <svg role="img" viewBox="0 0 520 292" aria-label="" data-i18n-aria-label="archive.chart">
-      <path d="M48 19V252H495 M197 19V252 M346 19V252 M495 19V252" stroke="currentColor" opacity=".23" fill="none"/>
-      <path d="M48 121H495" stroke="currentColor" stroke-dasharray="5 6"/>
-      <path class="trace" d="M48.00 252.00L49.86 250.40L51.73 246.01L53.59 239.04L55.45 229.76L57.31 218.48L59.17 205.55L61.04 191.34L62.90 176.24L64.76 160.64L66.63 144.95L68.49 129.54L70.35 114.76L72.21 100.96L74.08 88.41L75.94 77.37L77.80 68.05L79.66 60.60L81.53 55.12L83.39 51.67L85.25 50.25L87.11 50.81L88.97 53.25L90.84 57.45L92.70 63.23L94.56 70.39L96.43 78.69L98.29 87.90L100.15 97.75L102.01 107.97L103.88 118.31L105.74 128.51L107.60 138.32L109.46 147.53L111.32 155.92L113.19 163.34L115.05 169.63L116.91 174.70L118.77 178.45L120.64 180.85L122.50 181.90L124.36 181.62L126.23 180.06L128.09 177.32L129.95 173.50L131.81 168.74L133.68 163.18L135.54 156.99L137.40 150.34L139.26 143.41L141.13 136.38L142.99 129.41L144.85 122.67L146.71 116.32L148.57 110.48L150.44 105.28L152.30 100.82L154.16 97.17L156.02 94.39L157.89 92.50L159.75 91.53L161.61 91.45L163.48 92.23L165.34 93.82L167.20 96.14L169.06 99.11L170.93 102.64L172.79 106.60L174.65 110.89L176.51 115.39L178.38 119.99L180.24 124.56L182.10 128.99L183.96 133.19L185.83 137.06L187.69 140.52L189.55 143.49L191.41 145.94L193.28 147.80L195.14 149.07L197.00 149.74L198.86 149.80L200.72 149.29L202.59 148.23L204.45 146.67L206.31 144.67L208.17 142.29L210.04 139.60L211.90 136.68L213.76 133.60L215.63 130.45L217.49 127.31L219.35 124.24L221.21 121.32L223.08 118.61L224.94 116.17L226.80 114.04L228.66 112.26L230.53 110.87L232.39 109.87L234.25 109.28L236.11 109.09L237.97 109.30L239.84 109.87L241.70 110.78L243.56 112.00L245.42 113.48L247.29 115.17L249.15 117.03L251.01 119.00L252.88 121.03L254.74 123.07L256.60 125.06L258.46 126.97L260.33 128.74L262.19 130.34L264.05 131.74L265.91 132.90L267.77 133.82L269.64 134.47L271.50 134.85L273.36 134.96L275.23 134.81L277.09 134.41L278.95 133.78L280.81 132.94L282.67 131.92L284.54 130.76L286.40 129.47L288.26 128.11L290.13 126.70L291.99 125.28L293.85 123.89L295.71 122.55L297.58 121.29L299.44 120.15L301.30 119.13L303.16 118.28L305.03 117.58L306.89 117.07L308.75 116.73L310.61 116.57L312.47 116.59L314.34 116.78L316.20 117.13L318.06 117.62L319.93 118.23L321.79 118.95L323.65 119.75L325.51 120.60L327.38 121.50L329.24 122.40L331.10 123.29L332.96 124.15L334.82 124.96L336.69 125.69L338.55 126.34L340.41 126.89L342.28 127.33L344.14 127.66L346.00 127.86L347.86 127.95L349.72 127.91L351.59 127.77L353.45 127.51L355.31 127.16L357.18 126.73L359.04 126.22L360.90 125.66L362.76 125.05L364.63 124.42L366.49 123.78L368.35 123.15L370.21 122.53L372.07 121.95L373.94 121.42L375.80 120.94L377.66 120.52L379.53 120.18L381.39 119.91L383.25 119.73L385.11 119.62L386.97 119.60L388.84 119.65L390.70 119.78L392.56 119.97L394.43 120.22L396.29 120.52L398.15 120.86L400.01 121.23L401.88 121.61L403.74 122.01L405.60 122.41L407.46 122.79L409.32 123.16L411.19 123.49L413.05 123.79L414.91 124.05L416.78 124.26L418.64 124.42L420.50 124.52L422.36 124.57L424.22 124.57L426.09 124.52L427.95 124.42L429.81 124.27L431.68 124.08L433.54 123.86L435.40 123.62L437.26 123.35L439.13 123.07L440.99 122.78L442.85 122.49L444.71 122.20L446.57 121.93L448.44 121.68L450.30 121.45L452.16 121.25L454.03 121.09L455.89 120.95L457.75 120.85L459.61 120.79L461.47 120.76L463.34 120.77L465.20 120.81L467.06 120.88L468.93 120.98L470.79 121.10L472.65 121.24L474.51 121.40L476.38 121.57L478.24 121.74L480.10 121.92L481.96 122.09L483.82 122.25L485.69 122.40L487.55 122.54L489.41 122.65L491.28 122.75L493.14 122.83L495.00 122.88" fill="none" stroke="currentColor" stroke-width="3"/>
-      <g fill="currentColor" font-size="16" text-anchor="middle"><text x="24" y="127">1</text><text x="48" y="278">0</text><text x="197" y="278">4</text><text x="346" y="278">8</text><text x="488" y="278">12 s</text></g>
-    </svg>
-    <div class="result"><span data-i18n="archive.overshoot">超调量</span> <b>54.0%</b> <span data-i18n="archive.settling">调节时间</span> <b>10.4 s</b></div></section>
-      <p><span data-zh lang="zh-CN">从 0.2 拖到 3.2，超调从约 54% 降到 6.2%。继续到 7，超调比 3.2 更小，调节时间却从约 1.83 秒拖到了 7.77 秒。只给自动调参器一个“峰值越小越好”的目标，它就可能选中你不想要的慢响应。</span><span data-en lang="en">Drag from 0.2 to 3.2. Overshoot falls from about 54% to 6.2%. At 7, overshoot is even lower than at 3.2, yet settling stretches from about 1.83 s to 7.77 s. A tuner rewarded only for reducing the peak may choose a slow response.</span></p>
-      <h2><span data-zh lang="zh-CN">把限幅后的输出记到下一拍</span><span data-en lang="en">Carry the clamped output into the next step</span></h2>
-      <p><span data-zh lang="zh-CN">以下是固定周期的教学例子。用 PID p = {0} 初始化，若接管已有输出，先把 p.u 置为当前有效值。首次调用只对齐历史量，不制造虚假的微分脉冲。把累加结果限幅后再保存，避免内部输出在饱和时继续无限积累。</span><span data-en lang="en">This teaching example assumes a fixed period. Initialize PID p = {0}, seeding p.u with the applied output when taking over. The first call aligns history without a spurious derivative pulse. Store the clamped result so the output accumulator cannot grow without bound during saturation.</span></p>
-      <div class="snippet"><div>incremental_pid.c<button type="button" data-copy><span data-i18n="archive.copy">复制代码</span></button></div><pre tabindex="0"><code>typedef struct {
-    float u, e1, y1, y2;
-    int ready;
-} PID;
-
-// Finite inputs, fixed T &gt; 0 (seconds), lo &lt;= hi.
-float step(PID *p, float ref, float y, float T,
-           float kp, float ki, float kd, float lo, float hi) {
-    float e = ref - y;
-    if (p-&gt;ready) {
-        p-&gt;u += kp * (e - p-&gt;e1) + ki * T * e
-              - kd * (y - 2 * p-&gt;y1 + p-&gt;y2) / T;
-    } else {
-        p-&gt;y1 = y;
-        p-&gt;ready = 1;
-    }
-    p-&gt;u = p-&gt;u &lt; lo ? lo : (p-&gt;u &gt; hi ? hi : p-&gt;u);
-    p-&gt;e1 = e;
-    p-&gt;y2 = p-&gt;y1;
-    p-&gt;y1 = y;
-    return p-&gt;u;
-}</code></pre></div>
-      <p><span data-zh lang="zh-CN">用固定测量值、目标阶跃和长时间饱和后反向三个用例开始。若存在噪声、采样抖动、执行器死区或速率限制，仍需微分滤波、时序检查与实际输出跟踪。这段代码留在仿真台上。</span><span data-en lang="en">Test a constant measurement, a setpoint step and reversal after sustained saturation. Noise, jitter, deadbands and slew limits call for derivative filtering, timing checks and applied-output tracking. Keep this snippet on the simulation bench.</span></p>
-      <section class="sources"><h2><span data-i18n="archive.sources">参考资料</span></h2>
-    <a href="https://www.mathworks.com/help/simulink/slref/anti-windup-control-using-a-pid-controller.html" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">Anti-Windup Control Using PID Controller Block</strong><small>MathWorks · Simulink</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a></section>
-      <a class="next" href="#ddr"><small><span data-i18n="archive.more">接着读</span></small><span data-zh lang="zh-CN">从一张走线图读懂 Fly-by 拓扑</span><span data-en lang="en">Reading a fly-by routing diagram</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg></a>
-    </div>
-  </article>
-    <article id="contextual-retrieval">
-    <div class="art" style="background-image:url('assets/overture-archive.webp')"></div>
-    <div class="paper">
-      <div class="byline"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>RAG</div><button class="bookmark" data-save="contextual-retrieval" aria-describedby="title-contextual-retrieval" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button></div>
-      <h1 tabindex="-1"><span data-zh lang="zh-CN">被切下来的段落，还记得自己属于哪一页吗？</span><span data-en lang="en">What does a passage forget when it is cut out?</span></h1><p class="lead"><span data-zh lang="zh-CN">“同比增长 3%”缺了公司、季度和指标。补哪几个字，能让它再被找到？</span><span data-en lang="en">“Up 3% year over year” has lost its company, quarter and metric. What should go back?</span></p>
-      <section class="sources"><h2><span data-i18n="archive.source">原文出处</span></h2>
-    <a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">Introducing Contextual Retrieval</strong><small>Daniel Ford · Anthropic · 2024.09.19</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a></section>
-      <h2><span data-zh lang="zh-CN">读原文时，留意这里</span><span data-en lang="en">What to look for</span></h2>
-      <p><span data-zh lang="zh-CN">留意处理顺序。文章介绍在建立索引之前，为片段补上与整篇文档相关的短上下文，再分别用于向量检索和 BM25 关键词检索。这个位置很重要：如果在生成答案时才补充信息，系统可能早已把正确片段排除在外。</span><span data-en lang="en">Watch where the intervention happens. The authors enrich each passage with brief document context before embedding and BM25 indexing. Adding the same information only at answer time cannot recover a passage that never made the shortlist.</span></p>
-      <h2><span data-zh lang="zh-CN">合上文章，试一试</span><span data-en lang="en">Try it yourself</span></h2>
-      <p><span data-zh lang="zh-CN">选十个容易撞名的章节，比较原文、手工附上文档名与章节名、模型生成上下文三个索引。固定问题和 K，逐条记首个正确命中的位置与索引成本。把生成的前缀单独存放，用户查看依据时仍指向原文，避免把前缀里的猜测当事实。</span><span data-en lang="en">Take ten ambiguous sections. Compare raw chunks, title-and-section prefixes, and model-written context. Fix questions and K. Record first relevant rank and indexing cost. Store generated prefixes separately so citations point back to source text rather than guesses.</span></p>
-      <a class="next" href="#ragas"><small><span data-i18n="archive.more">接着读</span></small><span data-zh lang="zh-CN">有引用的答案，也可能答非所问</span><span data-en lang="en">A sourced answer can still miss the question</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg></a>
-    </div>
-  </article>
-    <article id="lora">
-    <div class="art" style="background-image:url('assets/print-culture.webp')"></div>
-    <div class="paper">
-      <div class="byline"><div class="meta note"><span data-i18n="archive.note">技术手记</span><i></i>LoRA</div><button class="bookmark" data-save="lora" aria-describedby="title-lora" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button></div>
-      <h1 tabindex="-1"><span data-zh lang="zh-CN">一块织锦，别让它同时当教材和考题</span><span data-en lang="en">One brocade cannot be both textbook and test</span></h1><p class="lead"><span data-zh lang="zh-CN">重看非遗纹样的 LoRA 微调：清洗、标注，以及一次按实物分组的对照实验。</span><span data-en lang="en">Revisit LoRA for textile motifs with cleaner labels and a split by physical object.</span></p>
-      <small><span data-i18n="archive.edition">初稿</span> · 2024.12.05</small>
-      <p><span data-zh lang="zh-CN">同一块织锦，正面一张、斜拍一张、局部再裁四张。按文件名随机分组，很容易把同一朵花的左半边放进训练集，右半边拿来验收。模型生成了一朵相似的花，究竟说明它学会了纹样，还是记住了这一张照片？</span><span data-en lang="en">A front view, an angled photo and four crops of one textile can put the left half of a flower in training and the right half in validation. If a model makes a similar flower, did it learn the motif or remember a photograph?</span></p>
-      <h2><span data-zh lang="zh-CN">先分组，再裁图</span><span data-en lang="en">Split before cropping</span></h2>
-      <p><span data-zh lang="zh-CN">给每件实物一个 object_id。裁切、旋转、调色的衍生图继承这个编号。先按编号切分再做增强，检查三个集合的编号交集为空。若同一图样在多件实物上反复出现，还得按纹样家族再做一次更严格的留出。两种切法回答的问题不同。</span><span data-en lang="en">Give each object an object_id that survives cropping, rotation and color correction. Split by ID before augmentation and assert that train, validation and test IDs are disjoint. If objects repeat a pattern, try a separate holdout by motif family. These splits answer different questions.</span></p>
-      <p><span data-zh lang="zh-CN">例如有 12 件实物、每件 6 张照片。按 8 / 2 / 2 件切分，得到 48 / 12 / 12 张。最后 12 张看似不少，实际只有两个独立实物。汇报结果时，把这两个数字都写出来。</span><span data-en lang="en">With 12 objects photographed six times each, an 8 / 2 / 2 object split yields 48 / 12 / 12 photos. Those last 12 images represent only two independent objects. Report both numbers.</span></p>
-      <h2><span data-zh lang="zh-CN">把自动标签当成铅笔稿</span><span data-en lang="en">Treat machine labels as pencil marks</span></h2>
-      <p><span data-zh lang="zh-CN">沿用 Stable Diffusion 和 LoRA 的路线。清掉重复与失焦样本，把现代背景和水印单独标记。DeepDanbooru 的初稿逐张核对，按主体、色彩、构图三个字段统一词表。看不准寓意时只描述可见结构，别把推断写成文化事实。</span><span data-en lang="en">Keep the Stable Diffusion and LoRA setup. Remove duplicates and blurred frames and flag modern backgrounds and watermarks. Review DeepDanbooru drafts against a shared vocabulary for motif, color and composition. Describe visible structures instead of guessing cultural meaning.</span></p>
-      <h2><span data-zh lang="zh-CN">让两轮训练只差一件事</span><span data-en lang="en">Change one thing between runs</span></h2>
-      <p><span data-zh lang="zh-CN">A 组用自动初稿，B 组用人工校正标签。固定底模、rank、学习率、训练步数与种子。各用同一批提示词和噪声种子生成，打乱左右位置，分别评构图完整性、文字服从度和近似复刻风险。不要在换标签的同时把 rank 也加倍。</span><span data-en lang="en">Train A with automatic tags and B with corrected captions. Pin the base, rank, learning rate, steps and seed. Generate with paired prompts and noise seeds, randomize left and right, and score composition, prompt adherence and near-copy risk separately. Do not double rank while changing labels.</span></p>
-      <p><span data-zh lang="zh-CN">加一道反例：要求保持菱形边框，但改用训练集中少见的底色。若花纹和底色总是一起回来，说明还需要检查两者在数据中是不是绑得太紧。用验证集选版本，冻结方案后才打开测试集。</span><span data-en lang="en">Try a counterexample: keep a diamond border but ask for a rare background color. If the original color always comes back with the motif, inspect their co-occurrence. Select on validation and open the test set only after freezing the recipe.</span></p>
-      <section class="sources"><h2><span data-i18n="archive.sources">参考资料</span></h2>
-    <a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">LoRA: Low-Rank Adaptation of Large Language Models</strong><small>Edward J. Hu et al. · arXiv · 2021.06.17</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a>
-    <a href="https://scikit-learn.org/stable/modules/cross_validation.html" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">Cross-validation: evaluating estimator performance · GroupKFold</strong><small>scikit-learn developers · User Guide §3.1</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a></section>
-      <a class="next" href="#rag-evals"><small><span data-i18n="archive.more">接着读</span></small><span data-zh lang="zh-CN">知识库更新了，智能体就会答对吗？</span><span data-en lang="en">New document, old answer: testing a RAG pipeline</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg></a>
-    </div>
-  </article>
-    <article id="building-agents">
-    <div class="art" style="background-image:url('assets/overture-circuit.webp')"></div>
-    <div class="paper">
-      <div class="byline"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>Agents</div><button class="bookmark" data-save="building-agents" aria-describedby="title-building-agents" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button></div>
-      <h1 tabindex="-1"><span data-zh lang="zh-CN">一条工作流，什么时候才需要智能体？</span><span data-en lang="en">When does a workflow need an agent?</span></h1><p class="lead"><span data-zh lang="zh-CN">从知识库审核流程里挑出真正需要模型判断的那一步。</span><span data-en lang="en">Find the one step in a document review workflow that really needs judgment.</span></p>
-      <section class="sources"><h2><span data-i18n="archive.source">原文出处</span></h2>
-    <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">Building effective agents</strong><small>Erik S., Barry Zhang · Anthropic · 2024.12.19</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a></section>
-      <h2><span data-zh lang="zh-CN">读原文时，留意这里</span><span data-en lang="en">What to look for</span></h2>
-      <p><span data-zh lang="zh-CN">作者把由代码规定路径的工作流，与模型自己决定下一步的智能体分开讨论。建议对照读路由和编排者两节：前者在已知路径里分流，后者先根据输入拆出尚未确定的子任务。判断依据是任务的不确定性，不是调用模型的次数。</span><span data-en lang="en">Compare routing with orchestrator-workers. Routing chooses among known paths. An orchestrator discovers subtasks from the input. The useful distinction is who determines the path, not how many model calls appear in a trace.</span></p>
-      <h2><span data-zh lang="zh-CN">合上文章，试一试</span><span data-en lang="en">Try it yourself</span></h2>
-      <p><span data-zh lang="zh-CN">画出上传、格式检查、重复检测、摘要、人工审核和发布。用颜色标出可撤销的步骤。先允许模型只提出摘要和重复候选，保留确定性的权限检查。若尝试让它自行规划查证过程，为工具调用设置上限，并比较多花的时间究竟纠正了几处错漏。</span><span data-en lang="en">Sketch upload, validation, deduplication, summary, approval and publishing. Mark reversible steps. Let the model propose summaries and duplicates; keep permissions deterministic. If it plans its own checks, cap calls and count errors fixed per extra minute.</span></p>
-      <a class="next" href="#mqtt-outbox"><small><span data-i18n="archive.more">接着读</span></small><span data-zh lang="zh-CN">开柜指令发了两次，柜门该开几次？</span><span data-en lang="en">Two MQTT deliveries, one cabinet command</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg></a>
-    </div>
-  </article>
-    <article id="ragas">
-    <div class="art" style="background-image:url('assets/atlas-book.webp')"></div>
-    <div class="paper">
-      <div class="byline"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>Evaluation</div><button class="bookmark" data-save="ragas" aria-describedby="title-ragas" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button></div>
-      <h1 tabindex="-1"><span data-zh lang="zh-CN"><span class="clause">有引用的答案，</span><span class="clause">也可能答非所问</span></span><span data-en lang="en">A sourced answer can still miss the question</span></h1><p class="lead"><span data-zh lang="zh-CN">读 RAGAs 论文，拆开证据是否相关、回答是否忠实、问题是否被回答。</span><span data-en lang="en">Read RAGAs through three lenses: context relevance, faithfulness and answer relevance.</span></p>
-      <section class="sources"><h2><span data-i18n="archive.source">原文出处</span></h2>
-    <a href="https://aclanthology.org/2024.eacl-demo.16/" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">RAGAs: Automated Evaluation of Retrieval Augmented Generation</strong><small>Shahul Es, Jithin James, Luis Espinosa Anke, Steven Schockaert · EACL · 2024.03</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a></section>
-      <h2><span data-zh lang="zh-CN">读原文时，留意这里</span><span data-en lang="en">What to look for</span></h2>
-      <p><span data-zh lang="zh-CN">论文试图在没有逐题人工标准答案时评估 RAG。先读三个维度的定义，再读人类判断对照。问“报销截止日是哪天”，回答却忠实复述了发票抬头要求，这时支持度和答题相关性就分道扬镳。</span><span data-en lang="en">The paper explores evaluation without hand-written reference answers. Read the definitions alongside the human comparison. Asked about a filing deadline, a model could accurately quote the invoice heading rules. Faithfulness and relevance would diverge.</span></p>
-      <h2><span data-zh lang="zh-CN">合上文章，试一试</span><span data-en lang="en">Try it yourself</span></h2>
-      <p><span data-zh lang="zh-CN">固定问题与证据，分别写一条正确回答、一条忠实但跑题的回答、一条切题但捏造日期的回答。先人工排序，再交给评估器。把分歧最大的样本留下做回归，不要把模型裁判当成业务真值。</span><span data-en lang="en">Fix one question and passage. Write a correct reply, a faithful tangent and an on-topic invented date. Rank them yourself before using an evaluator. Keep disagreements as regression cases rather than treating the judge as ground truth.</span></p>
-      <a class="next" href="#agent-evals"><small><span data-i18n="archive.more">接着读</span></small><span data-zh lang="zh-CN">三次里答对一次，和连续答对三次</span><span data-en lang="en">One win in three tries, or three wins in a row?</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg></a>
-    </div>
-  </article>
-    <article id="int8">
-    <div class="art" style="background-image:url('assets/print-signal.webp')"></div>
-    <div class="paper">
-      <div class="byline"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>LLM.int8()</div><button class="bookmark" data-save="int8" aria-describedby="title-int8" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button></div>
-      <h1 tabindex="-1"><span data-zh lang="zh-CN">模型量化，为什么要留下那一点高精度？</span><span data-en lang="en">Why leave a sliver of high precision in an 8-bit model?</span></h1><p class="lead"><span data-zh lang="zh-CN">从异常特征看混合精度，再算一笔部署时容易漏掉的显存账。</span><span data-en lang="en">Follow outliers into mixed precision and separate weight storage from peak memory.</span></p>
-      <section class="sources"><h2><span data-i18n="archive.source">原文出处</span></h2>
-    <a href="https://arxiv.org/abs/2208.07339" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</strong><small>Tim Dettmers, Mike Lewis, Younes Belkada, Luke Zettlemoyer · NeurIPS · 2022</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a></section>
-      <h2><span data-zh lang="zh-CN">读原文时，留意这里</span><span data-en lang="en">What to look for</span></h2>
-      <p><span data-zh lang="zh-CN">看论文如何把少量异常特征维度分离出来，以较高精度做乘法，其余走向量级量化。如果一个特别大的值主导了缩放范围，许多小值就会挤在一起。论文在特定模型与任务上的表现，不能推成任意设备都没有精度或速度损失。</span><span data-en lang="en">Look for the split between outlier feature dimensions handled at higher precision and vector-wise quantization elsewhere. An extreme value can set the scale so that many small values round together. Results on the tested models are not universal guarantees of accuracy or speed.</span></p>
-      <h2><span data-zh lang="zh-CN">合上文章，试一试</span><span data-en lang="en">Try it yourself</span></h2>
-      <p><span data-zh lang="zh-CN">先按十进制估算：十亿个参数，纯 16 位权重约 2 GB，纯 8 位约 1 GB。然后固定模型、批量和输入长度，分开记录权重加载、首个 token 和长输出时的显存峰值。把缩放因子、缓存和临时张量也算进部署预算。</span><span data-en lang="en">One billion dense weights occupy about 2 GB at 16 bits or 1 GB at 8 bits in decimal units. Fix the model, batch and prompt length. Record peaks during load, first token and long generation. Budget for scales, caches and intermediate tensors too.</span></p>
-      <a class="next" href="#lora"><small><span data-i18n="archive.more">接着读</span></small><span data-zh lang="zh-CN">一块织锦，别让它同时当教材和考题</span><span data-en lang="en">One brocade cannot be both textbook and test</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg></a>
-    </div>
-  </article>
-    <article id="dds">
-    <div class="art" style="background-image:url('assets/overture-resonance.webp')"></div>
-    <div class="paper">
-      <div class="byline"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>ROS 2</div><button class="bookmark" data-save="dds" aria-describedby="title-dds" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button></div>
-      <h1 tabindex="-1"><span data-zh lang="zh-CN">ROS 2 的消息卡住了，先查哪一层？</span><span data-en lang="en">Where to look when ROS 2 messages stall</span></h1><p class="lead"><span data-zh lang="zh-CN">从一帧大消息的分片开始，区分可靠交付和及时送达。</span><span data-en lang="en">Start with a fragmented frame and separate reliable delivery from timely delivery.</span></p>
-      <section class="sources"><h2><span data-i18n="archive.source">原文出处</span></h2>
-    <a href="https://docs.ros.org/en/humble/How-To-Guides/DDS-tuning.html" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">DDS tuning information</strong><small>ROS 2 Documentation · Humble</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a></section>
-      <h2><span data-zh lang="zh-CN">读原文时，留意这里</span><span data-en lang="en">What to look for</span></h2>
-      <p><span data-zh lang="zh-CN">先读跨厂商的 Linux 网络案例。大 UDP 数据报被拆成多个 IP 分片后，缺一片就可能让其余分片占着重组缓冲区等待。缓冲压力和中间件重传可能同时出现。指南里的参数来自特定环境，不是所有机器都该套用的默认值。</span><span data-en lang="en">Start with the cross-vendor Linux example. A missing IP fragment can leave the rest of a UDP datagram in a reassembly buffer. Buffer pressure and middleware retries may coexist. The guide describes specific environments, not universal defaults.</span></p>
-      <h2><span data-zh lang="zh-CN">合上文章，试一试</span><span data-en lang="en">Try it yourself</span></h2>
-      <p><span data-zh lang="zh-CN">用模拟发布端发送带序号的消息，保持发送频率不变，先改大小，再单独改 QoS。分别记录丢帧率和接收间隔的第 95 百分位数。实时预览和不能漏的指令应分开评判。</span><span data-en lang="en">Send numbered synthetic messages at a fixed rate. Vary size, then QoS separately. Record both loss and the 95th percentile of arrival gaps. Judge live previews and essential commands separately.</span></p>
-      <a class="next" href="#freertos-mailbox"><small><span data-i18n="archive.more">接着读</span></small><span data-zh lang="zh-CN">时钟慢了半拍，给队列加长有用吗？</span><span data-en lang="en">When a longer queue makes the clock slower</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg></a>
-    </div>
-  </article>
-    <article id="ddr">
-    <div class="art" style="background-image:url('assets/print-pcb.webp')"></div>
-    <div class="paper">
-      <div class="byline"><div class="meta guide"><span data-i18n="archive.guide">原文导读</span><i></i>DDR3 / DDR4</div><button class="bookmark" data-save="ddr" aria-describedby="title-ddr" type="button" aria-label="收藏文章" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button></div>
-      <h1 tabindex="-1"><span data-zh lang="zh-CN">从一张走线图读懂 Fly-by 拓扑</span><span data-en lang="en">Reading a fly-by routing diagram</span></h1><p class="lead"><span data-zh lang="zh-CN">旧藏一篇：沿着时钟线走一遍，理解为什么芯片看到的边沿有先后。</span><span data-en lang="en">From the archive: trace a clock edge and see why chips observe it at different times.</span></p>
-      <section class="sources"><h2><span data-i18n="archive.source">原文出处</span></h2>
-    <a href="https://resources.altium.com/p/fly-topology-routing-ddr3-and-ddr4-memory" target="_blank" rel="noopener noreferrer">
-      <span><strong lang="en">Fly-by Topology for DDR3 and DDR4 Memory: Routing Guidelines</strong><small>Zachariah Peterson · Altium · 2018.12.07</small></span>
-      <span><span data-i18n="archive.read">阅读原文</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-    </a></section>
-      <h2><span data-zh lang="zh-CN">读原文时，留意这里</span><span data-en lang="en">What to look for</span></h2>
-      <p><span data-zh lang="zh-CN">先把时钟、地址和命令线与数据、选通线分开看。比较分支式与沿途依次经过器件的主干。后者减少部分支路的同时，也引入到达时间差。再去读写入校准那一段，就知道它在补偿什么。</span><span data-en lang="en">Distinguish clock, address and command routing from data and strobes. Compare a branching tree to a trunk passing successive devices. Fewer stubs can also mean different arrival times. Revisit write leveling with that trade-off in mind.</span></p>
-      <h2><span data-zh lang="zh-CN">合上文章，试一试</span><span data-en lang="en">Try it yourself</span></h2>
-      <p><span data-zh lang="zh-CN">在纸上画两个器件，分别标出时钟和各自数据选通的到达时刻。只移动第二个器件，圈出改变的时间差。这个练习用于读图，具体布局仍以控制器和存储器厂商的约束为准。</span><span data-en lang="en">Draw two devices and label clock and local strobe arrival times. Move only the second device and circle the changed delays. This is a diagram exercise; follow the actual controller and memory constraints for layout.</span></p>
-      <a class="next" href="#int8"><small><span data-i18n="archive.more">接着读</span></small><span data-zh lang="zh-CN">模型量化，为什么要留下那一点高精度？</span><span data-en lang="en">Why leave a sliver of high precision in an 8-bit model?</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7 -7 7 7-7 7"/></svg></a>
-    </div>
-  </article>
+        <div class="subject"><span lang="zh-CN">技术扩散</span><span lang="en">Technology adoption</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="normal-technology" aria-describedby="title-normal-technology" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="loving-grace" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://darioamodei.com/essay/machines-of-loving-grace" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">02</span>
+        <div class="work">
+          <h2 id="title-loving-grace" lang="en">Machines of Loving Grace&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Dario Amodei</span><span class="publication"><cite>darioamodei.com</cite> <time datetime="2024-10">2024.10</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">AI 与社会</span><span lang="en">AI &amp; society</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="loving-grace" aria-describedby="title-loving-grace" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="pingora" data-group="software" data-language-of-work="zh">
+      <a class="entry" href="https://blog.cloudflare.com/zh-cn/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">03</span>
+        <div class="work">
+          <h2 id="title-pingora" lang="zh-CN">将 Cloudflare 连接到互联网的代理——Pingora 的构建方式&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Yuchen Wu, Andrew Hauck</span><span class="publication"><cite>Cloudflare 博客</cite> <time datetime="2022-09">2022.09</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">网络架构</span><span lang="en">Network architecture</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="pingora" aria-describedby="title-pingora" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="hallucinations" data-group="ai" data-language-of-work="en">
+      <a class="entry" href="https://lilianweng.github.io/posts/2024-07-07-hallucination/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">04</span>
+        <div class="work">
+          <h2 id="title-hallucinations" lang="en">Extrinsic Hallucinations in LLMs&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Lilian Weng</span><span class="publication"><cite>Lil’Log</cite> <time datetime="2024-07">2024.07</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">模型幻觉</span><span lang="en">Hallucinations</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="hallucinations" aria-describedby="title-hallucinations" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="interrupt-priorities" data-group="embedded" data-language-of-work="en">
+      <a class="entry" href="https://www.embeddedrelated.com/showarticle/923.php" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">05</span>
+        <div class="work">
+          <h2 id="title-interrupt-priorities" lang="en">Cutting Through the Confusion with ARM Cortex-M Interrupt Priorities&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Miro Samek</span><span class="publication"><cite>EmbeddedRelated</cite> <time datetime="2016-02">2016.02</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">中断优先级</span><span lang="en">Interrupts</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="interrupt-priorities" aria-describedby="title-interrupt-priorities" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="reasoning" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://arcprize.org/blog/which-ai-reasoning-model-is-best" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">06</span>
+        <div class="work">
+          <h2 id="title-reasoning" lang="en">We tested every major AI reasoning system. There is no clear winner.&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Mike Knoop</span><span class="publication"><cite>ARC Prize</cite> <time datetime="2025-06">2025.06</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">推理评测</span><span lang="en">Reasoning</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="reasoning" aria-describedby="title-reasoning" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="scaling" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://gwern.net/scaling-hypothesis" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">07</span>
+        <div class="work">
+          <h2 id="title-scaling" lang="en">The Scaling Hypothesis&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Gwern</span><span class="publication"><cite>Gwern.net</cite> <time datetime="2020-05">2020.05</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">规模假说</span><span lang="en">Scaling</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="scaling" aria-describedby="title-scaling" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="deep-learning-limits" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://blog.keras.io/the-limitations-of-deep-learning.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">08</span>
+        <div class="work">
+          <h2 id="title-deep-learning-limits" lang="en">The limitations of deep learning&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>François Chollet</span><span class="publication"><cite>The Keras Blog</cite> <time datetime="2017-07">2017.07</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">泛化能力</span><span lang="en">Generalization</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="deep-learning-limits" aria-describedby="title-deep-learning-limits" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="skynet" data-group="software" data-language-of-work="zh">
+      <a class="entry" href="https://blog.codingnow.com/2012/09/the_design_of_skynet.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">09</span>
+        <div class="work">
+          <h2 id="title-skynet" lang="zh-CN">Skynet 设计综述&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>云风</span><span class="publication"><cite>云风的 BLOG</cite> <time datetime="2012-09">2012.09</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">并发模型</span><span lang="en">Concurrency</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="skynet" aria-describedby="title-skynet" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="training" data-group="ai" data-language-of-work="en">
+      <a class="entry" href="https://karpathy.github.io/2019/04/25/recipe/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">10</span>
+        <div class="work">
+          <h2 id="title-training" lang="en">A Recipe for Training Neural Networks&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Andrej Karpathy</span><span class="publication"><cite>karpathy.github.io</cite> <time datetime="2019-04">2019.04</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">模型训练</span><span lang="en">Model training</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="training" aria-describedby="title-training" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="circular-buffer" data-group="embedded" data-language-of-work="en">
+      <a class="entry" href="https://embeddedartistry.com/blog/2017/05/17/creating-a-circular-buffer-in-c-and-c/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">11</span>
+        <div class="work">
+          <h2 id="title-circular-buffer" lang="en">Creating a Circular Buffer in C and C++&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Phillip Johnston</span><span class="publication"><cite>Embedded Artistry</cite> <time datetime="2017-05">2017.05</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">环形缓冲区</span><span lang="en">Ring buffers</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="circular-buffer" aria-describedby="title-circular-buffer" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="vibe-coding" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://simonwillison.net/2025/Mar/19/vibe-coding/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">12</span>
+        <div class="work">
+          <h2 id="title-vibe-coding" lang="en">Not all AI-assisted programming is vibe coding (but vibe coding rocks)&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Simon Willison</span><span class="publication"><cite>Simon Willison’s Weblog</cite> <time datetime="2025-03">2025.03</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">编程与责任</span><span lang="en">AI coding</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="vibe-coding" aria-describedby="title-vibe-coding" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="developer-productivity" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">13</span>
+        <div class="work">
+          <h2 id="title-developer-productivity" lang="en">Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Joel Becker, Nate Rush, Beth Barnes, David Rein</span><span class="publication"><cite>METR</cite> <time datetime="2025-07">2025.07</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">开发效率</span><span lang="en">Productivity</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="developer-productivity" aria-describedby="title-developer-productivity" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="selection-bias" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://metr.org/blog/2026-02-24-uplift-update/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">14</span>
+        <div class="work">
+          <h2 id="title-selection-bias" lang="en">We are Changing our Developer Productivity Experiment Design&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Joel Becker, Nate Rush, Tom Cunningham, David Rein, Khalid Mahamud</span><span class="publication"><cite>METR</cite> <time datetime="2026-02">2026.02</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">选择偏差</span><span lang="en">Selection bias</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="selection-bias" aria-describedby="title-selection-bias" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="thread-pools" data-group="software" data-language-of-work="zh">
+      <a class="entry" href="https://tech.meituan.com/2020/04/02/java-pooling-pratice-in-meituan.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">15</span>
+        <div class="work">
+          <h2 id="title-thread-pools" lang="zh-CN">Java线程池实现原理及其在美团业务中的实践&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>致远、陆晨</span><span class="publication"><cite>美团技术团队</cite> <time datetime="2020-04">2020.04</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">线程调度</span><span lang="en">Thread pools</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="thread-pools" aria-describedby="title-thread-pools" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="feature-visualization" data-group="ai" data-language-of-work="en">
+      <a class="entry" href="https://distill.pub/2017/feature-visualization/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">16</span>
+        <div class="work">
+          <h2 id="title-feature-visualization" lang="en">Feature Visualization&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Chris Olah, Alexander Mordvintsev, Ludwig Schubert</span><span class="publication"><cite>Distill</cite> <time datetime="2017-11">2017.11</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">可解释性</span><span lang="en">Interpretability</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="feature-visualization" aria-describedby="title-feature-visualization" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="tracing" data-group="ai" data-language-of-work="en">
+      <a class="entry" href="https://www.anthropic.com/research/tracing-thoughts-language-model" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">17</span>
+        <div class="work">
+          <h2 id="title-tracing" lang="en">Tracing the thoughts of a large language model&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Interpretability Team</span><span class="publication"><cite>Anthropic</cite> <time datetime="2025-03">2025.03</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">模型内部机制</span><span lang="en">Model internals</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="tracing" aria-describedby="title-tracing" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="framing" data-group="embedded" data-language-of-work="en">
+      <a class="entry" href="https://www.embeddedrelated.com/showarticle/113.php" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">18</span>
+        <div class="work">
+          <h2 id="title-framing" lang="en">Help, My Serial Data Has Been Framed: How To Handle Packets When All You Have Are Streams&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Jason Sachs</span><span class="publication"><cite>EmbeddedRelated</cite> <time datetime="2011-12">2011.12</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">串口分帧</span><span lang="en">Serial framing</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="framing" aria-describedby="title-framing" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="leaky-abstractions" data-group="software" data-language-of-work="en">
+      <a class="entry" href="https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">19</span>
+        <div class="work">
+          <h2 id="title-leaky-abstractions" lang="en">The Law of Leaky Abstractions&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Joel Spolsky</span><span class="publication"><cite>Joel on Software</cite> <time datetime="2002-11">2002.11</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">抽象与设计</span><span lang="en">Abstraction</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="leaky-abstractions" aria-describedby="title-leaky-abstractions" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="writing" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://paulgraham.com/writes.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">20</span>
+        <div class="work">
+          <h2 id="title-writing" lang="en">Writes and Write-Nots&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Paul Graham</span><span class="publication"><cite>paulgraham.com</cite> <time datetime="2024-10">2024.10</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">写作与思考</span><span lang="en">Writing</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="writing" aria-describedby="title-writing" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="tcp" data-group="software" data-language-of-work="zh">
+      <a class="entry" href="https://draven.co/whys-the-design-tcp-three-way-handshake/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">21</span>
+        <div class="work">
+          <h2 id="title-tcp" lang="zh-CN">为什么 TCP 建立连接需要三次握手&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Draveness</span><span class="publication"><cite>面向信仰编程</cite> <time datetime="2019-10">2019.10</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">网络协议</span><span lang="en">TCP/IP</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="tcp" aria-describedby="title-tcp" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="malloc" data-group="embedded" data-language-of-work="en">
+      <a class="entry" href="https://embeddedartistry.com/blog/2017/02/15/implementing-malloc-first-fit-free-list/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">22</span>
+        <div class="work">
+          <h2 id="title-malloc" lang="en">Implementing Malloc: First-fit Free List&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Phillip Johnston</span><span class="publication"><cite>Embedded Artistry</cite> <time datetime="2017-02">2017.02</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">内存分配</span><span lang="en">Memory allocation</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="malloc" aria-describedby="title-malloc" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="transformer" data-group="ai" data-language-of-work="en">
+      <a class="entry" href="https://jalammar.github.io/illustrated-transformer/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">23</span>
+        <div class="work">
+          <h2 id="title-transformer" lang="en">The Illustrated Transformer&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Jay Alammar</span><span class="publication"><cite>jalammar.github.io</cite> <time datetime="2018-06">2018.06</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">注意力机制</span><span lang="en">Attention</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="transformer" aria-describedby="title-transformer" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="outage" data-group="software" data-language-of-work="zh">
+      <a class="entry" href="https://blog.cloudflare.com/zh-cn/18-november-2025-outage/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">24</span>
+        <div class="work">
+          <h2 id="title-outage" lang="zh-CN">2025 年 11 月 18 日 Cloudflare 服务中断&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Matthew Prince</span><span class="publication"><cite>Cloudflare 博客</cite> <time datetime="2025-11">2025.11</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">故障复盘</span><span lang="en">Postmortem</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="outage" aria-describedby="title-outage" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="adolescence" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://darioamodei.com/essay/the-adolescence-of-technology" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">25</span>
+        <div class="work">
+          <h2 id="title-adolescence" lang="en">The Adolescence of Technology&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Dario Amodei</span><span class="publication"><cite>darioamodei.com</cite> <time datetime="2026-01">2026.01</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">技术风险</span><span lang="en">AI risk</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="adolescence" aria-describedby="title-adolescence" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="memory-order" data-group="embedded" data-language-of-work="en">
+      <a class="entry" href="https://preshing.com/20120913/acquire-and-release-semantics/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">26</span>
+        <div class="work">
+          <h2 id="title-memory-order" lang="en">Acquire and Release Semantics&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Jeff Preshing</span><span class="publication"><cite>Preshing on Programming</cite> <time datetime="2012-09">2012.09</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">内存顺序</span><span lang="en">Memory ordering</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="memory-order" aria-describedby="title-memory-order" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="software-quality" data-group="software" data-language-of-work="en">
+      <a class="entry" href="https://martinfowler.com/articles/is-quality-worth-cost.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">27</span>
+        <div class="work">
+          <h2 id="title-software-quality" lang="en">Is High Quality Software Worth the Cost?&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Martin Fowler</span><span class="publication"><cite>martinfowler.com</cite> <time datetime="2019-05">2019.05</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">工程质量</span><span lang="en">Software quality</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="software-quality" aria-describedby="title-software-quality" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="checkerboard" data-group="ai" data-language-of-work="en">
+      <a class="entry" href="https://distill.pub/2016/deconv-checkerboard/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">28</span>
+        <div class="work">
+          <h2 id="title-checkerboard" lang="en">Deconvolution and Checkerboard Artifacts&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Augustus Odena, Vincent Dumoulin, Chris Olah</span><span class="publication"><cite>Distill</cite> <time datetime="2016-10">2016.10</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">图像生成</span><span lang="en">Image generation</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="checkerboard" aria-describedby="title-checkerboard" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="disk-io" data-group="software" data-language-of-work="zh">
+      <a class="entry" href="https://tech.meituan.com/2017/05/19/about-desk-io.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">29</span>
+        <div class="work">
+          <h2 id="title-disk-io" lang="zh-CN">磁盘I/O那些事&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>喻枭</span><span class="publication"><cite>美团技术团队</cite> <time datetime="2017-05">2017.05</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">存储性能</span><span lang="en">Storage I/O</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="disk-io" aria-describedby="title-disk-io" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li></ol>
+    <div id="empty" hidden><p></p><button type="button"><span data-i18n="archive.reset">查看全部</span></button></div>
   </main>
-  <footer class="wrap"><a class="brand" href="./"><svg class="signature" viewBox="0 0 242 76" role="img" aria-label="Charles" focusable="false">
+  <footer><a href="./"><svg class="signature" viewBox="0 0 242 76" role="img" aria-label="Charles" focusable="false">
   <path pathLength="1" d="M48 28C64 12 57 4 43 9C19 17 -3 47 6 58C15 69 46 49 63 30C76 15 81 4 76 5C70 6 59 24 45 57C56 41 70 32 70 38C70 42 60 55 67 54C75 53 84 39 93 37C103 34 99 44 87 51C73 59 80 38 99 37L104 34C99 40 91 54 99 51C106 49 114 38 117 33L110 49C118 38 124 29 128 32C132 34 123 40 133 37C145 34 164 5 158 5C150 6 125 56 143 46C152 41 158 28 166 30C171 32 161 40 152 40C150 50 167 46 184 28C187 25 190 25 189 27C186 30 179 30 184 37C192 50 168 49 172 44C176 40 199 47 225 29"/>
   <path pathLength="1" d="M36 71Q104 50 237 53"/>
 </svg></a><a href="mailto:charlesleon115@gmail.com">charlesleon115@gmail.com</a><a href="https://t.me/charlesleon115">@charlesleon115</a></footer>
