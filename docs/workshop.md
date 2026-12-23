@@ -2,7 +2,7 @@
 
 # 从源码到展厅
 
-网站由原生 HTML、CSS 和 JavaScript 构成，通过 GitHub Pages 发布。首页、摄影展与浮光乐园使用独立样式；文章使用 Tailwind。字体 Syne、JetBrains Mono 及前端库随站点一起发布。
+网站由原生 HTML、CSS 和 JavaScript 构成，通过 GitHub Pages 发布。首页、浮光手记、摄影展与浮光乐园各有独立样式。字体 Syne、JetBrains Mono 及前端库随站点一起发布。
 
 ## 预览与构建
 
@@ -12,21 +12,21 @@
 python -m http.server 4173 --bind 127.0.0.1
 ```
 
-本地入口：[中文首页](http://127.0.0.1:4173/?lang=zh) · [English](http://127.0.0.1:4173/?lang=en) · [摄影展](http://127.0.0.1:4173/gallery.html) · [浮光乐园](http://127.0.0.1:4173/game.html)
+本地入口：[中文首页](http://127.0.0.1:4173/?lang=zh) · [English](http://127.0.0.1:4173/?lang=en) · [浮光手记](http://127.0.0.1:4173/articles.html) · [摄影展](http://127.0.0.1:4173/gallery.html) · [浮光乐园](http://127.0.0.1:4173/game.html)
 
 要改源码，使用 Node.js 和 npm（本项目已在 Node.js 24 上验证）。首次运行 `npm ci`，然后按改动选择命令。完整命令见 [package.json](../package.json)。
 
 | 改了什么 | 在根目录运行 |
 | --- | --- |
-| 首页结构、项目、动效、配乐、摄影展、浮光乐园或翻译 | `npm run build:home` |
+| 首页结构、项目、动效、配乐、文章、摄影展、浮光乐园或翻译 | `npm run build:home` |
 | 摄影原图或清单 | `npm run build:images`，再运行 `npm run build:home` |
-| 文章的 Tailwind 样式 | `npm run build:css` |
+| 手记的湖景或目录插图 | `node scripts/build-notebook-art.mjs`，再运行 `npm run build:home` |
 | 图标与签名 | `npm run build:icons`，再运行 `npm run build:home` |
 | 完整日常构建 | `npm run build`（依次处理缩略图、页面与脚本、Tailwind、图标） |
 | 检查翻译与静态页面 | `npm run test:i18n` |
 | 运行全部测试 | `node --test tests/*.test.mjs` |
 
-**先改源文件，再提交生成结果。** `index.html`、`gallery.html` 和 `game.html` 由模板生成，不要直接修改。`build:home` 还会处理各页面的翻译标记，生成 `js/i18n.min.js`、`js/gallery.min.js`、`js/park.min.js`、`js/home.min.js`、`js/spatial.min.js` 和静态回退图。部分资源地址带有[内容哈希](../scripts/asset-url.mjs)，修改相关样式或脚本后要重新构建页面。提交前用 `git status --short` 核对改动。
+**先改源文件，再提交生成结果。** `index.html`、`articles.html`、`gallery.html` 和 `game.html` 由模板生成，不要直接修改。`build:home` 还会处理各页面的翻译标记，生成 `js/i18n.min.js`、`js/notebook.min.js`、`js/gallery.min.js`、`js/park.min.js`、`js/home.min.js`、`js/spatial.min.js` 和静态回退图。部分资源地址带有[内容哈希](../scripts/asset-url.mjs)，修改相关样式或脚本后要重新构建页面。提交前用 `git status --short` 核对改动。
 
 ## 修改内容
 
@@ -36,6 +36,12 @@ python -m http.server 4173 --bind 127.0.0.1
 - [翻译目录](../js/locales.mjs)按稳定的键存放 `[中文, English, 可选的原始文案]`。新文案注册后由[构建脚本](../scripts/i18n-markup.mjs)匹配，也可以显式添加 `data-i18n="key"`。图标和文字混排时只标记文本所在的元素。动态更新请使用 `siteI18n.setText()` 或 `siteI18n.setAttribute()`。
 - [语言切换](../js/i18n.js)优先读取地址栏的 `?lang=zh` 或 `?lang=en`，其次是 `localStorage` 中的偏好，默认中文。同源标签页会同步语言。存储不可用时，站内链接继续传递语言参数。切换时应保留打开的项目、文章筛选和游戏状态。
 - [手写签名](../scripts/charles-mark.mjs)供导航和页脚共用。[图标脚本](../scripts/build-mark.mjs)只截取首字母 C，生成浏览器标签页和触屏图标。
+
+### 浮光手记 · 技术文章与原文导读
+
+- 在[双语稿件](../scripts/notebook-data.mjs)里编辑站内手记或用 `guide()` 写导读。为新稿分配稳定的英文 ID、主题、版画、[中文, English] 文案和下一篇 ID。保留已发布的锚点，把新稿接入“接着读”的环路。参考链接需包含原题、作者或机构、出版平台与日期或文档版本，导读不转载原文。
+- [页面模板](../scripts/notebook.mjs)静态生成目录、正文与来源，长文不进入全站翻译包。[交互脚本](../js/notebook.mjs)在本地完成检索、书签与阅读定位。两处实验分别使用[固定候选样例](../js/retrieval-lab.mjs)和[首页 PID 模型](../js/pid-response.mjs)，不连接真实知识库或设备。
+- [湖景版画](../scripts/build-notebook-art.mjs)生成月夜湖面和各篇目的预览图。书舟和纸帆在页面模板里绘制，由[手记样式](../css/notebook.css)控制入场。换封面后记得重新生成缩略图。
 
 ### 浮光乐园 · 第一人称漫游
 

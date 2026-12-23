@@ -26,6 +26,8 @@
 
 展厅里有 33 张照片。横向拖动画框时，[远山](scripts/build-landscape.mjs)走得比近岸慢。回到首页继续往下，长凳上的票根会变成书签，书页再折成一架纸飞机。
 
+翻开[浮光手记](https://kingston-115.github.io/articles.html?lang=zh)，书页还有另一种折法。乘着这艘小船，去试试[五道题的知识库验收](https://kingston-115.github.io/articles.html?lang=zh#rag-evals)，或是回到[时钟的消息队列](https://kingston-115.github.io/articles.html?lang=zh#freertos-mailbox)。沿着文末的“接着读”，可以绕完一圈再回到起点。
+
 ### 03　纸上潮汐
 
 打开[首页](https://kingston-115.github.io/?lang=zh)，让《纸上潮汐》随画面响起。如果浏览器拦住了前奏，轻触页面即可；顶栏音符可以随时静音。经过第 09 件作品时，留意主旋律下方低了一个八度的方波声：那是给 51 单片机电子琴留的声部。
