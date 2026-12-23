@@ -15,9 +15,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/charles.svg">
   <link rel="apple-touch-icon" href="assets/charles-touch.png">
   <link rel="stylesheet" href="css/global.css?v=d1620983d516">
-  <link rel="stylesheet" href="css/notebook.css?v=68790f54f557">
-  <script src="js/i18n.min.js?v=e2bd46bd7471"></script>
-  <script defer src="js/notebook.min.js?v=6d251ff28c4a"></script>
+  <link rel="stylesheet" href="css/notebook.css?v=251b836a8b75">
+  <script src="js/i18n.min.js?v=dcf114bafa29"></script>
+  <script defer src="js/notebook.min.js?v=4bccd0ad7fa0"></script>
   <noscript><style>.tools,[data-save]{display:none}</style></noscript>
 </head>
 <body>
@@ -32,7 +32,7 @@
   <main>
     <div class="mast">
       <div><div class="label" aria-hidden="true" lang="en">Reading List</div>
-        <div class="heading"><h1 data-i18n="archive.heading">好文收藏</h1><span id="count" role="status" data-i18n="archive.count" data-i18n-vars='{"count":29}'>29 篇</span></div>
+        <div class="heading"><h1 data-i18n="archive.heading">好文收藏</h1><span id="count" role="status" data-i18n="archive.count" data-i18n-vars='{"count":58}'>58 篇</span></div>
       </div>
       <label class="tools search"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a8 8 0 1 0 -16 0 8 8 0 0 0 16 0Zm-2.4 5.6L22 22"/></svg><input type="search" placeholder="搜索文章、作者或来源" data-i18n-placeholder="archive.search" aria-label="搜索文章、作者或来源" data-i18n-aria-label="archive.search" aria-keyshortcuts="/"><kbd>/</kbd></label>
     </div>
@@ -41,37 +41,107 @@
         <button type="button" data-filter="all" aria-pressed="true"><span data-i18n="archive.all">全部</span></button><button type="button" data-filter="ideas" aria-pressed="false"><span data-i18n="archive.ideas">AI 观点</span></button><button type="button" data-filter="ai" aria-pressed="false"><span data-i18n="archive.ai">AI 技术</span></button><button type="button" data-filter="software" aria-pressed="false"><span data-i18n="archive.software">软件工程</span></button><button type="button" data-filter="embedded" aria-pressed="false"><span data-i18n="archive.embedded">嵌入式</span></button>
       </div>
       <div class="options">
-        <label> <select id="language" aria-label="原文语言" data-i18n-aria-label="archive.language"><option value="any" data-i18n="archive.any">全部语言</option><option value="en" data-i18n="archive.en">英文原文</option><option value="zh" data-i18n="archive.zh">中文原文</option></select><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></label>
+        <div class="reading-languages" role="group" aria-label="原文语言" data-i18n-aria-label="archive.language">
+          <button type="button" data-read="any" aria-pressed="true"><span data-i18n="archive.any">全部语言</span></button>
+          <button type="button" data-read="zh" aria-pressed="false"><span data-i18n="archive.zh">中文</span><small></small></button>
+          <button type="button" data-read="en" aria-pressed="false"><span data-i18n="archive.en">英文</span><small></small></button>
+        </div>
         <button type="button" id="saved" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg><span data-i18n="archive.saved">我的书签</span></button>
       </div>
     </div>
     <span id="external" hidden data-i18n="archive.external">在新标签页阅读原文</span>
     <p class="temporary" role="status" data-i18n="archive.temporary" hidden>浏览器存储不可用，书签仅本次有效。</p>
-    <ol><li data-id="normal-technology" data-group="ideas" data-language-of-work="en">
-      <a class="entry" href="https://www.normaltech.ai/p/ai-as-normal-technology" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+    <ol><li data-id="ai-products" data-group="ideas" data-language-of-work="zh">
+      <a class="entry" href="https://yage.ai/ai-products.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
         <span class="ordinal" aria-hidden="true">01</span>
         <div class="work">
-          <h2 id="title-normal-technology" lang="en">AI as Normal Technology&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Arvind Narayanan, Sayash Kapoor</span><span class="publication"><cite>normaltech.ai</cite> <time datetime="2025-04">2025.04</time></span></div>
+          <h2 id="title-ai-products" lang="zh-CN"><span>模型变强了，</span><span>体验却没变：</span>AI产品的错位&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>grapeot</span><span class="publication"><cite>Computing Life</cite> <time datetime="2025-05">2025.05</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">技术扩散</span><span lang="en">Technology adoption</span><small>EN</small></div>
+        <div class="subject"><span lang="zh-CN">产品体验</span><span lang="en">Product design</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="normal-technology" aria-describedby="title-normal-technology" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="ai-products" aria-describedby="title-ai-products" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
-    <li data-id="loving-grace" data-group="ideas" data-language-of-work="en">
-      <a class="entry" href="https://darioamodei.com/essay/machines-of-loving-grace" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+    <li data-id="why-hallucinate" data-group="ai" data-language-of-work="zh">
+      <a class="entry" href="https://openai.com/zh-Hans-CN/index/why-language-models-hallucinate/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
         <span class="ordinal" aria-hidden="true">02</span>
         <div class="work">
-          <h2 id="title-loving-grace" lang="en">Machines of Loving Grace&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Dario Amodei</span><span class="publication"><cite>darioamodei.com</cite> <time datetime="2024-10">2024.10</time></span></div>
+          <h2 id="title-why-hallucinate" lang="zh-CN">语言模型为何会产生幻觉&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Adam Kalai、Santosh Vempala 等</span><span class="publication"><cite>OpenAI 中文版</cite> <time datetime="2025-09">2025.09</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">AI 与社会</span><span lang="en">AI &amp; society</span><small>EN</small></div>
+        <div class="subject"><span lang="zh-CN">模型幻觉</span><span lang="en">Hallucinations</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="loving-grace" aria-describedby="title-loving-grace" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="why-hallucinate" aria-describedby="title-why-hallucinate" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="packet-loss" data-group="software" data-language-of-work="zh">
+      <a class="entry" href="https://www.kawabangga.com/posts/7422" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">03</span>
+        <div class="work">
+          <h2 id="title-packet-loss" lang="zh-CN">一次内存引起的网络丢包问题排查&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>laixintao</span><span class="publication"><cite>卡瓦邦噶！</cite> <time datetime="2026-09">2026.09</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">故障排查</span><span lang="en">Debugging</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="packet-loss" aria-describedby="title-packet-loss" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="mcu-states" data-group="embedded" data-language-of-work="zh">
+      <a class="entry" href="https://www.emoe.xyz/bonjour_stm32_03/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">04</span>
+        <div class="work">
+          <h2 id="title-mcu-states" lang="zh-CN">[Bonjour STM32] No.3-单片机抽象编程思想小议（附状态机建模方法）&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>CNPP</span><span class="publication"><cite>Emoe-Studio</cite> <time datetime="2020-05">2020.05</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">状态机</span><span lang="en">State machines</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="mcu-states" aria-describedby="title-mcu-states" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="intelligence" data-group="ideas" data-language-of-work="zh">
+      <a class="entry" href="https://lutaonan.com/blog/oi/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">05</span>
+        <div class="work">
+          <h2 id="title-intelligence" lang="zh-CN">我们高估了智力的重要性&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Randy Lu</span><span class="publication"><cite>Randy's Blog</cite> <time datetime="2025-04">2025.04</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">自我效能</span><span lang="en">Self-efficacy</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="intelligence" aria-describedby="title-intelligence" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="reading" data-group="ideas" data-language-of-work="zh">
+      <a class="entry" href="https://blog.codingnow.com/2026/02/ai_reading.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">06</span>
+        <div class="work">
+          <h2 id="title-reading" lang="zh-CN">用 AI 辅助读书&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>云风</span><span class="publication"><cite>云风的 BLOG</cite> <time datetime="2026-02">2026.02</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">阅读与翻译</span><span lang="en">Translation</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="reading" aria-describedby="title-reading" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="lm-history" data-group="ai" data-language-of-work="zh">
+      <a class="entry" href="https://www.bmpi.dev/dev/deep-learning/nlp-language-models/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">07</span>
+        <div class="work">
+          <h2 id="title-lm-history" lang="zh-CN">ChatGPT背后的语言模型简史&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>马大伟</span><span class="publication"><cite>BMPI</cite> <time datetime="2023-05">2023.05</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">语言模型</span><span lang="en">Language models</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="lm-history" aria-describedby="title-lm-history" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="esp32-vision" data-group="embedded" data-language-of-work="zh">
+      <a class="entry" href="https://yage.ai/esp32-garage-door-ai.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">08</span>
+        <div class="work">
+          <h2 id="title-esp32-vision" lang="zh-CN">10<span>小时攻关，</span>半小时Dev Time：在指甲盖大小的单片机上跑神经网络识别车库门&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>grapeot</span><span class="publication"><cite>Computing Life</cite> <time datetime="2026-08">2026.08</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">端侧推理</span><span lang="en">Edge inference</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="esp32-vision" aria-describedby="title-esp32-vision" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
     <li data-id="pingora" data-group="software" data-language-of-work="zh">
       <a class="entry" href="https://blog.cloudflare.com/zh-cn/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">03</span>
+        <span class="ordinal" aria-hidden="true">09</span>
         <div class="work">
           <h2 id="title-pingora" lang="zh-CN">将 Cloudflare 连接到互联网的代理——Pingora 的构建方式&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
           <div class="credit"><span>Yuchen Wu, Andrew Hauck</span><span class="publication"><cite>Cloudflare 博客</cite> <time datetime="2022-09">2022.09</time></span></div>
@@ -80,64 +150,75 @@
       </a>
       <button type="button" data-save="pingora" aria-describedby="title-pingora" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
-    <li data-id="hallucinations" data-group="ai" data-language-of-work="en">
-      <a class="entry" href="https://lilianweng.github.io/posts/2024-07-07-hallucination/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">04</span>
+    <li data-id="ai-writing" data-group="ideas" data-language-of-work="zh">
+      <a class="entry" href="https://lutaonan.com/blog/ai-writing/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">10</span>
         <div class="work">
-          <h2 id="title-hallucinations" lang="en">Extrinsic Hallucinations in LLMs&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Lilian Weng</span><span class="publication"><cite>Lil’Log</cite> <time datetime="2024-07">2024.07</time></span></div>
+          <h2 id="title-ai-writing" lang="zh-CN">AI 和写作&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Randy Lu</span><span class="publication"><cite>Randy's Blog</cite> <time datetime="2024-10">2024.10</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">模型幻觉</span><span lang="en">Hallucinations</span><small>EN</small></div>
+        <div class="subject"><span lang="zh-CN">写作与思考</span><span lang="en">Writing</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="hallucinations" aria-describedby="title-hallucinations" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="ai-writing" aria-describedby="title-ai-writing" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
-    <li data-id="interrupt-priorities" data-group="embedded" data-language-of-work="en">
-      <a class="entry" href="https://www.embeddedrelated.com/showarticle/923.php" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">05</span>
+    <li data-id="context" data-group="ai" data-language-of-work="zh">
+      <a class="entry" href="https://www.luozhiyun.com/archives/915" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">11</span>
         <div class="work">
-          <h2 id="title-interrupt-priorities" lang="en">Cutting Through the Confusion with ARM Cortex-M Interrupt Priorities&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Miro Samek</span><span class="publication"><cite>EmbeddedRelated</cite> <time datetime="2016-02">2016.02</time></span></div>
+          <h2 id="title-context" lang="zh-CN">AI Agent <span>的上下文系统：</span>Context Engineering 指南&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>luozhiyun</span><span class="publication"><cite>luozhiyun`s Blog</cite> <time datetime="2026-03">2026.03</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">中断优先级</span><span lang="en">Interrupts</span><small>EN</small></div>
+        <div class="subject"><span lang="zh-CN">上下文工程</span><span lang="en">Context engineering</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="interrupt-priorities" aria-describedby="title-interrupt-priorities" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="context" aria-describedby="title-context" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
-    <li data-id="reasoning" data-group="ideas" data-language-of-work="en">
-      <a class="entry" href="https://arcprize.org/blog/which-ai-reasoning-model-is-best" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">06</span>
+    <li data-id="virtual-memory" data-group="software" data-language-of-work="zh">
+      <a class="entry" href="https://draven.co/whys-the-design-os-virtual-memory/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">12</span>
         <div class="work">
-          <h2 id="title-reasoning" lang="en">We tested every major AI reasoning system. There is no clear winner.&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Mike Knoop</span><span class="publication"><cite>ARC Prize</cite> <time datetime="2025-06">2025.06</time></span></div>
+          <h2 id="title-virtual-memory" lang="zh-CN">为什么 Linux 需要虚拟内存&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Draveness</span><span class="publication"><cite>面向信仰编程</cite> <time datetime="2020-04">2020.04</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">推理评测</span><span lang="en">Reasoning</span><small>EN</small></div>
+        <div class="subject"><span lang="zh-CN">虚拟内存</span><span lang="en">Virtual memory</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="reasoning" aria-describedby="title-reasoning" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="virtual-memory" aria-describedby="title-virtual-memory" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
-    <li data-id="scaling" data-group="ideas" data-language-of-work="en">
-      <a class="entry" href="https://gwern.net/scaling-hypothesis" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">07</span>
+    <li data-id="cache" data-group="embedded" data-language-of-work="zh">
+      <a class="entry" href="https://www.wowotech.net/memory_management/458.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">13</span>
         <div class="work">
-          <h2 id="title-scaling" lang="en">The Scaling Hypothesis&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Gwern</span><span class="publication"><cite>Gwern.net</cite> <time datetime="2020-05">2020.05</time></span></div>
+          <h2 id="title-cache" lang="zh-CN">浅谈Cache Memory&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>smcdef</span><span class="publication"><cite>蜗窝科技</cite> <time datetime="2019-05">2019.05</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">规模假说</span><span lang="en">Scaling</span><small>EN</small></div>
+        <div class="subject"><span lang="zh-CN">缓存原理</span><span lang="en">CPU caches</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="scaling" aria-describedby="title-scaling" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="cache" aria-describedby="title-cache" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
-    <li data-id="deep-learning-limits" data-group="ideas" data-language-of-work="en">
-      <a class="entry" href="https://blog.keras.io/the-limitations-of-deep-learning.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">08</span>
+    <li data-id="token-cost" data-group="ideas" data-language-of-work="zh">
+      <a class="entry" href="https://baoyu.io/blog/2026-07-12/caveman-token-saving-test" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">14</span>
         <div class="work">
-          <h2 id="title-deep-learning-limits" lang="en">The limitations of deep learning&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>François Chollet</span><span class="publication"><cite>The Keras Blog</cite> <time datetime="2017-07">2017.07</time></span></div>
+          <h2 id="title-token-cost" lang="zh-CN">“母病速归”式 AI：号称省 65% Token，实测只有 8.5%&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>宝玉</span><span class="publication"><cite>宝玉的分享</cite> <time datetime="2026-07">2026.07</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">泛化能力</span><span lang="en">Generalization</span><small>EN</small></div>
+        <div class="subject"><span lang="zh-CN">推理成本</span><span lang="en">Token costs</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="deep-learning-limits" aria-describedby="title-deep-learning-limits" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="token-cost" aria-describedby="title-token-cost" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="agent-evaluation" data-group="ai" data-language-of-work="zh">
+      <a class="entry" href="https://tech.meituan.com/2026/08/07/Agent-Evaluation.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">15</span>
+        <div class="work">
+          <h2 id="title-agent-evaluation" lang="zh-CN">Agent评测漫谈 —— 由浅入深讲解Agent评测&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>履约技术团队</span><span class="publication"><cite>美团技术团队</cite> <time datetime="2026-08">2026.08</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">智能体评测</span><span lang="en">Agent evaluation</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="agent-evaluation" aria-describedby="title-agent-evaluation" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
     <li data-id="skynet" data-group="software" data-language-of-work="zh">
       <a class="entry" href="https://blog.codingnow.com/2012/09/the_design_of_skynet.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">09</span>
+        <span class="ordinal" aria-hidden="true">16</span>
         <div class="work">
           <h2 id="title-skynet" lang="zh-CN">Skynet 设计综述&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
           <div class="credit"><span>云风</span><span class="publication"><cite>云风的 BLOG</cite> <time datetime="2012-09">2012.09</time></span></div>
@@ -146,159 +227,82 @@
       </a>
       <button type="button" data-save="skynet" aria-describedby="title-skynet" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
-    <li data-id="training" data-group="ai" data-language-of-work="en">
-      <a class="entry" href="https://karpathy.github.io/2019/04/25/recipe/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">10</span>
-        <div class="work">
-          <h2 id="title-training" lang="en">A Recipe for Training Neural Networks&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Andrej Karpathy</span><span class="publication"><cite>karpathy.github.io</cite> <time datetime="2019-04">2019.04</time></span></div>
-        </div>
-        <div class="subject"><span lang="zh-CN">模型训练</span><span lang="en">Model training</span><small>EN</small></div>
-      </a>
-      <button type="button" data-save="training" aria-describedby="title-training" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-    </li>
-    <li data-id="circular-buffer" data-group="embedded" data-language-of-work="en">
-      <a class="entry" href="https://embeddedartistry.com/blog/2017/05/17/creating-a-circular-buffer-in-c-and-c/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">11</span>
-        <div class="work">
-          <h2 id="title-circular-buffer" lang="en">Creating a Circular Buffer in C and C++&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Phillip Johnston</span><span class="publication"><cite>Embedded Artistry</cite> <time datetime="2017-05">2017.05</time></span></div>
-        </div>
-        <div class="subject"><span lang="zh-CN">环形缓冲区</span><span lang="en">Ring buffers</span><small>EN</small></div>
-      </a>
-      <button type="button" data-save="circular-buffer" aria-describedby="title-circular-buffer" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-    </li>
-    <li data-id="vibe-coding" data-group="ideas" data-language-of-work="en">
-      <a class="entry" href="https://simonwillison.net/2025/Mar/19/vibe-coding/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">12</span>
-        <div class="work">
-          <h2 id="title-vibe-coding" lang="en">Not all AI-assisted programming is vibe coding (but vibe coding rocks)&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Simon Willison</span><span class="publication"><cite>Simon Willison’s Weblog</cite> <time datetime="2025-03">2025.03</time></span></div>
-        </div>
-        <div class="subject"><span lang="zh-CN">编程与责任</span><span lang="en">AI coding</span><small>EN</small></div>
-      </a>
-      <button type="button" data-save="vibe-coding" aria-describedby="title-vibe-coding" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-    </li>
-    <li data-id="developer-productivity" data-group="ideas" data-language-of-work="en">
-      <a class="entry" href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">13</span>
-        <div class="work">
-          <h2 id="title-developer-productivity" lang="en">Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Joel Becker, Nate Rush, Beth Barnes, David Rein</span><span class="publication"><cite>METR</cite> <time datetime="2025-07">2025.07</time></span></div>
-        </div>
-        <div class="subject"><span lang="zh-CN">开发效率</span><span lang="en">Productivity</span><small>EN</small></div>
-      </a>
-      <button type="button" data-save="developer-productivity" aria-describedby="title-developer-productivity" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-    </li>
-    <li data-id="selection-bias" data-group="ideas" data-language-of-work="en">
-      <a class="entry" href="https://metr.org/blog/2026-02-24-uplift-update/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">14</span>
-        <div class="work">
-          <h2 id="title-selection-bias" lang="en">We are Changing our Developer Productivity Experiment Design&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Joel Becker, Nate Rush, Tom Cunningham, David Rein, Khalid Mahamud</span><span class="publication"><cite>METR</cite> <time datetime="2026-02">2026.02</time></span></div>
-        </div>
-        <div class="subject"><span lang="zh-CN">选择偏差</span><span lang="en">Selection bias</span><small>EN</small></div>
-      </a>
-      <button type="button" data-save="selection-bias" aria-describedby="title-selection-bias" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-    </li>
-    <li data-id="thread-pools" data-group="software" data-language-of-work="zh">
-      <a class="entry" href="https://tech.meituan.com/2020/04/02/java-pooling-pratice-in-meituan.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">15</span>
-        <div class="work">
-          <h2 id="title-thread-pools" lang="zh-CN">Java线程池实现原理及其在美团业务中的实践&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>致远、陆晨</span><span class="publication"><cite>美团技术团队</cite> <time datetime="2020-04">2020.04</time></span></div>
-        </div>
-        <div class="subject"><span lang="zh-CN">线程调度</span><span lang="en">Thread pools</span><small>中文</small></div>
-      </a>
-      <button type="button" data-save="thread-pools" aria-describedby="title-thread-pools" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-    </li>
-    <li data-id="feature-visualization" data-group="ai" data-language-of-work="en">
-      <a class="entry" href="https://distill.pub/2017/feature-visualization/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">16</span>
-        <div class="work">
-          <h2 id="title-feature-visualization" lang="en">Feature Visualization&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Chris Olah, Alexander Mordvintsev, Ludwig Schubert</span><span class="publication"><cite>Distill</cite> <time datetime="2017-11">2017.11</time></span></div>
-        </div>
-        <div class="subject"><span lang="zh-CN">可解释性</span><span lang="en">Interpretability</span><small>EN</small></div>
-      </a>
-      <button type="button" data-save="feature-visualization" aria-describedby="title-feature-visualization" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-    </li>
-    <li data-id="tracing" data-group="ai" data-language-of-work="en">
-      <a class="entry" href="https://www.anthropic.com/research/tracing-thoughts-language-model" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+    <li data-id="adc-dma" data-group="embedded" data-language-of-work="zh">
+      <a class="entry" href="https://www.emoe.xyz/bonjour-stm32-adc-dma/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
         <span class="ordinal" aria-hidden="true">17</span>
         <div class="work">
-          <h2 id="title-tracing" lang="en">Tracing the thoughts of a large language model&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Interpretability Team</span><span class="publication"><cite>Anthropic</cite> <time datetime="2025-03">2025.03</time></span></div>
+          <h2 id="title-adc-dma" lang="zh-CN">[Bonjour STM32] No.8-demo 5.ADC-DMA采样&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>有限状态姬</span><span class="publication"><cite>Emoe-Studio</cite> <time datetime="2020-05">2020.05</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">模型内部机制</span><span lang="en">Model internals</span><small>EN</small></div>
+        <div class="subject"><span lang="zh-CN">数据采集</span><span lang="en">Data acquisition</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="tracing" aria-describedby="title-tracing" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="adc-dma" aria-describedby="title-adc-dma" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
-    <li data-id="framing" data-group="embedded" data-language-of-work="en">
-      <a class="entry" href="https://www.embeddedrelated.com/showarticle/113.php" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+    <li data-id="chatgpt-usage" data-group="ideas" data-language-of-work="zh">
+      <a class="entry" href="https://openai.com/zh-Hans-CN/index/how-people-are-using-chatgpt/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
         <span class="ordinal" aria-hidden="true">18</span>
         <div class="work">
-          <h2 id="title-framing" lang="en">Help, My Serial Data Has Been Framed: How To Handle Packets When All You Have Are Streams&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Jason Sachs</span><span class="publication"><cite>EmbeddedRelated</cite> <time datetime="2011-12">2011.12</time></span></div>
+          <h2 id="title-chatgpt-usage" lang="zh-CN">人们如何使用 ChatGPT&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>OpenAI</span><span class="publication"><cite>OpenAI 中文版</cite> <time datetime="2025-09">2025.09</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">串口分帧</span><span lang="en">Serial framing</span><small>EN</small></div>
+        <div class="subject"><span lang="zh-CN">使用习惯</span><span lang="en">Usage patterns</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="framing" aria-describedby="title-framing" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="chatgpt-usage" aria-describedby="title-chatgpt-usage" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
-    <li data-id="leaky-abstractions" data-group="software" data-language-of-work="en">
-      <a class="entry" href="https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+    <li data-id="learning-reasoning" data-group="ai" data-language-of-work="zh">
+      <a class="entry" href="https://openai.com/zh-Hans-CN/index/learning-to-reason-with-llms/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
         <span class="ordinal" aria-hidden="true">19</span>
         <div class="work">
-          <h2 id="title-leaky-abstractions" lang="en">The Law of Leaky Abstractions&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Joel Spolsky</span><span class="publication"><cite>Joel on Software</cite> <time datetime="2002-11">2002.11</time></span></div>
+          <h2 id="title-learning-reasoning" lang="zh-CN">学习利用 LLM 进行推理&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>OpenAI</span><span class="publication"><cite>OpenAI 中文版</cite> <time datetime="2024-09">2024.09</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">抽象与设计</span><span lang="en">Abstraction</span><small>EN</small></div>
+        <div class="subject"><span lang="zh-CN">强化学习</span><span lang="en">Reinforcement learning</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="leaky-abstractions" aria-describedby="title-leaky-abstractions" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="learning-reasoning" aria-describedby="title-learning-reasoning" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
-    <li data-id="writing" data-group="ideas" data-language-of-work="en">
-      <a class="entry" href="https://paulgraham.com/writes.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+    <li data-id="concurrency" data-group="software" data-language-of-work="zh">
+      <a class="entry" href="https://www.bmpi.dev/dev/deep-in-program-language/how-to-implement-concurrency/concurrency-model/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
         <span class="ordinal" aria-hidden="true">20</span>
         <div class="work">
-          <h2 id="title-writing" lang="en">Writes and Write-Nots&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Paul Graham</span><span class="publication"><cite>paulgraham.com</cite> <time datetime="2024-10">2024.10</time></span></div>
+          <h2 id="title-concurrency" lang="zh-CN">编程语言是如何实现并发的之并发模型篇&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>马大伟</span><span class="publication"><cite>BMPI</cite> <time datetime="2022-05">2022.05</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">写作与思考</span><span lang="en">Writing</span><small>EN</small></div>
+        <div class="subject"><span lang="zh-CN">并发编程</span><span lang="en">Concurrency</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="writing" aria-describedby="title-writing" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="concurrency" aria-describedby="title-concurrency" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
-    <li data-id="tcp" data-group="software" data-language-of-work="zh">
-      <a class="entry" href="https://draven.co/whys-the-design-tcp-three-way-handshake/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+    <li data-id="arm-irq" data-group="embedded" data-language-of-work="zh">
+      <a class="entry" href="https://www.wowotech.net/irq_subsystem/irq_handler.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
         <span class="ordinal" aria-hidden="true">21</span>
         <div class="work">
-          <h2 id="title-tcp" lang="zh-CN">为什么 TCP 建立连接需要三次握手&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Draveness</span><span class="publication"><cite>面向信仰编程</cite> <time datetime="2019-10">2019.10</time></span></div>
+          <h2 id="title-arm-irq" lang="zh-CN">Linux kernel的中断子系统之（六）：ARM中断处理过程&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>linuxer</span><span class="publication"><cite>蜗窝科技</cite> <time datetime="2014-08">2014.08</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">网络协议</span><span lang="en">TCP/IP</span><small>中文</small></div>
+        <div class="subject"><span lang="zh-CN">中断处理</span><span lang="en">Interrupt handling</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="tcp" aria-describedby="title-tcp" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="arm-irq" aria-describedby="title-arm-irq" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
-    <li data-id="malloc" data-group="embedded" data-language-of-work="en">
-      <a class="entry" href="https://embeddedartistry.com/blog/2017/02/15/implementing-malloc-first-fit-free-list/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+    <li data-id="foundation-models" data-group="ideas" data-language-of-work="zh">
+      <a class="entry" href="https://yage.ai/foundation-models.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
         <span class="ordinal" aria-hidden="true">22</span>
         <div class="work">
-          <h2 id="title-malloc" lang="en">Implementing Malloc: First-fit Free List&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Phillip Johnston</span><span class="publication"><cite>Embedded Artistry</cite> <time datetime="2017-02">2017.02</time></span></div>
+          <h2 id="title-foundation-models" lang="zh-CN">从历史的角度看基础大模型基础在何处&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>grapeot</span><span class="publication"><cite>Computing Life</cite> <time datetime="2024-08">2024.08</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">内存分配</span><span lang="en">Memory allocation</span><small>EN</small></div>
+        <div class="subject"><span lang="zh-CN">基础模型</span><span lang="en">Foundation models</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="malloc" aria-describedby="title-malloc" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="foundation-models" aria-describedby="title-foundation-models" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
-    <li data-id="transformer" data-group="ai" data-language-of-work="en">
-      <a class="entry" href="https://jalammar.github.io/illustrated-transformer/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+    <li data-id="infire" data-group="ai" data-language-of-work="zh">
+      <a class="entry" href="https://blog.cloudflare.com/zh-cn/open-sourcing-infire/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
         <span class="ordinal" aria-hidden="true">23</span>
         <div class="work">
-          <h2 id="title-transformer" lang="en">The Illustrated Transformer&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>Jay Alammar</span><span class="publication"><cite>jalammar.github.io</cite> <time datetime="2018-06">2018.06</time></span></div>
+          <h2 id="title-infire" lang="zh-CN">开源 Infire：使用 Rust 构建推理引擎的经验总结&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Sven Sauleau</span><span class="publication"><cite>Cloudflare 博客</cite> <time datetime="2026-12">2026.12</time></span></div>
         </div>
-        <div class="subject"><span lang="zh-CN">注意力机制</span><span lang="en">Attention</span><small>EN</small></div>
+        <div class="subject"><span lang="zh-CN">推理引擎</span><span lang="en">Inference engines</span><small>中文</small></div>
       </a>
-      <button type="button" data-save="transformer" aria-describedby="title-transformer" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+      <button type="button" data-save="infire" aria-describedby="title-infire" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
     <li data-id="outage" data-group="software" data-language-of-work="zh">
       <a class="entry" href="https://blog.cloudflare.com/zh-cn/18-november-2025-outage/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
@@ -311,9 +315,339 @@
       </a>
       <button type="button" data-save="outage" aria-describedby="title-outage" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li>
+    <li data-id="general-agents" data-group="ideas" data-language-of-work="zh">
+      <a class="entry" href="https://baoyu.io/blog/2026-07-28/agent-judgments" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">25</span>
+        <div class="work">
+          <h2 id="title-general-agents" lang="zh-CN">关于 Agent 的几个判断&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>宝玉</span><span class="publication"><cite>宝玉的分享</cite> <time datetime="2026-07">2026.07</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">通用智能体</span><span lang="en">General-purpose agents</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="general-agents" aria-describedby="title-general-agents" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="chibios" data-group="embedded" data-language-of-work="zh">
+      <a class="entry" href="https://www.brobwind.com/archives/1372" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">26</span>
+        <div class="work">
+          <h2 id="title-chibios" lang="zh-CN">STM32: 基于ChibiOS/RT实时系统的LED点阵显示系统 － 基于GD32F150C6T6 MCU&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>hzak</span><span class="publication"><cite>小伙伴们的智能之旅</cite> <time datetime="2017-02">2017.02</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">实时系统</span><span lang="en">Real-time systems</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="chibios" aria-describedby="title-chibios" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="unit-tests" data-group="ai" data-language-of-work="zh">
+      <a class="entry" href="https://tech.meituan.com/2025/12/05/AI-Coding-Unit-Testing.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">27</span>
+        <div class="work">
+          <h2 id="title-unit-tests" lang="zh-CN">AI Coding<span>与单元测试的协同进化：</span>从验证到驱动&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>业务研发平台</span><span class="publication"><cite>美团技术团队</cite> <time datetime="2025-12">2025.12</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">测试驱动开发</span><span lang="en">Test-driven development</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="unit-tests" aria-describedby="title-unit-tests" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="rust-design" data-group="software" data-language-of-work="zh">
+      <a class="entry" href="https://www.luozhiyun.com/archives/889" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">28</span>
+        <div class="work">
+          <h2 id="title-rust-design" lang="zh-CN">探究Rust中有趣的设计&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>luozhiyun</span><span class="publication"><cite>luozhiyun`s Blog</cite> <time datetime="2025-12">2025.12</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">语言设计</span><span lang="en">Language design</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="rust-design" aria-describedby="title-rust-design" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="beyond-dry" data-group="ideas" data-language-of-work="zh">
+      <a class="entry" href="https://yage.ai/ai-software-engineering.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">29</span>
+        <div class="work">
+          <h2 id="title-beyond-dry" lang="zh-CN">超越DRY：AI原生软件工程的思考&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>grapeot</span><span class="publication"><cite>Computing Life</cite> <time datetime="2025-11">2025.11</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">软件设计</span><span lang="en">Software design</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="beyond-dry" aria-describedby="title-beyond-dry" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="thread-pools" data-group="software" data-language-of-work="zh">
+      <a class="entry" href="https://tech.meituan.com/2020/04/02/java-pooling-pratice-in-meituan.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">30</span>
+        <div class="work">
+          <h2 id="title-thread-pools" lang="zh-CN">Java线程池实现原理及其在美团业务中的实践&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>致远、陆晨</span><span class="publication"><cite>美团技术团队</cite> <time datetime="2020-04">2020.04</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">线程调度</span><span lang="en">Thread pools</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="thread-pools" aria-describedby="title-thread-pools" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="tcp" data-group="software" data-language-of-work="zh">
+      <a class="entry" href="https://draven.co/whys-the-design-tcp-three-way-handshake/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">31</span>
+        <div class="work">
+          <h2 id="title-tcp" lang="zh-CN">为什么 TCP 建立连接需要三次握手&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Draveness</span><span class="publication"><cite>面向信仰编程</cite> <time datetime="2019-10">2019.10</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">网络协议</span><span lang="en">TCP/IP</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="tcp" aria-describedby="title-tcp" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="honesty" data-group="ai" data-language-of-work="zh">
+      <a class="entry" href="https://openai.com/zh-Hans-CN/index/how-confessions-can-keep-language-models-honest/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">32</span>
+        <div class="work">
+          <h2 id="title-honesty" lang="zh-CN">自白技术如何让语言模型保持诚实&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>OpenAI</span><span class="publication"><cite>OpenAI 中文版</cite> <time datetime="2025-12">2025.12</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">模型诚实度</span><span lang="en">Model honesty</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="honesty" aria-describedby="title-honesty" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="arm-boot" data-group="embedded" data-language-of-work="zh">
+      <a class="entry" href="https://www.wowotech.net/armv8a_arch/arm64_initialize_1.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">33</span>
+        <div class="work">
+          <h2 id="title-arm-boot" lang="zh-CN">ARM64的启动过程之（一）：内核第一个脚印&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>linuxer</span><span class="publication"><cite>蜗窝科技</cite> <time datetime="2015-10">2015.10</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">系统启动</span><span lang="en">Kernel boot</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="arm-boot" aria-describedby="title-arm-boot" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="mine-explorer" data-group="ideas" data-language-of-work="zh">
+      <a class="entry" href="https://tech.meituan.com/2026/07/24/LongCat-MineExplorer.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">34</span>
+        <div class="work">
+          <h2 id="title-mine-explorer" lang="zh-CN">让AI<span>离开温室，</span><span>走向动态世界：</span>MineExplorer揭示顶级多模态大模型被忽视的能力断层&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>美团LongCat</span><span class="publication"><cite>美团技术团队</cite> <time datetime="2026-07">2026.07</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">多模态能力</span><span lang="en">Multimodal reasoning</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="mine-explorer" aria-describedby="title-mine-explorer" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="disk-io" data-group="software" data-language-of-work="zh">
+      <a class="entry" href="https://tech.meituan.com/2017/05/19/about-desk-io.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">35</span>
+        <div class="work">
+          <h2 id="title-disk-io" lang="zh-CN">磁盘I/O那些事&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>喻枭</span><span class="publication"><cite>美团技术团队</cite> <time datetime="2017-05">2017.05</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">存储性能</span><span lang="en">Storage I/O</span><small>中文</small></div>
+      </a>
+      <button type="button" data-save="disk-io" aria-describedby="title-disk-io" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="normal-technology" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://www.normaltech.ai/p/ai-as-normal-technology" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">36</span>
+        <div class="work">
+          <h2 id="title-normal-technology" lang="en">AI as Normal Technology&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Arvind Narayanan, Sayash Kapoor</span><span class="publication"><cite>normaltech.ai</cite> <time datetime="2025-04">2025.04</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">技术扩散</span><span lang="en">Technology adoption</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="normal-technology" aria-describedby="title-normal-technology" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="loving-grace" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://darioamodei.com/essay/machines-of-loving-grace" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">37</span>
+        <div class="work">
+          <h2 id="title-loving-grace" lang="en">Machines of Loving Grace&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Dario Amodei</span><span class="publication"><cite>darioamodei.com</cite> <time datetime="2024-10">2024.10</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">AI 与社会</span><span lang="en">AI &amp; society</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="loving-grace" aria-describedby="title-loving-grace" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="hallucinations" data-group="ai" data-language-of-work="en">
+      <a class="entry" href="https://lilianweng.github.io/posts/2024-07-07-hallucination/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">38</span>
+        <div class="work">
+          <h2 id="title-hallucinations" lang="en">Extrinsic Hallucinations in LLMs&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Lilian Weng</span><span class="publication"><cite>Lil’Log</cite> <time datetime="2024-07">2024.07</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">模型幻觉</span><span lang="en">Hallucinations</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="hallucinations" aria-describedby="title-hallucinations" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="interrupt-priorities" data-group="embedded" data-language-of-work="en">
+      <a class="entry" href="https://www.embeddedrelated.com/showarticle/923.php" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">39</span>
+        <div class="work">
+          <h2 id="title-interrupt-priorities" lang="en">Cutting Through the Confusion with ARM Cortex-M Interrupt Priorities&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Miro Samek</span><span class="publication"><cite>EmbeddedRelated</cite> <time datetime="2016-02">2016.02</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">中断优先级</span><span lang="en">Interrupts</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="interrupt-priorities" aria-describedby="title-interrupt-priorities" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="reasoning" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://arcprize.org/blog/which-ai-reasoning-model-is-best" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">40</span>
+        <div class="work">
+          <h2 id="title-reasoning" lang="en">We tested every major AI reasoning system. There is no clear winner.&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Mike Knoop</span><span class="publication"><cite>ARC Prize</cite> <time datetime="2025-06">2025.06</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">推理评测</span><span lang="en">Reasoning</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="reasoning" aria-describedby="title-reasoning" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="scaling" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://gwern.net/scaling-hypothesis" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">41</span>
+        <div class="work">
+          <h2 id="title-scaling" lang="en">The Scaling Hypothesis&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Gwern</span><span class="publication"><cite>Gwern.net</cite> <time datetime="2020-05">2020.05</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">规模假说</span><span lang="en">Scaling</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="scaling" aria-describedby="title-scaling" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="deep-learning-limits" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://blog.keras.io/the-limitations-of-deep-learning.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">42</span>
+        <div class="work">
+          <h2 id="title-deep-learning-limits" lang="en">The limitations of deep learning&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>François Chollet</span><span class="publication"><cite>The Keras Blog</cite> <time datetime="2017-07">2017.07</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">泛化能力</span><span lang="en">Generalization</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="deep-learning-limits" aria-describedby="title-deep-learning-limits" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="training" data-group="ai" data-language-of-work="en">
+      <a class="entry" href="https://karpathy.github.io/2019/04/25/recipe/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">43</span>
+        <div class="work">
+          <h2 id="title-training" lang="en">A Recipe for Training Neural Networks&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Andrej Karpathy</span><span class="publication"><cite>karpathy.github.io</cite> <time datetime="2019-04">2019.04</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">模型训练</span><span lang="en">Model training</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="training" aria-describedby="title-training" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="circular-buffer" data-group="embedded" data-language-of-work="en">
+      <a class="entry" href="https://embeddedartistry.com/blog/2017/05/17/creating-a-circular-buffer-in-c-and-c/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">44</span>
+        <div class="work">
+          <h2 id="title-circular-buffer" lang="en">Creating a Circular Buffer in C and C++&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Phillip Johnston</span><span class="publication"><cite>Embedded Artistry</cite> <time datetime="2017-05">2017.05</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">环形缓冲区</span><span lang="en">Ring buffers</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="circular-buffer" aria-describedby="title-circular-buffer" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="vibe-coding" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://simonwillison.net/2025/Mar/19/vibe-coding/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">45</span>
+        <div class="work">
+          <h2 id="title-vibe-coding" lang="en">Not all AI-assisted programming is vibe coding (but vibe coding rocks)&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Simon Willison</span><span class="publication"><cite>Simon Willison’s Weblog</cite> <time datetime="2025-03">2025.03</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">编程与责任</span><span lang="en">AI coding</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="vibe-coding" aria-describedby="title-vibe-coding" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="developer-productivity" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">46</span>
+        <div class="work">
+          <h2 id="title-developer-productivity" lang="en">Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Joel Becker, Nate Rush, Beth Barnes, David Rein</span><span class="publication"><cite>METR</cite> <time datetime="2025-07">2025.07</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">开发效率</span><span lang="en">Productivity</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="developer-productivity" aria-describedby="title-developer-productivity" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="selection-bias" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://metr.org/blog/2026-02-24-uplift-update/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">47</span>
+        <div class="work">
+          <h2 id="title-selection-bias" lang="en">We are Changing our Developer Productivity Experiment Design&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Joel Becker, Nate Rush, Tom Cunningham, David Rein, Khalid Mahamud</span><span class="publication"><cite>METR</cite> <time datetime="2026-02">2026.02</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">选择偏差</span><span lang="en">Selection bias</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="selection-bias" aria-describedby="title-selection-bias" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="feature-visualization" data-group="ai" data-language-of-work="en">
+      <a class="entry" href="https://distill.pub/2017/feature-visualization/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">48</span>
+        <div class="work">
+          <h2 id="title-feature-visualization" lang="en">Feature Visualization&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Chris Olah, Alexander Mordvintsev, Ludwig Schubert</span><span class="publication"><cite>Distill</cite> <time datetime="2017-11">2017.11</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">可解释性</span><span lang="en">Interpretability</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="feature-visualization" aria-describedby="title-feature-visualization" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="tracing" data-group="ai" data-language-of-work="en">
+      <a class="entry" href="https://www.anthropic.com/research/tracing-thoughts-language-model" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">49</span>
+        <div class="work">
+          <h2 id="title-tracing" lang="en">Tracing the thoughts of a large language model&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Interpretability Team</span><span class="publication"><cite>Anthropic</cite> <time datetime="2025-03">2025.03</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">模型内部机制</span><span lang="en">Model internals</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="tracing" aria-describedby="title-tracing" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="framing" data-group="embedded" data-language-of-work="en">
+      <a class="entry" href="https://www.embeddedrelated.com/showarticle/113.php" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">50</span>
+        <div class="work">
+          <h2 id="title-framing" lang="en">Help, My Serial Data Has Been Framed: How To Handle Packets When All You Have Are Streams&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Jason Sachs</span><span class="publication"><cite>EmbeddedRelated</cite> <time datetime="2011-12">2011.12</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">串口分帧</span><span lang="en">Serial framing</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="framing" aria-describedby="title-framing" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="leaky-abstractions" data-group="software" data-language-of-work="en">
+      <a class="entry" href="https://www.joelonsoftware.com/2002/11/11/the-law-of-leaky-abstractions/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">51</span>
+        <div class="work">
+          <h2 id="title-leaky-abstractions" lang="en">The Law of Leaky Abstractions&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Joel Spolsky</span><span class="publication"><cite>Joel on Software</cite> <time datetime="2002-11">2002.11</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">抽象与设计</span><span lang="en">Abstraction</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="leaky-abstractions" aria-describedby="title-leaky-abstractions" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="writing" data-group="ideas" data-language-of-work="en">
+      <a class="entry" href="https://paulgraham.com/writes.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">52</span>
+        <div class="work">
+          <h2 id="title-writing" lang="en">Writes and Write-Nots&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Paul Graham</span><span class="publication"><cite>paulgraham.com</cite> <time datetime="2024-10">2024.10</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">写作与思考</span><span lang="en">Writing</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="writing" aria-describedby="title-writing" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="malloc" data-group="embedded" data-language-of-work="en">
+      <a class="entry" href="https://embeddedartistry.com/blog/2017/02/15/implementing-malloc-first-fit-free-list/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">53</span>
+        <div class="work">
+          <h2 id="title-malloc" lang="en">Implementing Malloc: First-fit Free List&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Phillip Johnston</span><span class="publication"><cite>Embedded Artistry</cite> <time datetime="2017-02">2017.02</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">内存分配</span><span lang="en">Memory allocation</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="malloc" aria-describedby="title-malloc" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
+    <li data-id="transformer" data-group="ai" data-language-of-work="en">
+      <a class="entry" href="https://jalammar.github.io/illustrated-transformer/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
+        <span class="ordinal" aria-hidden="true">54</span>
+        <div class="work">
+          <h2 id="title-transformer" lang="en">The Illustrated Transformer&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+          <div class="credit"><span>Jay Alammar</span><span class="publication"><cite>jalammar.github.io</cite> <time datetime="2018-06">2018.06</time></span></div>
+        </div>
+        <div class="subject"><span lang="zh-CN">注意力机制</span><span lang="en">Attention</span><small>EN</small></div>
+      </a>
+      <button type="button" data-save="transformer" aria-describedby="title-transformer" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
+    </li>
     <li data-id="adolescence" data-group="ideas" data-language-of-work="en">
       <a class="entry" href="https://darioamodei.com/essay/the-adolescence-of-technology" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">25</span>
+        <span class="ordinal" aria-hidden="true">55</span>
         <div class="work">
           <h2 id="title-adolescence" lang="en">The Adolescence of Technology&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
           <div class="credit"><span>Dario Amodei</span><span class="publication"><cite>darioamodei.com</cite> <time datetime="2026-01">2026.01</time></span></div>
@@ -324,7 +658,7 @@
     </li>
     <li data-id="memory-order" data-group="embedded" data-language-of-work="en">
       <a class="entry" href="https://preshing.com/20120913/acquire-and-release-semantics/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">26</span>
+        <span class="ordinal" aria-hidden="true">56</span>
         <div class="work">
           <h2 id="title-memory-order" lang="en">Acquire and Release Semantics&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
           <div class="credit"><span>Jeff Preshing</span><span class="publication"><cite>Preshing on Programming</cite> <time datetime="2012-09">2012.09</time></span></div>
@@ -335,7 +669,7 @@
     </li>
     <li data-id="software-quality" data-group="software" data-language-of-work="en">
       <a class="entry" href="https://martinfowler.com/articles/is-quality-worth-cost.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">27</span>
+        <span class="ordinal" aria-hidden="true">57</span>
         <div class="work">
           <h2 id="title-software-quality" lang="en">Is High Quality Software Worth the Cost?&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
           <div class="credit"><span>Martin Fowler</span><span class="publication"><cite>martinfowler.com</cite> <time datetime="2019-05">2019.05</time></span></div>
@@ -346,7 +680,7 @@
     </li>
     <li data-id="checkerboard" data-group="ai" data-language-of-work="en">
       <a class="entry" href="https://distill.pub/2016/deconv-checkerboard/" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">28</span>
+        <span class="ordinal" aria-hidden="true">58</span>
         <div class="work">
           <h2 id="title-checkerboard" lang="en">Deconvolution and Checkerboard Artifacts&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
           <div class="credit"><span>Augustus Odena, Vincent Dumoulin, Chris Olah</span><span class="publication"><cite>Distill</cite> <time datetime="2016-10">2016.10</time></span></div>
@@ -354,17 +688,6 @@
         <div class="subject"><span lang="zh-CN">图像生成</span><span lang="en">Image generation</span><small>EN</small></div>
       </a>
       <button type="button" data-save="checkerboard" aria-describedby="title-checkerboard" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
-    </li>
-    <li data-id="disk-io" data-group="software" data-language-of-work="zh">
-      <a class="entry" href="https://tech.meituan.com/2017/05/19/about-desk-io.html" target="_blank" rel="noopener noreferrer" aria-describedby="external">
-        <span class="ordinal" aria-hidden="true">29</span>
-        <div class="work">
-          <h2 id="title-disk-io" lang="zh-CN">磁盘I/O那些事&nbsp;<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
-          <div class="credit"><span>喻枭</span><span class="publication"><cite>美团技术团队</cite> <time datetime="2017-05">2017.05</time></span></div>
-        </div>
-        <div class="subject"><span lang="zh-CN">存储性能</span><span lang="en">Storage I/O</span><small>中文</small></div>
-      </a>
-      <button type="button" data-save="disk-io" aria-describedby="title-disk-io" aria-label="添加书签" data-i18n-aria-label="archive.save" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></svg></button>
     </li></ol>
     <div id="empty" hidden><p></p><button type="button"><span data-i18n="archive.reset">查看全部</span></button></div>
   </main>

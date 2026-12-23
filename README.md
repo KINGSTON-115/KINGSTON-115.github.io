@@ -26,7 +26,7 @@
 
 展厅里有 33 张照片。横向拖动画框时，[远山](scripts/build-landscape.mjs)走得比近岸慢。回到首页继续往下，长凳上的票根会变成书签，书页再折成一架纸飞机。
 
-[好文收藏](https://kingston-115.github.io/articles.html?lang=zh)收录中英文博客和长文，点标题就能读到原作。也可以只看[英文 AI 观点](https://kingston-115.github.io/articles.html?lang=zh#ideas)。
+[好文收藏](https://kingston-115.github.io/articles.html?lang=zh)收录中英文博客和长文，点标题就能读到原作。可直接浏览[中文选读](https://kingston-115.github.io/articles.html?lang=zh&read=zh)，或对照阅读[中文 AI 观点](https://kingston-115.github.io/articles.html?lang=zh&read=zh#ideas)与[英文 AI 观点](https://kingston-115.github.io/articles.html?lang=zh&read=en#ideas)。
 
 ### 03　纸上潮汐
 

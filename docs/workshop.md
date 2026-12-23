@@ -39,7 +39,7 @@ python -m http.server 4173 --bind 127.0.0.1
 ### 好文收藏 · 原文索引
 
 - 在[文章清单](../scripts/notebook-data.mjs)中维护外部博客原题、署名、站点、发表年月、语言、双语主题词与原文地址。新条目需核实原始发布页；不存放转载正文、代写导读或配图。条目 ID 用于本机书签，发布后保持稳定。
-- [模板](../scripts/notebook.mjs)静态输出直达原文的链接。[交互脚本](../js/notebook.mjs)处理检索、原文语言筛选与本机书签。界面语言不改变原题。可用 `#ideas`、`#ai`、`#software`、`#embedded` 分享不同主题的列表。
+- [模板](../scripts/notebook.mjs)静态输出直达原文的链接。[交互脚本](../js/notebook.mjs)处理检索、原文语言筛选与本机书签。默认优先排列与界面同语言的文章，不翻译原题。`?read=zh` / `?read=en` 仅显示指定语言的文章，与界面语言 `lang` 相互独立。可用 `#ideas`、`#ai`、`#software`、`#embedded` 分享不同主题的列表。
 
 ### 浮光乐园 · 第一人称漫游
 

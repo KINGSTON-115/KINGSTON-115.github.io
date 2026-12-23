@@ -4,6 +4,8 @@ import { languagePicker } from './i18n-markup.mjs';
 import { entries } from './notebook-data.mjs';
 
 const esc = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+// Keep short Chinese clauses with their punctuation when a heading spans two lines.
+const formatTitle = title => esc(title).replace(/[\p{Script=Han}]{2,10}[，：]/gu,'<span>$&</span>');
 const ui = key => `<span data-i18n="archive.${key}"></span>`;
 const icon = d => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 const original = icon('M5 19 19 5M6 5h13v13');
@@ -15,7 +17,7 @@ function row({id,group,language,date,title,author,publisher,topic,url}, index) {
       <a class="entry" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-describedby="external">
         <span class="ordinal" aria-hidden="true">${String(index+1).padStart(2,'0')}</span>
         <div class="work">
-          <h2 id="title-${id}" lang="${language==='zh'?'zh-CN':'en'}">${esc(title)}&nbsp;${original}</h2>
+          <h2 id="title-${id}" lang="${language==='zh'?'zh-CN':'en'}">${formatTitle(title)}&nbsp;${original}</h2>
           <div class="credit"><span>${esc(author)}</span><span class="publication"><cite>${esc(publisher)}</cite> <time datetime="${date}">${date.replace('-','.')}</time></span></div>
         </div>
         <div class="subject"><span lang="zh-CN">${esc(topic[0])}</span><span lang="en">${esc(topic[1])}</span><small>${language==='zh'?'中文':'EN'}</small></div>
@@ -65,7 +67,11 @@ export function notebookPage() {
         ${['all','ideas','ai','software','embedded'].map(group=>`<button type="button" data-filter="${group}" aria-pressed="${group==='all'}">${ui(group)}</button>`).join('')}
       </div>
       <div class="options">
-        <label> <select id="language" aria-label="" data-i18n-aria-label="archive.language">${['any','en','zh'].map(lang=>`<option value="${lang}" data-i18n="archive.${lang}"></option>`).join('')}</select>${icon('M6 9l6 6 6-6')}</label>
+        <div class="reading-languages" role="group" aria-label="" data-i18n-aria-label="archive.language">
+          <button type="button" data-read="any" aria-pressed="true">${ui('any')}</button>
+          <button type="button" data-read="zh" aria-pressed="false">${ui('zh')}<small></small></button>
+          <button type="button" data-read="en" aria-pressed="false">${ui('en')}<small></small></button>
+        </div>
         <button type="button" id="saved" aria-pressed="false">${bookmark}${ui('saved')}</button>
       </div>
     </div>

@@ -48,15 +48,27 @@ test('each original title links directly to one external publisher and credits t
   }
 });
 
-test('English AI essays represent distinct voices and are separate from technical posts',()=>{
+test('AI essays represent distinct voices and are separate from technical posts',()=>{
   const essays = entries.filter(e=>e.group==='ideas' && e.language==='en');
   assert.ok(new Set(essays.map(e=>e.author)).size>=5);
   assert.ok(new Set(essays.map(e=>new URL(e.url).hostname)).size>=5);
   const filters = all(dom,'button').map(el=>attr(el,'data-filter')).filter(Boolean);
   assert.deepEqual(filters,['all','ideas','ai','software','embedded']);
   assert.deepEqual(new Set(entries.map(e=>e.group)),new Set(filters.slice(1)));
-  assert.deepEqual(new Set(entries.map(e=>e.language)),new Set(['en','zh']));
-  assert.deepEqual(all(dom,'option').map(el=>attr(el,'value')),['any','en','zh']);
+  const languages = all(dom,'button').map(el=>attr(el,'data-read')).filter(Boolean);
+  assert.deepEqual(languages,['any','zh','en']);
+  for (const group of filters.slice(1)) {
+    const works = entries.filter(e=>e.group===group);
+    assert.deepEqual(new Set(works.map(e=>e.language)),new Set(languages.slice(1)),group);
+  }
+});
+
+test('Chinese reading is well represented and comes first in the static list',()=>{
+  const zh = entries.filter(e=>e.language==='zh');
+  assert.ok(zh.length >= entries.length/2);
+  assert.deepEqual(entries.slice(0,zh.length),zh);
+  const essays = zh.filter(e=>e.group==='ideas');
+  assert.ok(new Set(essays.map(e=>new URL(e.url).hostname)).size>=5);
 });
 
 test('filters, bilingual subjects and bookmarks identify their corresponding originals',()=>{
